@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="robots" content="noindex, nofollow">
+<title>PXD2 break ad · Ironman Safe</title>
+<link href="https://fonts.googleapis.com/css2?family=Oswald:wght@500;600;700&family=Audiowide&family=Inter:wght@500;700&display=swap" rel="stylesheet">
+<style>
+:root{--or:#E07B24;--or2:#f6a65a;--red:#c8202b;--bg:#0c0b0a;--text:#f2ece4;--mute:#b9afa3}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{width:1920px;height:1080px;overflow:hidden;background:var(--bg);color:var(--text);font-family:Inter,sans-serif}
+#stage{position:relative;width:1920px;height:1080px;overflow:hidden;
+ background:radial-gradient(1100px 700px at 70% 55%,#2c2117 0%,transparent 70%),radial-gradient(900px 500px at 10% 100%,#2a0d0f 0%,transparent 70%),var(--bg)}
+#stage:before{content:"";position:absolute;inset:0;background:repeating-linear-gradient(0deg,rgba(255,255,255,.025) 0 2px,transparent 2px 4px);pointer-events:none;z-index:9}
+.top{position:absolute;top:0;left:0;right:0;height:96px;display:flex;align-items:center;justify-content:space-between;padding:0 56px;z-index:5;border-bottom:2px solid rgba(224,123,36,.35);background:linear-gradient(180deg,rgba(0,0,0,.65),transparent)}
+.pxd{display:flex;align-items:center;gap:18px;font-family:Audiowide;font-size:30px;letter-spacing:.06em}
+.pxd img{height:60px}
+.pxd small{font-family:Inter;font-size:18px;color:var(--mute);letter-spacing:.2em}
+.brk{font-family:Oswald;font-size:34px;letter-spacing:.12em;display:flex;align-items:center;gap:16px}
+.brk .dot{width:16px;height:16px;border-radius:50%;background:var(--red);box-shadow:0 0 18px var(--red);animation:blink 1.2s infinite}
+.brk b{color:var(--or);min-width:110px;text-align:right}
+.scene{position:absolute;inset:96px 0 90px 0;opacity:0;transition:opacity .8s ease;display:flex;align-items:center;padding:0 110px}
+.scene.on{opacity:1}
+h1,h2{font-family:Oswald;text-transform:uppercase;line-height:1.02;letter-spacing:.01em}
+.kicker{font-family:Oswald;color:var(--or);font-size:34px;letter-spacing:.22em;text-transform:uppercase;margin-bottom:18px}
+/* scene 1 */
+.s1{flex-direction:column;justify-content:center;text-align:center}
+.s1 h1{font-size:150px}
+.s1 h1 span{color:var(--or)}
+.s1 p{font-size:40px;color:var(--mute);margin-top:22px}
+/* scene 2 */
+.split{display:grid;grid-template-columns:1.1fr .9fr;gap:60px;align-items:center;width:100%}
+.s2 h1{font-size:122px}
+.s2 h1 em{font-style:normal;color:var(--or)}
+.s2 p{font-size:38px;color:var(--mute);margin-top:26px;max-width:900px}
+.safe{justify-self:center;width:620px;height:620px;border-radius:50%;background:radial-gradient(circle,#3b2c1f 0%,#14110e 68%);display:grid;place-items:center;position:relative}
+.safe img{width:520px;filter:drop-shadow(0 30px 40px rgba(0,0,0,.8))}
+.scene.on .safe img{animation:rise 9s ease-out both}
+.ring{position:absolute;inset:-14px;border:4px dashed rgba(224,123,36,.45);border-radius:50%;animation:spin 30s linear infinite}
+/* scene 3 */
+.s3{flex-direction:column;align-items:flex-start;justify-content:center}
+.s3 h2{font-size:92px;margin-bottom:50px}
+.pts{display:grid;grid-template-columns:repeat(3,1fr);gap:34px;width:100%}
+.pt{background:linear-gradient(160deg,#211a14,#120f0d);border:2px solid #3e2e20;border-radius:20px;padding:40px 36px;transform:translateY(40px);opacity:0}
+.scene.on .pt{animation:up .7s ease forwards}
+.scene.on .pt:nth-child(2){animation-delay:.6s}.scene.on .pt:nth-child(3){animation-delay:1.2s}
+.pt .ic{font-size:70px;line-height:1;margin-bottom:20px}
+.pt h3{font-family:Oswald;font-size:46px;text-transform:uppercase;color:var(--or2);margin-bottom:12px}
+.pt p{font-size:28px;color:var(--mute);line-height:1.35}
+/* scene 4 */
+.s4{flex-direction:column;justify-content:center}
+.s4 h2{font-size:84px;margin-bottom:40px;align-self:flex-start}
+.row{display:flex;gap:26px;width:100%}
+.m{flex:1;background:linear-gradient(180deg,#ece7df,#cfc8be);border-radius:18px;overflow:hidden;color:#1a120b;transform:scale(.85);opacity:0}
+.scene.on .m{animation:pop .5s ease forwards}
+.m img{width:100%;aspect-ratio:1;object-fit:contain}
+.m div{background:#16110d;color:var(--text);padding:16px 18px;display:flex;justify-content:space-between;align-items:baseline}
+.m b{font-family:Oswald;font-size:34px}.m span{font-family:Oswald;font-size:34px;color:var(--or2)}
+/* scene 5 */
+.s5{flex-direction:column;justify-content:center;text-align:center}
+.s5 .kicker{margin-bottom:10px}
+.s5 h1{font-size:132px}
+.s5 .phone{font-family:Oswald;font-size:120px;color:var(--or);margin:24px 0 8px;text-shadow:0 0 40px rgba(224,123,36,.35)}
+.s5 .url{font-size:48px;font-weight:700}
+.badges{display:flex;gap:22px;justify-content:center;margin-top:40px}
+.badges span{border:2px solid #4a3624;border-radius:99px;padding:12px 28px;font-family:Oswald;font-size:30px;letter-spacing:.08em;text-transform:uppercase;color:var(--mute)}
+.bot{position:absolute;left:0;right:0;bottom:0;height:90px;display:flex;align-items:center;background:linear-gradient(0deg,rgba(0,0,0,.75),transparent);z-index:5;overflow:hidden;border-top:2px solid rgba(224,123,36,.25)}
+.tick{white-space:nowrap;font-family:Oswald;font-size:34px;letter-spacing:.1em;text-transform:uppercase;color:var(--mute);animation:tick 40s linear infinite}
+.tick i{color:var(--or);font-style:normal;margin:0 30px}
+.bar{position:absolute;left:0;bottom:0;height:6px;background:var(--or);z-index:6}
+@keyframes blink{50%{opacity:.25}}
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes rise{from{transform:translateY(60px) scale(.94);opacity:0}to{transform:none;opacity:1}}
+@keyframes up{to{transform:none;opacity:1}}
+@keyframes pop{to{transform:none;opacity:1}}
+@keyframes tick{from{transform:translateX(0)}to{transform:translateX(-50%)}}
+</style></head>
+<body><div id="stage">
+ <div class="top">
+  <div class="pxd"><img src="https://pxd2.github.io/pxd2com/logo.webp" alt=""><div>PXD2<br><small>BREAK SPONSOR SPOT</small></div></div>
+  <div class="brk"><span class="dot"></span><span id="brkTxt">BE RIGHT BACK</span><b id="clock"></b></div>
+ </div>
+
+ <div class="scene s1"><div class="kicker">While we reload…</div><h1>Lock up your <span>loot</span><br>in real life.</h1><p>Ironman Safe Company · Hand-built in North Idaho</p></div>
+
+ <div class="scene s2"><div class="split">
+  <div><div class="kicker">Ironman Safe Co.</div><h1>Your code.<br><em>Nobody else's.</em></h1>
+  <p>Ironman never keeps your combination — not on file, not on paper, not anywhere. No override codes. No back door.</p></div>
+  <div class="safe"><div class="ring"></div><img src="https://www.ironmansafe.com/wp-content/uploads/2022/09/58thumb-400x400.png" alt=""></div>
+ </div></div>
+
+ <div class="scene s3"><h2>Built like a <span style="color:var(--or)">boss vault.</span></h2>
+  <div class="pts">
+   <div class="pt"><div class="ic">🔒</div><h3>Zero codes kept</h3><p>Combination gone from their files once it ships. Locks have no override codes.</p></div>
+   <div class="pt"><div class="ic">🔥</div><h3>2-hour fire rating</h3><p>Fire-rock lined walls and a heat-expanding door seal.</p></div>
+   <div class="pt"><div class="ic">📦</div><h3>Ships discreet</h3><p>Plain crates — your neighbors never see a gun safe on the porch.</p></div>
+  </div></div>
+
+ <div class="scene s4"><h2>Pick your <span style="color:var(--or)">loadout</span></h2>
+  <div class="row" id="row"></div></div>
+
+ <div class="scene s5"><div class="kicker">Made in America · American steel</div><h1>Ironman Safe Company</h1>
+  <div class="phone">(208) 762-8834</div><div class="url">ironmansafe.com</div>
+  <div class="badges"><span>Gun safes</span><span>Vault doors</span><span>Built to order</span><span>Your lock, your choice</span></div></div>
+
+ <div class="bot"><div class="tick" id="tick"></div></div>
+ <div class="bar" id="bar"></div>
+</div>
+<script>
+// OBS: Browser Source, 1920x1080. URL options: ?min=5 (countdown minutes), ?text=STARTING%20SOON, ?scene=8 (seconds per scene)
+const q=new URLSearchParams(location.search),SEC=+(q.get("scene")||8);
+if(q.get("text"))document.getElementById("brkTxt").textContent=q.get("text").toUpperCase();
+const IMG="https://www.ironmansafe.com/wp-content/uploads/";
+const M=[["1500","2022/09/1500-wooproduct-clean-400x400.png","$1,095"],["3000","2022/09/Ironman-3000-black-standard-600x600-1-400x400.png","$1,995"],["4000","4000-LH-Black-ELock-Teardrop-400x400.png","$2,695"],["4200","2020/01/4200-6x6-grey-400x400.png","$3,895"],["5200","2019/07/5200-6x6thumb-400x400.png","$4,295"],["5800","2022/09/58thumb-400x400.png","$4,995"]];
+document.getElementById("row").innerHTML=M.map((m,i)=>`<div class="m" style="animation-delay:${i*.25}s"><img src="${IMG+m[1]}" alt=""><div><b>${m[0]}</b><span>${m[2]}</span></div></div>`).join("");
+const t="Your code, nobody else's <i>◆</i> 2-hour fire rating <i>◆</i> Hand-built in North Idaho <i>◆</i> Gun safes from $1,095 <i>◆</i> Vault doors <i>◆</i> (208) 762-8834 <i>◆</i> ironmansafe.com <i>◆</i> Stream by PXD2 Games <i>◆</i> ";
+document.getElementById("tick").innerHTML=t+t;
+const sc=[...document.querySelectorAll(".scene")];let k=0,t0=performance.now();
+function show(){sc.forEach((s,i)=>s.classList.toggle("on",i===k));t0=performance.now()}
+show();setInterval(()=>{k=(k+1)%sc.length;show()},SEC*1000);
+const bar=document.getElementById("bar");
+(function f(){bar.style.width=Math.min(100,(performance.now()-t0)/(SEC*10))+"%";requestAnimationFrame(f)})();
+const min=+q.get("min"),clock=document.getElementById("clock");
+if(min>0){const end=Date.now()+min*60000;setInterval(()=>{const r=Math.max(0,end-Date.now()),s=Math.ceil(r/1000);clock.textContent=r?Math.floor(s/60)+":"+String(s%60).padStart(2,"0"):"SOON"},250)}
+</script>
+</body></html>
