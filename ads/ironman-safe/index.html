@@ -60,6 +60,9 @@ h1,h2{font-family:Oswald;text-transform:uppercase;line-height:1.02;letter-spacin
 .s5 h1{font-size:132px}
 .s5 .phone{font-family:Oswald;font-size:120px;color:var(--or);margin:24px 0 8px;text-shadow:0 0 40px rgba(224,123,36,.35)}
 .s5 .url{font-size:48px;font-weight:700}
+.s5 .sold{font-family:Oswald;font-size:56px;text-transform:uppercase;letter-spacing:.06em;margin-top:26px}.s5 .sold b{color:var(--red)}
+.s5 .phone{margin-top:6px!important}
+.s5 .fine{font-size:26px;color:var(--mute);margin-top:12px}
 .badges{display:flex;gap:22px;justify-content:center;margin-top:40px}
 .badges span{border:2px solid #4a3624;border-radius:99px;padding:12px 28px;font-family:Oswald;font-size:30px;letter-spacing:.08em;text-transform:uppercase;color:var(--mute)}
 .bot{position:absolute;left:0;right:0;bottom:0;height:90px;display:flex;align-items:center;background:linear-gradient(0deg,rgba(0,0,0,.75),transparent);z-index:5;overflow:hidden;border-top:2px solid rgba(224,123,36,.25)}
@@ -98,8 +101,8 @@ h1,h2{font-family:Oswald;text-transform:uppercase;line-height:1.02;letter-spacin
   <div class="row" id="row"></div></div>
 
  <div class="scene s5"><div class="kicker">Made in America · American steel</div><h1>Ironman Safe Company</h1>
-  <div class="phone">(208) 762-8834</div><div class="url">ironmansafe.com</div>
-  <div class="badges"><span>Gun safes</span><span>Vault doors</span><span>Built to order</span><span>Your lock, your choice</span></div></div>
+  <div class="sold">Get yours through <b>PXD2</b></div><div class="phone">(928) 457-6404</div><div class="url">pxd2.com · chad@pxd2.com</div><div class="fine">Ironman Safe Company · Hayden, Idaho · ironmansafe.com</div>
+  <div class="badges"><span>Gun safes</span><span>Vault doors</span><span>Built to order</span><span>Arizona orders via PXD2</span></div></div>
 
  <div class="bot"><div class="tick" id="tick"></div></div>
  <div class="bar" id="bar"></div>
@@ -111,7 +114,7 @@ if(q.get("text"))document.getElementById("brkTxt").textContent=q.get("text").toU
 const IMG="https://www.ironmansafe.com/wp-content/uploads/";
 const M=[["1500","2022/09/1500-wooproduct-clean-400x400.png","$1,095"],["3000","2022/09/Ironman-3000-black-standard-600x600-1-400x400.png","$1,995"],["4000","4000-LH-Black-ELock-Teardrop-400x400.png","$2,695"],["4200","2020/01/4200-6x6-grey-400x400.png","$3,895"],["5200","2019/07/5200-6x6thumb-400x400.png","$4,295"],["5800","2022/09/58thumb-400x400.png","$4,995"]];
 document.getElementById("row").innerHTML=M.map((m,i)=>`<div class="m" style="animation-delay:${i*.25}s"><img src="${IMG+m[1]}" alt=""><div><b>${m[0]}</b><span>${m[2]}</span></div></div>`).join("");
-const t="Your code, nobody else's <i>◆</i> 2-hour fire rating <i>◆</i> Hand-built in North Idaho <i>◆</i> Gun safes from $1,095 <i>◆</i> Vault doors <i>◆</i> (208) 762-8834 <i>◆</i> ironmansafe.com <i>◆</i> Stream by PXD2 Games <i>◆</i> ";
+const t="Your code, nobody else's <i>◆</i> 2-hour fire rating <i>◆</i> Hand-built in North Idaho <i>◆</i> Gun safes from $1,095 <i>◆</i> Vault doors <i>◆</i> Order through PXD2: (928) 457-6404 <i>◆</i> pxd2.com <i>◆</i> Stream by PXD2 Games <i>◆</i> ";
 document.getElementById("tick").innerHTML=t+t;
 const sc=[...document.querySelectorAll(".scene")];let k=0,t0=performance.now();
 function show(){sc.forEach((s,i)=>s.classList.toggle("on",i===k));t0=performance.now()}
