@@ -108,7 +108,7 @@ h1,h2{font-family:Oswald;text-transform:uppercase;line-height:1.02;letter-spacin
  <div class="bar" id="bar"></div>
 </div>
 <script>
-// OBS: Browser Source, 1920x1080. URL options: ?min=5 (countdown minutes), ?text=STARTING%20SOON, ?scene=8 (seconds per scene)
+// OBS: Browser Source, 1920x1080. URL options: ?vo=voiceover.webm (plays your recording from scene 1 every loop), ?min=5 (countdown minutes), ?text=STARTING%20SOON, ?scene=8 (seconds per scene)
 const q=new URLSearchParams(location.search),SEC=+(q.get("scene")||8);
 if(q.get("text"))document.getElementById("brkTxt").textContent=q.get("text").toUpperCase();
 const IMG="https://www.ironmansafe.com/wp-content/uploads/";
@@ -118,7 +118,9 @@ const t="Your code, nobody else's <i>◆</i> 2-hour fire rating <i>◆</i> Hand-
 document.getElementById("tick").innerHTML=t+t;
 const sc=[...document.querySelectorAll(".scene")];let k=0,t0=performance.now();
 function show(){sc.forEach((s,i)=>s.classList.toggle("on",i===k));t0=performance.now()}
-show();setInterval(()=>{k=(k+1)%sc.length;show()},SEC*1000);
+const voSrc=q.get("vo"),vo=voSrc?new Audio(voSrc):null;
+function playVO(){if(vo){vo.currentTime=0;vo.play().catch(()=>{})}}
+show();playVO();setInterval(()=>{k=(k+1)%sc.length;show();if(k===0)playVO()},SEC*1000);
 const bar=document.getElementById("bar");
 (function f(){bar.style.width=Math.min(100,(performance.now()-t0)/(SEC*10))+"%";requestAnimationFrame(f)})();
 const min=+q.get("min"),clock=document.getElementById("clock");

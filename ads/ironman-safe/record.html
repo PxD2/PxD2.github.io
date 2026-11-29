@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="robots" content="noindex, nofollow">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PXD2 VO Booth · Ironman Safe ad</title>
+<link href="https://fonts.googleapis.com/css2?family=Audiowide&family=Oswald:wght@500;700&family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--red:#c8202b;--or:#E07B24;--bg:#0b0a0a;--p:#171413;--l:#33302c;--t:#f2ece4;--m:#a99f94}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--t);font:16px/1.5 Inter,sans-serif}
+header{display:flex;align-items:center;gap:14px;padding:12px 22px;border-bottom:2px solid var(--red);background:#000}
+header img{height:40px}header h1{font-family:Audiowide;font-size:20px;margin:0;letter-spacing:.06em}header span{color:var(--m);font-size:14px}
+main{display:grid;grid-template-columns:1.35fr 1fr;gap:20px;padding:20px;max-width:1700px;margin:auto}
+.box{background:var(--p);border:1px solid var(--l);border-radius:12px;padding:16px}
+.screen{position:relative;width:100%;aspect-ratio:16/9;overflow:hidden;border-radius:8px;background:#000}
+.screen iframe{position:absolute;top:0;left:0;width:1920px;height:1080px;border:0;transform-origin:0 0}
+.ctrl{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:14px}
+button,select{font:600 15px Inter;border-radius:8px;border:1px solid var(--l);background:#221e1b;color:var(--t);padding:11px 16px;cursor:pointer}
+button.rec{background:var(--red);border-color:var(--red);font-family:Oswald;font-size:20px;letter-spacing:.08em;padding:10px 26px}
+button.rec.on{animation:pulse 1s infinite}
+button:disabled{opacity:.45;cursor:default}
+.meter{flex:1;min-width:160px;height:14px;background:#000;border-radius:7px;overflow:hidden;border:1px solid var(--l)}
+.meter i{display:block;height:100%;width:0;background:linear-gradient(90deg,#3c3,#ee3 70%,var(--red))}
+.big{font-family:Oswald;font-size:64px;color:var(--or);text-align:center;min-height:80px}
+.lines div{padding:12px 14px;border-left:4px solid transparent;border-radius:6px;margin-bottom:8px;color:var(--m);font-size:20px;line-height:1.4}
+.lines div b{display:block;font-family:Oswald;font-size:14px;letter-spacing:.12em;color:#776c61}
+.lines div.now{border-color:var(--red);background:#241414;color:#fff;font-size:24px}
+.lines div.now b{color:var(--or)}
+.takes{margin-top:10px}.take{display:flex;gap:8px;align-items:center;flex-wrap:wrap;padding:10px 0;border-top:1px solid var(--l)}
+.take strong{min-width:70px}
+.tip{color:var(--m);font-size:14px}
+@keyframes pulse{50%{box-shadow:0 0 0 10px rgba(200,32,43,.25)}}
+@media(max-width:1000px){main{grid-template-columns:1fr}}
+</style></head><body>
+<header><img src="https://pxd2.github.io/pxd2com/logo.webp" alt="PXD2"><h1>VO BOOTH</h1><span>Ironman Safe break ad · 40-second take</span></header>
+<main>
+ <section class="box">
+  <div class="screen" id="scr"><iframe id="ad" title="Ad preview"></iframe></div>
+  <div class="ctrl">
+   <select id="mic" aria-label="Microphone"><option>Default microphone</option></select>
+   <button class="rec" id="rec">● RECORD</button>
+   <button id="stop" disabled>■ Stop</button>
+   <div class="meter" aria-hidden="true"><i id="lvl"></i></div>
+  </div>
+  <div class="big" id="big" aria-live="polite"></div>
+  <p class="tip">Use headphones so the mic only hears you. Click Record, wait for 3-2-1, then read the red line — it moves with the ad. The take stops by itself at 40 seconds.</p>
+ </section>
+ <section class="box">
+  <div class="lines" id="lines"></div>
+  <div class="takes" id="takes"></div>
+ </section>
+</main>
+<script>
+const SEC=8,LEN=SEC*5,AD="index.html?scene="+SEC;
+const LINES=[
+ ["0:00 · Lock up your loot","Taking a break, soldier? While we reload… lock up your loot. In real life."],
+ ["0:08 · Your code. Nobody else's.","Ironman Safe Company never keeps your combination. Not on file. Not on paper. No override codes. No back door."],
+ ["0:16 · Built like a boss vault","Two-hour fire rating. Fire-rock walls. And it ships in a plain crate… so nobody knows what's coming through your door."],
+ ["0:24 · Pick your loadout","Pick your loadout. Gun safes from ten ninety-five… up to the big boy that holds sixty guns."],
+ ["0:32 · Get yours through PXD2","Hand-built in North Idaho, from American steel. Ironman Safe Company… get yours through PXD2. Nine-two-eight, four-five-seven, six-four-zero-four."]];
+const $=id=>document.getElementById(id),ad=$("ad");
+$("lines").innerHTML=LINES.map(l=>`<div><b>${l[0]}</b>${l[1]}</div>`).join("");
+function fit(){ad.style.transform=`scale(${$("scr").clientWidth/1920})`}addEventListener("resize",fit);fit();
+ad.src=AD;
+let stream,rec,chunks,timer,hl,n=0,ctx,an;
+async function getMic(){
+ if(stream)stream.getTracks().forEach(t=>t.stop());
+ const id=$("mic").value;
+ stream=await navigator.mediaDevices.getUserMedia({audio:{deviceId:id&&id!=="Default microphone"?{exact:id}:undefined,echoCancellation:false,noiseSuppression:true,autoGainControl:false,channelCount:1,sampleRate:48000}});
+ const devs=(await navigator.mediaDevices.enumerateDevices()).filter(d=>d.kind==="audioinput");
+ if($("mic").options.length<=1&&devs.length){$("mic").innerHTML=devs.map(d=>`<option value="${d.deviceId}">${d.label||"Microphone"}</option>`).join("");$("mic").value=stream.getAudioTracks()[0].getSettings().deviceId||devs[0].deviceId}
+ ctx=ctx||new AudioContext();an=ctx.createAnalyser();an.fftSize=1024;ctx.createMediaStreamSource(stream).connect(an);
+ const buf=new Float32Array(an.fftSize);(function loop(){an.getFloatTimeDomainData(buf);let pk=0;for(const v of buf)pk=Math.max(pk,Math.abs(v));$("lvl").style.width=Math.min(100,pk*140)+"%";requestAnimationFrame(loop)})();
+}
+$("mic").onchange=getMic;
+function highlight(t0){clearInterval(hl);hl=setInterval(()=>{const s=(performance.now()-t0)/1000,i=Math.min(4,Math.floor(s/SEC));[...$("lines").children].forEach((d,j)=>d.classList.toggle("now",j===i&&s<LEN));$("big").textContent=s<LEN?Math.ceil(LEN-s)+"s":""},100)}
+function restartAd(extra=""){ad.src=AD+extra+"&t="+Date.now()}
+$("rec").onclick=async()=>{
+ try{if(!stream)await getMic()}catch(e){$("big").textContent="Allow the microphone to record";return}
+ if(ctx.state==="suspended")await ctx.resume();
+ $("rec").disabled=true;
+ for(const c of ["3","2","1"]){$("big").textContent=c;await new Promise(r=>setTimeout(r,1000))}
+ const mime=MediaRecorder.isTypeSupported("audio/webm;codecs=opus")?"audio/webm;codecs=opus":"";
+ rec=new MediaRecorder(stream,mime?{mimeType:mime,audioBitsPerSecond:192000}:{});chunks=[];
+ rec.ondataavailable=e=>e.data.size&&chunks.push(e.data);rec.onstop=saveTake;
+ ad.onload=()=>{ad.onload=null;rec.start();highlight(performance.now());$("rec").classList.add("on");$("stop").disabled=false;timer=setTimeout(stop,LEN*1000)};
+ restartAd();
+};
+function stop(){clearTimeout(timer);if(rec&&rec.state!=="inactive")rec.stop();$("rec").classList.remove("on");$("rec").disabled=false;$("stop").disabled=true}
+$("stop").onclick=stop;
+async function saveTake(){
+ n++;const blob=new Blob(chunks,{type:rec.mimeType||"audio/webm"}),url=URL.createObjectURL(blob);
+ const wav=await toWav(blob),wurl=URL.createObjectURL(wav);
+ const row=document.createElement("div");row.className="take";
+ row.innerHTML=`<strong>Take ${n}</strong><button>▶ Play with ad</button><a download="ironman-vo-take${n}.webm" href="${url}"><button>⬇ WebM (for OBS)</button></a><a download="ironman-vo-take${n}.wav" href="${wurl}"><button>⬇ WAV (for editing)</button></a>`;
+ const au=new Audio(url);
+ row.querySelector("button").onclick=()=>{au.pause();ad.onload=()=>{ad.onload=null;au.currentTime=0;au.play();highlight(performance.now())};restartAd()};
+ $("takes").prepend(row);
+}
+async function toWav(blob){
+ const ab=await (ctx||new AudioContext()).decodeAudioData(await blob.arrayBuffer()),d=ab.getChannelData(0),sr=ab.sampleRate;
+ const buf=new ArrayBuffer(44+d.length*2),v=new DataView(buf),w=(o,s)=>[...s].forEach((c,i)=>v.setUint8(o+i,c.charCodeAt(0)));
+ w(0,"RIFF");v.setUint32(4,36+d.length*2,true);w(8,"WAVE");w(12,"fmt ");v.setUint32(16,16,true);v.setUint16(20,1,true);v.setUint16(22,1,true);
+ v.setUint32(24,sr,true);v.setUint32(28,sr*2,true);v.setUint16(32,2,true);v.setUint16(34,16,true);w(36,"data");v.setUint32(40,d.length*2,true);
+ for(let i=0;i<d.length;i++)v.setInt16(44+i*2,Math.max(-1,Math.min(1,d[i]))*32767,true);
+ return new Blob([buf],{type:"audio/wav"});
+}
+</script></body></html>
