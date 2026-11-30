@@ -81,10 +81,6 @@ class JobTests(unittest.TestCase):
         self.assertFalse(self.hub.ask("cancel", "small", client="c")["ran"])
         self.assertNotIn("c", self.hub.jobs.pending)
 
-    def test_advisory_mode_never_runs_jobs(self):
-        r = self.hub.ask("reboot this machine", "small", "advisory")
-        self.assertNotIn("job", r)
-
     def test_plain_questions_still_chat(self):
         r = self.hub.ask("tell me a joke about horses", "small")
         self.assertEqual(r["node"], "edge")

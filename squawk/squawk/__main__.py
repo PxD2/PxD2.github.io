@@ -1,6 +1,6 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
 # Copyright (c) 2026 Chad Peters · PXD2
-"""Run the Squawk hub:  python -m squawk  [--config squawk.json] [--scan 10.0.0] [--bind 0.0.0.0]"""
+"""Run the Squawk hub:  python -m squawk  [--config squawk.json] [--scan 192.168.1] [--bind 0.0.0.0]"""
 from __future__ import annotations
 
 import argparse
@@ -33,7 +33,7 @@ def main(argv=None):
     ap.add_argument("--config", default=str(Path.home() / ".squawk.json"))
     ap.add_argument("--bind", help="127.0.0.1 (this computer only) or 0.0.0.0 (let other devices on the network in)")
     ap.add_argument("--port", type=int)
-    ap.add_argument("--scan", nargs="*", help="hosts or /24 prefixes to probe for Lemonade at start, e.g. 10.0.0")
+    ap.add_argument("--scan", nargs="*", help="hosts or /24 prefixes to probe for Lemonade at start, e.g. 192.168.1")
     ap.add_argument("--open", action="store_true", help="open the Squawk page in the browser once it is running")
     a = ap.parse_args(argv)
     cfg = load(Path(a.config))

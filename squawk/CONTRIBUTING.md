@@ -22,5 +22,4 @@ published under. You keep the copyright in your contribution.
 
 ## Safety rules that are not up for change
 - Agents only run jobs from their own local file; the hub never sends commands.
-- Advisory mode never runs jobs or claims to control anything.
 - Bluetooth Tags can never run jobs that need a spoken confirm.

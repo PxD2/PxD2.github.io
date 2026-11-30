@@ -99,7 +99,7 @@ class Fleet:
             self.nodes.append(n)
             return n
 
-    # ---- discovery: probe hosts the user names (a list, or a /24 prefix like 10.0.0)
+    # ---- discovery: probe hosts the user names (a list, or a /24 prefix like 192.168.1)
     def scan(self, hosts: list[str], port: int = 13305, path: str = "/api/v1") -> list[Node]:
         def probe(h: str):
             n = Node(name=h, url=f"http://{h}:{port}{path}")

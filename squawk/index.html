@@ -3,11 +3,11 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Squawk: push-to-talk local AI for a whole fleet, on Lemonade</title>
-<meta name="description" content="Squawk takes Lemonade from one AI server on one desk to a fleet of machines that keeps working together with no internet. Open source.">
+<title>Squawk: one easy screen for local AI, on Lemonade</title>
+<meta name="description" content="Squawk is a simple push-to-talk app for Lemonade: talk to your local AI, computers and gadgets from one easy screen, with no internet. Open source.">
 <meta name="theme-color" content="#000000">
 <link rel="canonical" href="https://pxd2.github.io/squawk/">
-<meta property="og:title" content="Squawk: push-to-talk local AI for a whole fleet">
+<meta property="og:title" content="Squawk: one easy screen for local AI">
 <meta property="og:description" content="Hold a button, talk, and the right machine answers. Runs on Lemonade. Open source.">
 <meta property="og:url" content="https://pxd2.github.io/squawk/">
 <meta property="og:image" content="https://pxd2.github.io/pxd2com/og.jpg">
@@ -56,7 +56,7 @@ footer{max-width:900px;margin:0 auto;padding:10px 22px 34px;color:var(--mute);fo
 <main>
   <div class="kicker">Open source · v0.1.0 · runs on Lemonade</div>
   <h1>SQUAWK</h1>
-  <p class="lede">Push-to-talk local AI for a whole fleet of machines. Hold a button, talk, and the right machine answers out loud: a Pi 5, a GPU workstation or a datacenter GPU, with no internet and no cloud.</p>
+  <p class="lede">One easy screen for local AI and the machines and gadgets around you. Hold a button, talk, and the right machine answers out loud or runs the job you set up: a Pi 5, a PC or a big GPU, with no internet and no cloud.</p>
   <div class="btns">
     <a class="btn primary" href="squawk-0.1.0.zip" download>Download squawk-0.1.0.zip</a>
     <a class="btn" href="https://github.com/PxD2/PxD2.github.io/tree/main/squawk">Read the source</a>
@@ -86,7 +86,7 @@ footer{max-width:900px;margin:0 auto;padding:10px 22px 34px;color:var(--mute);fo
       <div class="card"><h3>Handhelds</h3><p>Turns the AiPi Lite and other xiaozhi-esp32 boards into Squawk handhelds: push-to-talk or hands-free, Opus audio both ways, no vendor cloud.</p></div>
       <div class="card"><h3>Bluetooth Tags</h3><p>Coin-cell buttons far below ESP32 level broadcast five bytes to run a job. Signed, replay-proof, and never allowed to run confirm-only jobs.</p></div>
       <div class="card"><h3>Speed and energy bench</h3><p><code>python -m squawk.bench</code> runs the same prompts on every node and model and writes a publishable table: tokens per second and tokens per watt-hour from your own meter.</p></div>
-      <div class="card"><h3>Advisory mode</h3><p>For drone and robot operators: Squawk advises only, never claims to control anything, and never runs jobs. The operator decides.</p></div>
+      <div class="card"><h3>Easy for anyone</h3><p>One click to start on Windows, macOS, Linux or a Raspberry Pi. No terminal, no accounts, no cloud. Big button, plain answers.</p></div>
     </div>
   </section>
 
@@ -98,7 +98,7 @@ footer{max-width:900px;margin:0 auto;padding:10px 22px 34px;color:var(--mute);fo
      macOS          Start Squawk.command
      Linux / Pi     install-squawk.pxd2   (adds Squawk to your app menu)
 3. The page opens. Hold SQUAWK and talk.</pre>
-    <p>Add more Lemonade machines in the page, or let Squawk look for them: <code>python -m squawk --scan 10.0.0</code>. Tested by 29 automated tests: <code>python -m unittest</code>. First time on real hardware? Follow the <a href="https://github.com/PxD2/PxD2.github.io/blob/main/squawk/DEMO.md">real-run checklist</a>.</p>
+    <p>Add more Lemonade machines in the page, or let Squawk look for them: <code>python -m squawk --scan 192.168.1</code>. Tested by 28 automated tests: <code>python -m unittest</code>. First time on real hardware? Follow the <a href="https://github.com/PxD2/PxD2.github.io/blob/main/squawk/DEMO.md">real-run checklist</a>.</p>
   </section>
 
   <section>

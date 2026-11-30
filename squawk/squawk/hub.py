@@ -30,11 +30,7 @@ WEB = Path(__file__).parent / "web"
 MODES = {
     "assist": ("You are Squawk, a helpful voice assistant on a local network. Answer in one to three short "
                "spoken sentences. No markdown."),
-    "advisory": ("You are Squawk in ADVISORY mode for drone and robot operators. You only advise: you never claim "
-                 "to have moved, armed, launched or controlled anything, and you never output control commands. "
-                 "Start every answer with 'Advisory:'. Keep it to two short spoken sentences. If something sounds "
-                 "unsafe, say so first. Defer to the operator and to official airspace rules."),
-    "node": ("You are Squawk answering a small field node. Reply in one short plain sentence, under 25 words."),
+    "node": ("You are Squawk answering a small device. Reply in one short plain sentence, under 25 words."),
 }
 
 
@@ -77,10 +73,9 @@ class Hub:
     # ---- jobs
     def ask(self, text: str, tier: str = "medium", mode: str = "assist", history: list | None = None,
             client: str = "local") -> dict:
-        if mode != "advisory":            # advisory mode never runs jobs
-            job = self.jobs.handle(text, client, self._small_chat)
-            if job:
-                return {**job, "node": "jobs", "model": "", "seconds": job.get("seconds") or 0, "tokens_per_second": 0}
+        job = self.jobs.handle(text, client, self._small_chat)
+        if job:
+            return {**job, "node": "jobs", "model": "", "seconds": job.get("seconds") or 0, "tokens_per_second": 0}
         system = MODES.get(mode, MODES["assist"])
         msgs = [{"role": "system", "content": system}] + (history or [])[-6:] + [{"role": "user", "content": text}]
         node, model, r = self.fleet.run("chat", lambda n, m: n.client.chat(m, msgs, max_tokens=300), tier)

@@ -56,7 +56,7 @@ class MockLemonade:
                 if self.path == "/api/v1/chat/completions":
                     j = json.loads(body)
                     sys_prompt = j["messages"][0]["content"]
-                    text = f"{mock.label}:{j['model']}" + (" Advisory: hold position." if "ADVISORY" in sys_prompt else "")
+                    text = f"{mock.label}:{j['model']}"
                     return self._j({"choices": [{"message": {"content": text}}], "usage": {"completion_tokens": 12}})
                 if self.path == "/api/v1/audio/transcriptions":
                     assert b"squawk.wav" in body and b"RIFF" in body
@@ -124,11 +124,10 @@ class SquawkTests(unittest.TestCase):
         with self.assertRaises(LemonadeError):
             self.hub.ask("hi")
 
-    def test_advisory_mode_prompt(self):
-        r = self.hub.ask("should I launch", "small", "advisory")
-        self.assertIn("Advisory:", r["answer"])
+    def test_short_mode_prompt(self):
+        self.hub.ask("what time is it", "small", "node")
         sent = json.loads(self.edge.calls[-1][1])
-        self.assertIn("never output control commands", sent["messages"][0]["content"])
+        self.assertIn("under 25 words", sent["messages"][0]["content"])
 
     # ---- voice over HTTP, the way the browser and the ESP32 call it
     def _serve(self, key=""):

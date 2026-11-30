@@ -34,22 +34,20 @@ button.sm{cursor:pointer}button.sm:hover{border-color:var(--accent)}
 .dot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:6px;background:#555}.dot.up{background:var(--ok)}.dot.down{background:var(--accent)}
 .num{font:700 26px/1 "Space Grotesk",Inter,sans-serif}.lbl{color:var(--muted);font-size:12px}
 .grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
-.adv{display:none;color:var(--hi);font-size:12px;text-align:center}
 footer{text-align:center;color:var(--muted);font-size:12px;padding:18px}
 </style>
 </head>
 <body>
-<header><img src="/pxd2-logo.webp" alt="PXD2"><b>SQUAWK</b><small id="ver">local AI for the whole fleet · on Lemonade</small></header>
+<header><img src="/pxd2-logo.webp" alt="PXD2"><b>SQUAWK</b><small id="ver">one easy screen for your local AI · on Lemonade</small></header>
 <main>
   <section class="card">
     <div class="talk">
       <button id="ptt" aria-label="Hold to talk">SQUAWK<small>hold to talk</small></button>
       <div class="row">
-        <select id="mode" aria-label="Mode"><option value="assist">Assist</option><option value="advisory">Advisory (operators)</option><option value="node">Node</option></select>
+        <select id="mode" aria-label="Mode"><option value="assist">Assist</option><option value="node">Short</option></select>
         <select id="tier" aria-label="Job size"><option value="small">Small · fastest</option><option value="medium" selected>Medium</option><option value="large">Large · smartest</option></select>
         <label class="row" style="gap:6px;color:var(--muted);font-size:13px"><input type="checkbox" id="voice" checked> speak answers</label>
       </div>
-      <div class="adv" id="advNote">Advisory mode only advises. Squawk never controls a drone or robot; the operator decides.</div>
     </div>
     <form class="row" id="form"><input id="ask" placeholder="…or type a question" autocomplete="off"><button class="sm">Send</button></form>
     <div id="log" aria-live="polite"></div>
@@ -114,7 +112,6 @@ $("#addBtn").onclick = async () => {
   catch (e) { alert(e.message); }
 };
 $("#watts").onchange = () => api("/api/power", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ watts: $("#watts").value }) }).then(stats);
-$("#mode").onchange = () => $("#advNote").style.display = $("#mode").value === "advisory" ? "block" : "none";
 
 // ---- text
 $("#form").onsubmit = async e => {

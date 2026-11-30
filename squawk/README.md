@@ -2,10 +2,11 @@
 
 # Squawk
 
-**Push-to-talk local AI for a whole fleet of machines, on [Lemonade](https://lemonade-server.ai/).**
+**One easy screen for local AI and the machines and gadgets around you, on [Lemonade](https://lemonade-server.ai/).**
 
-Squawk takes Lemonade from one AI server on one desk to a fleet of machines that keeps working together
-when the network is degraded or gone. Hold the button, talk, and the right machine answers out loud.
+Squawk is a simple push-to-talk app. Hold the button (or a $10 handheld, or a Bluetooth button), say what you
+want, and the right machine answers out loud or runs the job you set up. It works on a home or classroom
+network with no internet, and keeps working when one machine goes down.
 
 | Today's local AI setup | Squawk on Lemonade |
 |---|---|
@@ -15,7 +16,7 @@ when the network is degraded or gone. Hold the button, talk, and the right machi
 | One model for every job | Routes each job by size: small on the edge, large on the big GPUs |
 | Keyboard and screen | Push-to-talk voice in and out, in a browser or from a $10 handheld |
 | Speed numbers only | Tokens per second and tokens per watt-hour, from your own power meter |
-| AI that acts | Advisory mode for drone and robot operators: advises only, the operator decides |
+| Chat only | Runs the jobs you whitelist on each machine, with a spoken confirm for anything risky |
 
 ## Run it
 
@@ -41,7 +42,7 @@ The first run writes a starter config to `~/.squawk.json`. Add your Lemonade mac
 **Add node** in the page, or let Squawk look for them:
 
 ```
-python -m squawk --scan 10.0.0          # probes .1–.254 on port 13305
+python -m squawk --scan 192.168.1       # probes .1–.254 on port 13305
 ```
 
 ```json
@@ -82,7 +83,7 @@ python -m squawk.agent --jobs ~/.squawk-jobs.json --bind 0.0.0.0
 Add the agent to the hub config: `"agents": [{"name": "pi5", "url": "http://pi5.local:8651", "key": "a-long-random-key"}]`.
 Then say "run the backup on pi5". Squawk matches the job by its words, or asks a small model to pick from the list,
 runs it, and reads back the result. Jobs marked `confirm` wait for a spoken "confirm" from the same device within
-60 seconds. Advisory mode never runs jobs.
+60 seconds.
 
 ## Handhelds: AiPi Lite and other xiaozhi-esp32 devices
 
@@ -134,9 +135,7 @@ and `bench.json`. Tokens per watt-hour uses the watts you read from your meter f
 ## Modes
 
 - **Assist**: short spoken answers.
-- **Advisory**: for drone and robot operators. Squawk only advises; it never claims to control anything and
-  never outputs control commands. Every answer starts with "Advisory:".
-- **Node**: one-line answers for small field devices.
+- **Short**: one-line answers for small devices.
 
 ## Job sizes
 
@@ -152,7 +151,7 @@ the next one and the failed machine is marked offline until it answers a health 
 | `POST /api/voice?tier=small&mode=assist` (WAV body) | Voice in, JSON with transcript, answer and base64 WAV |
 | `POST /api/voice?format=wav` (WAV body) | Voice in, raw WAV back, text in `X-Squawk-Transcript` / `X-Squawk-Answer` headers (for microcontrollers) |
 | `GET /api/nodes`, `POST /api/nodes/refresh`, `POST /api/nodes/add` | The fleet |
-| `POST /api/scan` `{"hosts": ["10.0.0"]}` | Find Lemonade servers |
+| `POST /api/scan` `{"hosts": ["192.168.1"]}` | Find Lemonade servers |
 | `GET /api/stats`, `POST /api/power` `{"watts"}` | Speed and energy |
 | `GET /api/jobs`, `POST /api/job` `{"job": "pi5/uptime"}` | Agent jobs (buttons and Tags cannot run confirm jobs) |
 | `/xiaozhi/ota/`, `/xiaozhi/v1/` (WebSocket) | xiaozhi-esp32 handhelds such as the AiPi Lite |
