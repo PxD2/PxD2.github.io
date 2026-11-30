@@ -129,7 +129,7 @@ class Hub:
             raise LemonadeError("no answer came back")
         text, agree = pick_consensus([r["text"] for _, _, r in samples], text)
         node, model, r = next(x for x in samples if x[2]["text"] == text)
-        if len(samples) > 1 and agree < 0.5:
+        if len(samples) > 1 and agree < 1.0:   # correct first: any disagreement is flagged
             text = "I'm not completely sure, but " + text[:1].lower() + text[1:]
         return {"answer": text, "node": node.name, "model": model,
                 "seconds": round(sum(x[2]["seconds"] for x in samples), 3),
