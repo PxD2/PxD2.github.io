@@ -142,6 +142,19 @@ footer{max-width:880px;margin:0 auto;padding:10px 22px 30px;color:var(--mute);fo
   </section>
 
   <section>
+    <h2>Squawk: field-challenge-grade work on top of Lemonade <small style="font-size:13px;color:var(--lemon);font-weight:600">· being built now, open source</small></h2>
+    <p>Squawk is the open edition of ASTRO COMS. It takes Lemonade from one AI server on one desk to the kind of problem DARPA field challenges are built around: machines that must keep working together when the network is degraded or gone. DARPA's Subterranean Challenge made comms-denied coordination its core test. Squawk brings that standard to local AI.</p>
+    <div class="flow">Today's local AI setup            Squawk on Lemonade
+One server, one desk              A fleet: ESP32 handhelds, Pi 5 nodes, GPU workstations, datacenter GPUs
+Needs the internet to reach it    Shop Wi-Fi with no internet; low-bandwidth radio status when Wi-Fi drops
+If the box goes down, it's down   Live health checks and automatic failover to the next machine
+One model for every job           Routes each job by size: small on the edge, large on the big GPUs
+Keyboard and screen               Push-to-talk voice in and out, from a $10 handheld
+Speed numbers only                Speed and energy per job, measured on a solar battery bank
+AI that acts                      Advisory mode for drone and robot operators: advises only, human in the loop</div>
+  </section>
+
+  <section>
     <h2>What Lemonade is missing that PXD2 will contribute</h2>
     <p>Lemonade already covers a lot: chat, images, speech, transcription and 3D behind one API, with ROCm, Vulkan, NPU, CUDA and Metal backends, MCP, a router and a public benchmark leaderboard. These are the gaps we can close from an off-grid AMD shop:</p>
     <div class="grid">
