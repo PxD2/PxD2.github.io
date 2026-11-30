@@ -12,6 +12,7 @@ from __future__ import annotations
 
 import base64
 import json
+import re
 import os
 import threading
 import time
@@ -40,6 +41,31 @@ MODES = {
                "say you're not sure instead of guessing."),
     "node": ("You are Squawk answering a small device. Reply in one short plain sentence, under 25 words. If you are not sure, say so."),
 }
+
+
+STOP = set("a an the is are was were of in on at to and or for with by from as it its this that be been has have had "
+           "which who what when where how about approximately around roughly part located known feet".split())
+
+
+def _words(t: str) -> set:
+    return {w for w in re.findall(r"[a-z0-9]+", t.lower()) if w not in STOP and len(w) > 2}
+
+
+def pick_consensus(answers: list[str], question: str = "") -> tuple[str, float]:
+    """Self-consistency vote: return the answer that agrees most with the others, and how strongly
+    (0..1, the share of other answers that agree with it). One answer agrees with itself."""
+    if len(answers) == 1:
+        return answers[0], 1.0
+    asked = _words(question)                 # words every answer repeats from the question say nothing
+    ws = [_words(a) - asked for a in answers]
+
+    def sim(i, j):
+        u = ws[i] | ws[j]
+        return len(ws[i] & ws[j]) / len(u) if u else 0.0
+    scores = [sum(sim(i, j) for j in range(len(answers)) if j != i) for i in range(len(answers))]
+    best = max(range(len(answers)), key=lambda i: scores[i])
+    agree = sum(1 for j in range(len(answers)) if j != best and sim(best, j) >= 0.45) / (len(answers) - 1)
+    return answers[best], agree
 
 
 class Stats:
@@ -88,10 +114,25 @@ class Hub:
             return {**job, "node": "jobs", "model": "", "seconds": job.get("seconds") or 0, "tokens_per_second": 0}
         system = MODES.get(mode, MODES["assist"])
         msgs = [{"role": "system", "content": system}] + (history or [])[-6:] + [{"role": "user", "content": text}]
-        node, model, r = self.fleet.run("chat", lambda n, m: n.client.chat(m, msgs, max_tokens=1024), tier)
-        self.stats.add(node.name, model, r)
-        return {"answer": r["text"], "node": node.name, "model": model, "seconds": r["seconds"],
-                "tokens_per_second": r["tokens_per_second"]}
+        # Correct before fast: on the medium and large tiers ask more than once and keep the answer the
+        # samples agree on (self-consistency). If they disagree, say so instead of sounding sure.
+        votes = 1 if tier == "small" else max(1, int(self.config.get("votes", 3)))
+        samples = []
+        for _ in range(votes):
+            node, model, r = self.fleet.run(
+                "chat", lambda n, m: n.client.chat(m, msgs, max_tokens=1024, temperature=0.6 if votes > 1 else 0.3), tier)
+            self.stats.add(node.name, model, r)
+            if r["text"]:
+                samples.append((node, model, r))
+        if not samples:
+            raise LemonadeError("no answer came back")
+        text, agree = pick_consensus([r["text"] for _, _, r in samples], text)
+        node, model, r = next(x for x in samples if x[2]["text"] == text)
+        if len(samples) > 1 and agree < 0.5:
+            text = "I'm not completely sure, but " + text[:1].lower() + text[1:]
+        return {"answer": text, "node": node.name, "model": model,
+                "seconds": round(sum(x[2]["seconds"] for x in samples), 3),
+                "tokens_per_second": r["tokens_per_second"], "votes": len(samples), "agreement": round(agree, 2)}
 
     def transcribe(self, wav: bytes) -> dict:
         node, model, text = self.fleet.run("stt", lambda n, m: n.client.transcribe(wav, m))

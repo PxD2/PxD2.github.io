@@ -132,6 +132,23 @@ class SquawkTests(unittest.TestCase):
         sent = json.loads([c for c in self.edge.calls if c[0].endswith("/audio/speech")][-1][1])
         self.assertEqual((sent["voice"], sent["speed"]), ("am_michael", 1.6))
 
+    def test_consensus_vote(self):
+        from squawk.hub import pick_consensus
+        a = ["The tallest mountain in Arizona is Mount Graham, at about 10,720 feet.",
+             "The tallest mountain in Arizona is Humphreys Peak, at 12,633 feet, in the San Francisco Peaks.",
+             "Humphreys Peak in the San Francisco Peaks is the tallest mountain in Arizona, at 12,633 feet."]
+        text, agree = pick_consensus(a, "What is the tallest mountain in Arizona?")
+        self.assertIn("Humphreys", text)
+        self.assertGreaterEqual(agree, 0.5)
+        text, agree = pick_consensus(["It is Graham.", "It is Lemmon.", "It is Humphreys."])
+        self.assertLess(agree, 0.5)
+        self.assertEqual(pick_consensus(["Phoenix."]), ("Phoenix.", 1.0))
+        _, agree = pick_consensus(["The tallest mountain in Arizona is Mount Lemmon, located in the Santa Catalina Mountains.",
+                                   "The tallest mountain in Arizona is Mount Graham, located in the Pinaleno Mountains.",
+                                   "The tallest mountain in Arizona is Humphreys Peak, part of the San Francisco Peaks."],
+                                  "What is the tallest mountain in Arizona?")
+        self.assertLess(agree, 0.5)
+
     def test_reasoning_is_stripped(self):
         from squawk.lemonade import THINK
         self.assertEqual(THINK.sub("", "<think>hmm, Humphreys Peak</think>\nHumphreys Peak.").strip(), "Humphreys Peak.")
