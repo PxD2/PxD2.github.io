@@ -29,7 +29,7 @@ def _req(url: str, data: bytes | None = None, headers: dict | None = None, timeo
         raise LemonadeError(f"{url}: {e}") from e
 
 
-THINK = re.compile(r"<think>.*?</think>\s*|^.*?</think>\s*", re.S)
+THINK = re.compile(r"<think>.*?</think>\s*|^.*?</think>\s*|<think>.*\Z", re.S)
 
 
 class Lemonade:

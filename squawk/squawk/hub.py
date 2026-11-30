@@ -88,7 +88,7 @@ class Hub:
             return {**job, "node": "jobs", "model": "", "seconds": job.get("seconds") or 0, "tokens_per_second": 0}
         system = MODES.get(mode, MODES["assist"])
         msgs = [{"role": "system", "content": system}] + (history or [])[-6:] + [{"role": "user", "content": text}]
-        node, model, r = self.fleet.run("chat", lambda n, m: n.client.chat(m, msgs, max_tokens=300), tier)
+        node, model, r = self.fleet.run("chat", lambda n, m: n.client.chat(m, msgs, max_tokens=1024), tier)
         self.stats.add(node.name, model, r)
         return {"answer": r["text"], "node": node.name, "model": model, "seconds": r["seconds"],
                 "tokens_per_second": r["tokens_per_second"]}

@@ -137,6 +137,7 @@ class SquawkTests(unittest.TestCase):
         self.assertEqual(THINK.sub("", "<think>hmm, Humphreys Peak</think>\nHumphreys Peak.").strip(), "Humphreys Peak.")
         self.assertEqual(THINK.sub("", "scratch work</think> Phoenix.").strip(), "Phoenix.")
         self.assertEqual(THINK.sub("", "Phoenix.").strip(), "Phoenix.")
+        self.assertEqual(THINK.sub("", "<think>still thinking when tokens ran out").strip(), "")
 
     def test_short_mode_prompt(self):
         self.hub.ask("what time is it", "small", "node")
