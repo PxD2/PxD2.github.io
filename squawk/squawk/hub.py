@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: AGPL-3.0-or-later
+# SPDX-License-Identifier: MIT
 # Copyright (c) 2026 Chad Peters · PXD2
 """Squawk hub: a small local web server that every device talks to.
 
@@ -29,8 +29,9 @@ WEB = Path(__file__).parent / "web"
 
 MODES = {
     "assist": ("You are Squawk, a helpful voice assistant on a local network. Answer in one to three short "
-               "spoken sentences. No markdown."),
-    "node": ("You are Squawk answering a small device. Reply in one short plain sentence, under 25 words."),
+               "spoken sentences. No markdown. Be correct before you are quick: if you are not sure of a fact, "
+               "say you're not sure instead of guessing."),
+    "node": ("You are Squawk answering a small device. Reply in one short plain sentence, under 25 words. If you are not sure, say so."),
 }
 
 
@@ -64,7 +65,7 @@ class Hub:
         self.stats = Stats()
         self.key = config.get("hub_key", "")
         self.jobs = Jobs([Agent(a["name"], a["url"], a.get("key", "")) for a in config.get("agents", [])])
-        self.xz = {"token": "", "devices": [], "tier": "small", "mode": "assist", **config.get("xiaozhi", {})}
+        self.xz = {"token": "", "devices": [], "tier": "medium", "mode": "assist", **config.get("xiaozhi", {})}
 
     def _small_chat(self, msgs: list[dict]) -> str:
         _, _, r = self.fleet.run("chat", lambda n, m: n.client.chat(m, msgs, max_tokens=20, temperature=0), "small")
@@ -230,7 +231,7 @@ def make_handler(hub: Hub):
                     return self._json(hub.jobs.execute(j["job"], confirmed=False))
                 if u.path == "/api/voice":
                     wav = self._body()
-                    tier, mode = q.get("tier", "small"), q.get("mode", "assist")
+                    tier, mode = q.get("tier", "medium"), q.get("mode", "assist")
                     out, audio = hub.voice(wav, tier, mode, speak=q.get("speak", "1") != "0", client=self._client())
                     if q.get("format") == "wav":       # for ESP32 and other small nodes: raw audio back
                         hdr = {"X-Squawk-Transcript": out.get("transcript", "")[:200].encode("ascii", "ignore").decode(),

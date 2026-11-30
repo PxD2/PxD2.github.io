@@ -1,25 +1,21 @@
-Squawk
+MIT License
+
 Copyright (c) 2026 Chad Peters · PXD2
 
-Squawk is open source under two licenses, one per layer. Every source file names its license in an
-SPDX-License-Identifier line at the top.
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
 
-1. Building blocks: Apache License 2.0 (LICENSES/Apache-2.0.txt)
-   The parts other projects are meant to build on, matching Lemonade's own license:
-     squawk/lemonade.py   Lemonade / OpenAI-compatible client
-     squawk/ble.py        Squawk Tag Bluetooth format, reference encoder and relay
-     squawk/xiaozhi.py    bridge for xiaozhi-esp32 handhelds (AiPi Lite and others)
-     squawk/opus.py       Opus encode/decode through the system libopus
-     squawk/ws.py         small WebSocket server endpoint
-     squawk/__init__.py
-     firmware/            device firmware and protocol bridges (as they are added)
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
 
-2. Everything else: GNU Affero General Public License v3.0 or later (LICENSES/AGPL-3.0-or-later.txt)
-   The Squawk hub, fleet routing and failover, jobs, the agent, the web UI and the tests.
-   You may use, change and share it, including commercially. If you change it and let people use it over a
-   network, you must offer them your changed source under the same license.
-
-Commercial license: to use the AGPL parts in a closed product or service without the AGPL's obligations,
-see COMMERCIAL.md.
-
-The Squawk name and the PXD2 logo are not licensed under either license. See TRADEMARKS.md.
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.

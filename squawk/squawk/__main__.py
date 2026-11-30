@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: AGPL-3.0-or-later
+# SPDX-License-Identifier: MIT
 # Copyright (c) 2026 Chad Peters · PXD2
 """Run the Squawk hub:  python -m squawk  [--config squawk.json] [--scan 192.168.1] [--bind 0.0.0.0]"""
 from __future__ import annotations

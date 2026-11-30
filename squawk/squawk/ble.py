@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: Apache-2.0
+# SPDX-License-Identifier: MIT
 # Copyright (c) 2026 Chad Peters · PXD2
 """Squawk Tag relay: tiny Bluetooth devices trigger hub jobs through a Pi (or any Linux/Windows/macOS box).
 

@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: AGPL-3.0-or-later
+# SPDX-License-Identifier: MIT
 # Copyright (c) 2026 Chad Peters · PXD2
 """Squawk tests against a fleet of mock Lemonade servers. Run: python -m unittest -v"""
 from __future__ import annotations
@@ -123,6 +123,12 @@ class SquawkTests(unittest.TestCase):
         from squawk.lemonade import LemonadeError
         with self.assertRaises(LemonadeError):
             self.hub.ask("hi")
+
+    def test_reasoning_is_stripped(self):
+        from squawk.lemonade import THINK
+        self.assertEqual(THINK.sub("", "<think>hmm, Humphreys Peak</think>\nHumphreys Peak.").strip(), "Humphreys Peak.")
+        self.assertEqual(THINK.sub("", "scratch work</think> Phoenix.").strip(), "Phoenix.")
+        self.assertEqual(THINK.sub("", "Phoenix.").strip(), "Phoenix.")
 
     def test_short_mode_prompt(self):
         self.hub.ask("what time is it", "small", "node")

@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: AGPL-3.0-or-later
+# SPDX-License-Identifier: MIT
 # Copyright (c) 2026 Chad Peters · PXD2
 """A simulated xiaozhi device (like an AiPi Lite) against the Squawk hub. Run: python -m unittest -v"""
 from __future__ import annotations

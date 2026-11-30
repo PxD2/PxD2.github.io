@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: Apache-2.0
+# SPDX-License-Identifier: MIT
 # Copyright (c) 2026 Chad Peters · PXD2
 """Small stdlib-only client for Lemonade (AMD's open-source local AI server, OpenAI-compatible).
 
@@ -8,6 +8,7 @@ Works with any OpenAI-style server that exposes /models, /chat/completions,
 from __future__ import annotations
 
 import json
+import re
 import time
 import urllib.request
 import uuid
@@ -26,6 +27,9 @@ def _req(url: str, data: bytes | None = None, headers: dict | None = None, timeo
             return r.read(), r.headers.get("Content-Type", "")
     except Exception as e:  # noqa: BLE001 - surface any network error the same way
         raise LemonadeError(f"{url}: {e}") from e
+
+
+THINK = re.compile(r"<think>.*?</think>\s*|^.*?</think>\s*", re.S)
 
 
 class Lemonade:
@@ -50,6 +54,7 @@ class Lemonade:
         dt = time.perf_counter() - t0
         j = json.loads(body)
         text = (j.get("choices") or [{}])[0].get("message", {}).get("content", "") or ""
+        text = THINK.sub("", text)          # reasoning models: keep the answer, not the scratch work
         usage = j.get("usage") or {}
         toks = int(usage.get("completion_tokens") or max(1, len(text.split())))
         return {"text": text.strip(), "model": model, "seconds": round(dt, 3), "completion_tokens": toks,

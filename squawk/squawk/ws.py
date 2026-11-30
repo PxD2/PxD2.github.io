@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: Apache-2.0
+# SPDX-License-Identifier: MIT
 # Copyright (c) 2026 Chad Peters · PXD2
 """A small RFC 6455 WebSocket server endpoint on top of http.server, standard library only."""
 from __future__ import annotations

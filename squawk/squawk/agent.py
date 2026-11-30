@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: AGPL-3.0-or-later
+# SPDX-License-Identifier: MIT
 # Copyright (c) 2026 Chad Peters · PXD2
 """Squawk Agent: runs named jobs on a machine (a Pi 5, a workstation, a server) when the hub asks.
 

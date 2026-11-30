@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: AGPL-3.0-or-later
+# SPDX-License-Identifier: MIT
 # Copyright (c) 2026 Chad Peters · PXD2
 """Jobs, the Pi agent and Squawk Tags. Run: python -m unittest -v"""
 from __future__ import annotations

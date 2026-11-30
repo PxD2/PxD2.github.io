@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: Apache-2.0
+# SPDX-License-Identifier: MIT
 # Copyright (c) 2026 Chad Peters · PXD2
 """Bridge for devices running the open-source xiaozhi-esp32 firmware (AiPi Lite and many other ESP32-S3 boards).
 
@@ -121,7 +121,7 @@ class Vad:
 
 # ---------- one device session ----------
 class Session:
-    def __init__(self, hub, ws: WebSocket, device_id: str, tier: str = "small", mode: str = "assist"):
+    def __init__(self, hub, ws: WebSocket, device_id: str, tier: str = "medium", mode: str = "assist"):
         self.hub, self.ws, self.device = hub, ws, device_id or "xiaozhi"
         self.tier, self.mode = tier, mode
         self.version = 1

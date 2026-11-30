@@ -171,9 +171,7 @@ See [ROADMAP.md](ROADMAP.md) for where Squawk is going.
 
 ## License
 
-Open source in two layers (see [LICENSE](LICENSE)):
-- **Apache-2.0** for the building blocks other projects use: the Lemonade client, the Squawk Tag format, the Opus and WebSocket helpers and the xiaozhi device bridge.
-- **AGPL-3.0** for the hub, routing, jobs, agent and UI, with a [commercial license](COMMERCIAL.md) for closed use.
+MIT. See [LICENSE](LICENSE).
 
 "Squawk" and the PXD2 logo are trademarks; see [TRADEMARKS.md](TRADEMARKS.md). Contributions: [CONTRIBUTING.md](CONTRIBUTING.md).
 

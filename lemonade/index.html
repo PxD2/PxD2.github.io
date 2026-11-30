@@ -70,7 +70,7 @@ footer .wrap{display:flex;flex-wrap:wrap;gap:16px;align-items:center}footer img{
 <body>
 <header class="top"><div class="wrap">
   <a href="https://pxd2.com/" aria-label="PXD2 home"><img src="/assets/pxd2-logo.webp" alt="PXD2 Studios"></a>
-  <nav><a href="/squawk/">Squawk</a><a href="#run">Real run</a><a href="#try">Try it</a><a href="/certs/">Certs</a><a href="https://github.com/PxD2">GitHub</a></nav>
+  <nav><a href="/squawk/">Squawk</a><a href="#fleet">How it fits</a><a href="#run">Real run</a><a href="#try">Try it</a><a href="/certs/">Certs</a><a href="https://github.com/PxD2">GitHub</a></nav>
 </div></header>
 
 <main class="wrap">
@@ -85,7 +85,7 @@ footer .wrap{display:flex;flex-wrap:wrap;gap:16px;align-items:center}footer img{
     </div>
     <p class="sub" style="margin-top:18px;margin-bottom:0">Squawk is the public, software-only edition of PXD2's ASTRO COMS. You don't need any PXD2 hardware, accounts or services: it runs entirely on your own computers and devices.</p>
     <div class="chips">
-      <span>Open source · AGPL-3.0 hub, Apache-2.0 building blocks</span>
+      <span>Open source · MIT License</span>
       <span>Windows · macOS · Linux · Raspberry Pi · ESP32</span>
       <span>Python, no packages to install</span>
       <a href="/certs/">Built by an AMD ROCm™ Certified developer</a>
@@ -143,12 +143,35 @@ Answer out loud, or a whitelisted job on a Pi 5 / PC</div>
       <tr><td>Chat speed, Qwen3-4B-Instruct-2507 (Q4_K_M), RTX 5080</td><td><span class="status ok">122–169 tokens/s</span> generation, as reported by Lemonade across 6 requests</td></tr>
       <tr><td>Lemonade voice loop, warm: Whisper-Base → Qwen3-4B → kokoro-v1</td><td><span class="status ok">0.58–0.87 s</span> from spoken question to spoken answer (speech-to-text 28–50 ms, answer 72–93 ms, voice 0.45–0.75 s), 3 runs</td></tr>
       <tr><td>Spoken question through the Squawk hub (<code>/api/voice</code>)</td><td><span class="status ok">works</span> Squawk heard "What is the tallest mountain in Arizona?" exactly, answered at 123 tokens/s and spoke it back: 2.8 s total, most of it voicing a two-sentence answer</td></tr>
+      <tr><td>Accuracy, 12 fact questions, same prompt</td><td><span class="status ok">Qwen3-8B 12/12</span> vs Qwen3-4B 11/12. The 4B missed Arizona&rsquo;s tallest peak; the 8B named Humphreys Peak. About 1.4 s per answer at 143 tokens/s on the 5080</td></tr>
       <tr><td>Typed question through Squawk (<code>/api/ask</code>)</td><td><span class="status ok">works</span> 0.22 s at 146 tokens/s on the small tier</td></tr>
       <tr><td>Tokens per watt-hour (<code>squawk.bench</code>)</td><td><span class="status wip">next</span> needs per-device power metering; the bench already computes it from your meter's watts</td></tr>
       <tr><td>AiPi Lite ESP32 handheld, push-to-talk</td><td><span class="status wip">in progress</span></td></tr>
       <tr><td>Raspberry Pi 5 agent, voice-run job</td><td><span class="status wip">in progress</span></td></tr>
     </table>
-    <p class="sub" style="margin-top:16px">Honest note: a 4B model is fast but can get facts wrong. It named the wrong peak in one test, so the demo will use a larger model on the medium tier. Speech-to-text was word-perfect in every test.</p>
+    <p class="sub" style="margin-top:16px">Correct beats fast: the 4B named the wrong peak, so Squawk now sends voice questions to the medium tier (Qwen3-8B) by default and tells the model to say &ldquo;I&rsquo;m not sure&rdquo; instead of guessing. Speech-to-text was word-perfect in every test.</p>
+  </section>
+
+  <section id="fleet">
+    <div class="eyebrow">How it fits together</div>
+    <h2>One Lemonade API across every PXD2 machine and app</h2>
+    <p class="sub">Everything we build talks to Lemonade the same way, so every GPU we own works as one pool. Squawk is the front door; the apps and machines behind it are interchangeable.</p>
+    <div class="flow">Voice, buttons, handhelds        Apps
+   Squawk (push-to-talk)          COG + Alexandria tutor · PXD2 CAD "Ask"
+          │                                   │
+          └──────────── Lemonade API ─────────┘
+                 routed by job size, failover between machines
+                              │
+   ┌──────────────────────────┼──────────────────────────────┐
+ base1 · Ryzen 7 9850X3D      base2 · RTX 5060 Ti 16 GB      Strix Halo (next)
+ RTX 5080 16 GB · CUDA        CUDA · portable Lemonade       ROCm · Vulkan · NPU
+ voice: Whisper + Kokoro      second chat node               128 GB unified memory
+ medium tier: Qwen3-8B        takes overflow and failover    large tier + always-on NPU</div>
+    <div class="grid" style="margin-top:18px">
+      <div class="card"><span class="tag">Correct first</span><h3>Right model for the job</h3><p>Voice and handheld questions go to the medium tier by default. In our 12-question check, Qwen3-8B scored 12/12 against 11/12 for the 4B, at about 1.4 s per answer. Squawk still sends quick, low-stakes jobs to small models.</p></div>
+      <div class="card"><span class="tag">Every GPU works</span><h3>Two bases, one pool</h3><p>base2 runs Lemonade's portable Windows build, with no installer, and joins the fleet over the local network. If one base is busy or down, Squawk moves the job to the other.</p></div>
+      <div class="card"><span class="tag">AMD next</span><h3>Why Strix Halo</h3><p>With 128 GB of unified memory it can run the large tier that neither 16 GB card can hold. Its NPU can keep Whisper and a small model always on at low power, which matters on solar.</p></div>
+    </div>
   </section>
 
   <section id="try">
@@ -179,9 +202,9 @@ Answer out loud, or a whitelisted job on a Pi 5 / PC</div>
     <div class="eyebrow">Also running on Lemonade</div>
     <h2>More open PXD2 tools on Lemonade</h2>
     <div class="grid">
-      <div class="card"><span class="tag">Live · Apache-2.0</span><h3><a href="https://github.com/PxD2/cog">COG + Alexandria</a></h3><p>A free encyclopedia from public sources. Its tutor, read-aloud and Library Desk run on Lemonade. <a href="https://pxd2.github.io/cog/alexandria/">Open it</a>.</p></div>
+      <div class="card"><span class="tag">Live · MIT</span><h3><a href="https://github.com/PxD2/cog">COG + Alexandria</a></h3><p>A free encyclopedia from public sources. Its tutor, read-aloud and Library Desk run on Lemonade. <a href="https://pxd2.github.io/cog/alexandria/">Open it</a>.</p></div>
       <div class="card"><span class="tag">Live · MIT</span><h3><a href="https://github.com/PxD2/cad">PXD2 CAD</a></h3><p>Browser CAD for 3D printing. Describe a part and Lemonade drafts it. <a href="/cad/">Try it</a>.</p></div>
-      <div class="card"><span class="tag">Open · Apache-2.0</span><h3><a href="https://github.com/PxD2/encyc-lex">encyc-lex</a> + <a href="https://github.com/PxD2/lex">LEX</a></h3><p>Shared phrase books: send a short number instead of a whole paragraph, for slow or tiny links.</p></div>
+      <div class="card"><span class="tag">Open · MIT</span><h3><a href="https://github.com/PxD2/encyc-lex">encyc-lex</a> + <a href="https://github.com/PxD2/lex">LEX</a></h3><p>Shared phrase books: send a short number instead of a whole paragraph, for slow or tiny links.</p></div>
     </div>
   </section>
 
