@@ -144,7 +144,7 @@ Answer out loud, or a whitelisted job on a Pi 5 / PC</div>
       <tr><td>Lemonade voice loop, warm: Whisper-Base → Qwen3-4B → kokoro-v1</td><td><span class="status ok">0.58–0.87 s</span> from spoken question to spoken answer (speech-to-text 28–50 ms, answer 72–93 ms, voice 0.45–0.75 s), 3 runs</td></tr>
       <tr><td>Spoken question through the Squawk hub (<code>/api/voice</code>)</td><td><span class="status ok">works</span> Squawk heard "What is the tallest mountain in Arizona?" exactly, answered at 123 tokens/s and spoke it back: 2.8 s total, most of it voicing a two-sentence answer</td></tr>
       <tr><td>Typed question through Squawk (<code>/api/ask</code>)</td><td><span class="status ok">works</span> 0.22 s at 146 tokens/s on the small tier</td></tr>
-      <tr><td>Tokens per watt-hour (<code>squawk.bench</code> + inverter meter)</td><td><span class="status wip">in progress</span></td></tr>
+      <tr><td>Tokens per watt-hour (<code>squawk.bench</code>)</td><td><span class="status wip">next</span> needs per-device power metering; the bench already computes it from your meter's watts</td></tr>
       <tr><td>AiPi Lite ESP32 handheld, push-to-talk</td><td><span class="status wip">in progress</span></td></tr>
       <tr><td>Raspberry Pi 5 agent, voice-run job</td><td><span class="status wip">in progress</span></td></tr>
     </table>
