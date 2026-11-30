@@ -124,6 +124,14 @@ class SquawkTests(unittest.TestCase):
         with self.assertRaises(LemonadeError):
             self.hub.ask("hi")
 
+    def test_voice_and_speed_reach_lemonade(self):
+        self.hub.speak("hello", "am_adam", 1.3)
+        sent = json.loads([c for c in self.edge.calls if c[0].endswith("/audio/speech")][-1][1])
+        self.assertEqual((sent["voice"], sent["speed"]), ("am_adam", 1.3))
+        self.hub.speak("hello", "not-a-voice", 9)
+        sent = json.loads([c for c in self.edge.calls if c[0].endswith("/audio/speech")][-1][1])
+        self.assertEqual((sent["voice"], sent["speed"]), ("am_michael", 1.6))
+
     def test_reasoning_is_stripped(self):
         from squawk.lemonade import THINK
         self.assertEqual(THINK.sub("", "<think>hmm, Humphreys Peak</think>\nHumphreys Peak.").strip(), "Humphreys Peak.")

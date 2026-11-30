@@ -47,6 +47,8 @@ footer{text-align:center;color:var(--muted);font-size:12px;padding:18px}
         <select id="mode" aria-label="Mode"><option value="assist">Assist</option><option value="node">Short</option></select>
         <select id="tier" aria-label="Job size"><option value="small">Small · fastest</option><option value="medium" selected>Medium</option><option value="large">Large · smartest</option></select>
         <label class="row" style="gap:6px;color:var(--muted);font-size:13px"><input type="checkbox" id="voice" checked> speak answers</label>
+        <select id="vname" aria-label="Voice"></select>
+        <select id="vspeed" aria-label="Voice speed"><option value="1.0">Normal pace</option><option value="1.15" selected>Brisk</option><option value="1.3">Fast</option></select>
       </div>
     </div>
     <form class="row" id="form"><input id="ask" placeholder="…or type a question" autocomplete="off"><button class="sm">Send</button></form>
@@ -121,8 +123,18 @@ $("#form").onsubmit = async e => {
   try {
     const r = await api("/api/ask", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ text, tier: $("#tier").value, mode: $("#mode").value }) });
     say("sq", r.answer, metaOf(r)); stats();
+    if ($("#voice").checked && r.answer) {
+      const v = await api("/api/speak", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ text: r.answer, voice: $("#vname").value, speed: $("#vspeed").value }) });
+      play(v.audio_b64);
+    }
   } catch (err) { say("sq", "No answer: " + err.message); }
 };
+
+// ---- voices
+api("/api/voices").then(v => {
+  $("#vname").innerHTML = Object.entries(v.voices).map(([id, label]) => `<option value="${id}"${id === v.voice ? " selected" : ""}>${label}</option>`).join("");
+  const sp = String(v.speed); if ([...$("#vspeed").options].some(o => o.value === sp)) $("#vspeed").value = sp;
+}).catch(() => {});
 
 // ---- push to talk: capture PCM, downsample to 16 kHz mono, wrap as WAV
 let ctx, stream, src, proc, chunks = [], rate = 48000, talking = false;
@@ -145,7 +157,7 @@ async function stop() {
   say("you", "…", "listening");
   const marker = $("#log").firstChild;
   try {
-    const r = await api(`/api/voice?tier=${$("#tier").value}&mode=${$("#mode").value}&speak=${$("#voice").checked ? 1 : 0}`, { method: "POST", headers: { "Content-Type": "audio/wav" }, body: wav });
+    const r = await api(`/api/voice?tier=${$("#tier").value}&mode=${$("#mode").value}&speak=${$("#voice").checked ? 1 : 0}&voice=${$("#vname").value}&speed=${$("#vspeed").value}`, { method: "POST", headers: { "Content-Type": "audio/wav" }, body: wav });
     marker.innerHTML = esc(r.transcript || "(nothing heard)");
     say("sq", r.answer, metaOf(r)); play(r.audio_b64); stats();
   } catch (err) { marker.remove(); say("sq", "No answer: " + err.message); }

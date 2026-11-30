@@ -27,6 +27,13 @@ from .nodes import Fleet, Node
 
 WEB = Path(__file__).parent / "web"
 
+# Kokoro voices on Lemonade. am_ = American male, af_ = American female, bm_/bf_ = British.
+VOICES = {"am_michael": "Michael (US male, calm)", "am_adam": "Adam (US male, deep)",
+          "am_eric": "Eric (US male, bright)", "am_liam": "Liam (US male, young)",
+          "bm_george": "George (UK male)", "bm_lewis": "Lewis (UK male)",
+          "af_heart": "Heart (US female)", "af_bella": "Bella (US female)"}
+DEFAULT_VOICE, DEFAULT_SPEED = "am_michael", 1.15
+
 MODES = {
     "assist": ("You are Squawk, a helpful voice assistant on a local network. Answer in one to three short "
                "spoken sentences. No markdown. Be correct before you are quick: if you are not sure of a fact, "
@@ -65,6 +72,8 @@ class Hub:
         self.stats = Stats()
         self.key = config.get("hub_key", "")
         self.jobs = Jobs([Agent(a["name"], a["url"], a.get("key", "")) for a in config.get("agents", [])])
+        self.voice_name = config.get("voice", DEFAULT_VOICE)
+        self.voice_speed = float(config.get("voice_speed", DEFAULT_SPEED))
         self.xz = {"token": "", "devices": [], "tier": "medium", "mode": "assist", **config.get("xiaozhi", {})}
 
     def _small_chat(self, msgs: list[dict]) -> str:
@@ -88,20 +97,23 @@ class Hub:
         node, model, text = self.fleet.run("stt", lambda n, m: n.client.transcribe(wav, m))
         return {"transcript": text, "node": node.name, "model": model}
 
-    def speak(self, text: str) -> bytes | None:
+    def speak(self, text: str, voice: str | None = None, speed: float | None = None) -> bytes | None:
+        v = voice if voice in VOICES else self.voice_name
+        sp = min(1.6, max(0.7, float(speed or self.voice_speed)))
         try:
-            _, _, audio = self.fleet.run("tts", lambda n, m: n.client.speak(text, m))
+            _, _, audio = self.fleet.run("tts", lambda n, m: n.client.speak(text, m, voice=v, speed=sp))
             return audio
         except LemonadeError:
             return None
 
-    def voice(self, wav: bytes, tier: str, mode: str, speak: bool = True, client: str = "local") -> tuple[dict, bytes | None]:
+    def voice(self, wav: bytes, tier: str, mode: str, speak: bool = True, client: str = "local",
+              voice: str | None = None, speed: float | None = None) -> tuple[dict, bytes | None]:
         heard = self.transcribe(wav)
         if not heard["transcript"]:
             return {"transcript": "", "answer": "I didn't catch that."}, None
         out = self.ask(heard["transcript"], tier, mode, client=client)
         out["transcript"] = heard["transcript"]
-        return out, (self.speak(out["answer"]) if speak else None)
+        return out, (self.speak(out["answer"], voice, speed) if speak else None)
 
 
 def make_handler(hub: Hub):
@@ -187,6 +199,8 @@ def make_handler(hub: Hub):
                 return self._json(hub.stats.summary())
             if u.path == "/api/jobs":
                 return self._json({"jobs": hub.jobs.catalog()})
+            if u.path == "/api/voices":
+                return self._json({"voices": VOICES, "voice": hub.voice_name, "speed": hub.voice_speed})
             if u.path == "/api/health":
                 return self._json({"ok": True, "version": __version__,
                                    "live_nodes": sum(n.alive for n in hub.fleet.nodes)})
@@ -221,6 +235,10 @@ def make_handler(hub: Hub):
                     j = json.loads(self._body() or b"{}")
                     return self._json(hub.ask(j["text"], j.get("tier", "medium"), j.get("mode", "assist"),
                                               j.get("history"), self._client()))
+                if u.path == "/api/speak":            # speak typed answers in the chosen voice
+                    j = json.loads(self._body() or b"{}")
+                    audio = hub.speak(str(j["text"])[:2000], j.get("voice"), j.get("speed"))
+                    return self._json({"audio_b64": base64.b64encode(audio).decode() if audio else None})
                 if u.path == "/api/job":              # buttons and Bluetooth tags: no confirm-required jobs
                     j = json.loads(self._body() or b"{}")
                     cat = hub.jobs.catalog()
@@ -232,7 +250,8 @@ def make_handler(hub: Hub):
                 if u.path == "/api/voice":
                     wav = self._body()
                     tier, mode = q.get("tier", "medium"), q.get("mode", "assist")
-                    out, audio = hub.voice(wav, tier, mode, speak=q.get("speak", "1") != "0", client=self._client())
+                    out, audio = hub.voice(wav, tier, mode, speak=q.get("speak", "1") != "0", client=self._client(),
+                                           voice=q.get("voice"), speed=float(q["speed"]) if q.get("speed") else None)
                     if q.get("format") == "wav":       # for ESP32 and other small nodes: raw audio back
                         hdr = {"X-Squawk-Transcript": out.get("transcript", "")[:200].encode("ascii", "ignore").decode(),
                                "X-Squawk-Answer": out.get("answer", "")[:400].encode("ascii", "ignore").decode()}

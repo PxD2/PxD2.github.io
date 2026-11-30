@@ -76,7 +76,9 @@ class Lemonade:
         except json.JSONDecodeError:
             return body.decode(errors="replace").strip()
 
-    def speak(self, text: str, model: str = "kokoro-v1", voice: str = "coral", fmt: str = "wav") -> bytes:
-        payload = json.dumps({"model": model, "input": text, "voice": voice, "response_format": fmt}).encode()
+    def speak(self, text: str, model: str = "kokoro-v1", voice: str = "am_michael", fmt: str = "wav",
+              speed: float = 1.15) -> bytes:
+        payload = json.dumps({"model": model, "input": text, "voice": voice, "response_format": fmt,
+                              "speed": speed}).encode()
         body, _ = _req(self.base + "/audio/speech", payload, {**self.headers, "Content-Type": "application/json"})
         return body
