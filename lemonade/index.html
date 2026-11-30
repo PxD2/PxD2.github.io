@@ -73,13 +73,25 @@ footer{max-width:880px;margin:0 auto;padding:10px 22px 30px;color:var(--mute);fo
   <section>
     <h2>How we route compute</h2>
     <p>One OpenAI-compatible API, the same code on every machine and every OS. Small jobs stay local. Large jobs go to AMD cloud.</p>
-    <div class="flow">PXD2 Studio / ASTRO COMS  (Windows · Linux · field devices)
+    <div class="flow">PXD2 Studio / ASTRO COMS  (Windows · Linux · tablets · field devices)
+        │  WLAN: shop Wi-Fi / LAN  ·  PXD2 Link WAN (sealed)  ·  LoRa mesh (status)
         │  OpenAI-compatible API
         ▼
   Lemonade Server  ── model aliases + failover
         ├─ small model  → quick tasks, dispatch, captions
         ├─ local GPU    → heavier chat, image, voice
         └─ AMD Developer Cloud (MI300) → largest jobs</div>
+  </section>
+
+  <section>
+    <h2>ASTRO COMS over WLAN</h2>
+    <p>ASTRO COMS is PXD2's own multi-OS control system. It reaches Lemonade the same way from every device, on whatever network the device is on.</p>
+    <ul>
+      <li><b>Shop Wi-Fi and LAN.</b> Tablets, laptops and Pi 5 nodes on the off-grid shop network call the Lemonade servers on our workstations directly, with no internet needed.</li>
+      <li><b>PXD2 Link WAN.</b> In the field, on a hotspot or a client's Wi-Fi, ASTRO COMS sends jobs back to the base machines over our own sealed link, encrypted on the device before it leaves.</li>
+      <li><b>Mesh fallback.</b> A low-power LoRa mesh carries job status and wake signals when Wi-Fi and cellular are down, so field units know whether the bases are up.</li>
+      <li><b>One API at every hop.</b> Because Lemonade speaks the OpenAI-compatible API, the same ASTRO COMS client works on LAN, over the WAN link or against AMD cloud, with only the endpoint changing.</li>
+    </ul>
   </section>
 
   <section>

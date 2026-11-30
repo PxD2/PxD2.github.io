@@ -7,19 +7,18 @@
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>PXD2 Pinpoint</title>
   <meta name="description" content="Pinpoint turns a sentence into a Mayan path and recalls the same sentence. Touch, voice, and keys." />
-  <meta name="theme-color" content="#070907" />
+  <meta name="theme-color" content="#000000" />
   <link rel="icon" href="/favicon.svg" />
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700&family=Oswald:wght@500;600&display=swap" />
   <style>
     :root {
       color-scheme: dark;
-      --bg: #070907;
-      --surface: #121a12;
-      --fg: #e8f0e4;
-      --muted: #8ea08a;
-      --green: #8fce4a;
-      --ink: #10160c;
-      --line: #2a3a2a;
+      --bg: #0b0b0d;
+      --surface: #18181b;
+      --fg: #f2f2f4;
+      --muted: #8b8c93;
+      --green: #e10600;
+      --ink: #111113;
+      --line: #2a2a2e;
     }
     * { box-sizing: border-box; }
     html, body { height: 100%; }
@@ -27,7 +26,7 @@
       margin: 0;
       background: var(--bg);
       color: var(--fg);
-      font: 16px/1.45 Barlow, "Segoe UI", sans-serif;
+      font: 16px/1.45 Inter,system-ui,-apple-system,'Segoe UI',sans-serif"Segoe UI", sans-serif;
       overflow: hidden;
     }
     button, a { cursor: pointer; }
@@ -44,7 +43,7 @@
       white-space: nowrap;
       color: var(--green);
       opacity: 0.14;
-      font: 600 26px/1.7 Oswald, "Arial Narrow", sans-serif;
+      font: 600 'Space Grotesk',Inter,system-ui,sans-serif"Arial Narrow", sans-serif;
       letter-spacing: 0.03em;
       animation: drift 90s linear infinite;
     }
@@ -67,14 +66,14 @@
     }
     h1 {
       margin: 2px 0 0;
-      font: 600 28px/1 Oswald, "Arial Narrow", sans-serif;
+      font: 600 'Space Grotesk',Inter,system-ui,sans-serif"Arial Narrow", sans-serif;
       letter-spacing: 0.06em;
       text-transform: uppercase;
     }
     .tag {
       margin: 0;
       color: var(--green);
-      font: 600 11px/1 Barlow, sans-serif;
+      font: 600 Inter,system-ui,-apple-system,'Segoe UI',sans-serif;
       letter-spacing: 0.22em;
     }
     .status { flex: 1; color: var(--muted); font-size: 14px; }
@@ -90,7 +89,7 @@
       flex: 0 0 300px;
       scroll-snap-align: center;
       border: 1px solid var(--line);
-      background: rgba(18, 26, 18, 0.9);
+      background: rgba(24,24,27,0.9);
       color: inherit;
       border-radius: 10px;
       padding: 16px;
@@ -102,22 +101,22 @@
     }
     .blade.on {
       border-color: var(--green);
-      background: rgba(22, 36, 18, 0.96);
+      background: rgba(24,24,27,0.96);
       box-shadow: inset 4px 0 0 var(--green);
     }
     .blade b {
       display: block;
       margin-top: 12px;
-      font: 600 36px/1 Oswald, sans-serif;
+      font: 600 'Space Grotesk',Inter,system-ui,sans-serif;
       letter-spacing: 0.04em;
       text-transform: uppercase;
     }
     .blade span.hint { color: var(--muted); font-size: 14px; }
     .over {
       margin: 0 18px;
-      border: 1px solid rgba(143, 206, 74, 0.45);
+      border: 1px solid rgba(225,6,0,0.45);
       border-bottom: 0;
-      background: rgba(8, 12, 8, 0.94);
+      background: rgba(11,11,13,0.94);
       border-radius: 10px 10px 0 0;
       padding: 14px;
       max-height: 42vh;
@@ -129,7 +128,7 @@
       color: var(--muted);
       font-size: 13px;
       letter-spacing: 0.04em;
-      background: rgba(8, 12, 8, 0.94);
+      background: rgba(11,11,13,0.94);
     }
     label { display: block; color: var(--muted); font-size: 13px; margin-bottom: 6px; }
     textarea, input {
@@ -147,17 +146,17 @@
       min-height: 44px;
       border-radius: 8px;
       padding: 0 16px;
-      font: 600 14px/1 Barlow, sans-serif;
+      font: 600 Inter,system-ui,-apple-system,'Segoe UI',sans-serif;
     }
     button.go { background: var(--green); color: var(--ink); border: 0; }
     button.alt { background: transparent; color: var(--fg); border: 1px solid var(--green); }
     .path {
       margin: 8px 0 0;
       color: var(--green);
-      font: 500 22px/1.35 ui-monospace, monospace;
+      font: 500 'JetBrains Mono',ui-monospace,Consolas,monospace;
       word-break: break-all;
     }
-    .glyphs { margin: 6px 0 0; font: 16px/1.4 ui-monospace, monospace; }
+    .glyphs { margin: 6px 0 0; font: 16px/1.4 'JetBrains Mono',ui-monospace,Consolas,monospace; }
     .heard { margin: 12px 0 0; }
     .muted { color: var(--muted); font-size: 13px; }
     .tiers { display: grid; gap: 8px; }
@@ -181,8 +180,20 @@
       .lane { animation: none; }
     }
   </style>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&family=Space+Grotesk:wght@500;600;700&display=swap">
+<style id="pxd2-scheme">
+/* pxd2.com scheme */
+body{font-family:Inter,system-ui,-apple-system,'Segoe UI',sans-serif}
+h1,h2,h3,h4{font-family:'Space Grotesk',Inter,system-ui,sans-serif}
+code,pre,kbd,samp{font-family:'JetBrains Mono',ui-monospace,Consolas,monospace}
+::selection{background:#e10600;color:#fff}
+.pxd2-topbar{display:flex;align-items:center;gap:14px;padding:10px 18px;background:#000;border-bottom:1px solid #2a2a2e;position:relative;z-index:50}
+.pxd2-topbar img{height:34px!important;width:auto!important;max-width:none!important;max-height:none!important;object-fit:contain!important;display:block;border:0!important;border-radius:0!important;margin:0!important}
+.pxd2-topbar a.home{margin-left:auto;color:#9a9ca3;text-decoration:none;font:600 12px/1 'JetBrains Mono',ui-monospace,Consolas,monospace;letter-spacing:.14em;text-transform:uppercase}
+.pxd2-topbar a.home:hover{color:#ff2b20}
+</style>
 </head>
-<body>
+<body><div class="pxd2-topbar"><a href="https://pxd2.com/" aria-label="PXD2 home"><img src="/assets/pxd2-logo.webp" alt="PXD2 Studios" height="34"></a><a class="home" href="https://pxd2.com/">pxd2.com</a></div>
   <div class="under" id="under" aria-hidden="true"></div>
   <div class="app" id="app">
     <header>

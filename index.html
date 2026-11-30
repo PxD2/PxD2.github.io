@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>PXD Browser</title>
 <meta name="description" content="The .pxd web, in any browser. Type a .pxd name like mikevanceauto.pxd and the site opens right here. Free names, no registrar, held on GitHub by PXD2.">
-<meta name="theme-color" content="#0b0b0a">
+<meta name="theme-color" content="#000000">
 <meta name="google-site-verification" content="dT9UjcgbDM96SUcs9MjTFO4_8R2Zv3zkIfPO5rn1xjU">
 <link rel="canonical" href="https://pxd2.github.io/">
 <meta property="og:type" content="website">
@@ -18,7 +18,7 @@
 <link rel="search" type="application/opensearchdescription+xml" title="PXD" href="/opensearch.xml">
 <link rel="manifest" href="/pxd.webmanifest">
 <style>
-:root{--bg:#0b0b0a;--bar:#121110;--panel:#171513;--panel2:#1f1c18;--line:#2e2a24;--fg:#ece4cf;--muted:#a39a88;--tan:#c9a46a;--red:#d0302f;color-scheme:dark}
+:root{--bg:#0b0b0d;--bar:#111113;--panel:#111113;--panel2:#18181b;--line:#2a2a2e;--fg:#d7d7d8;--muted:#8b8c93;--tan:#ff2b20;--red:#e10600;color-scheme:dark}
 *{box-sizing:border-box}
 html,body{margin:0;height:100%;background:var(--bg);color:var(--fg);font:15px/1.45 "Segoe UI",system-ui,-apple-system,sans-serif;overflow:hidden}
 button,input{font:inherit;color:inherit}
@@ -26,9 +26,9 @@ button{cursor:pointer}
 :focus-visible{outline:2px solid var(--tan);outline-offset:1px}
 .app{display:grid;grid-template-rows:auto auto 1fr;grid-template-columns:minmax(0,1fr);height:100dvh}
 /* tabs */
-.tabs{display:flex;align-items:flex-end;gap:2px;padding:6px 8px 0;background:#080807;overflow-x:auto;scrollbar-width:none}
+.tabs{display:flex;align-items:flex-end;gap:2px;padding:6px 8px 0;background:#0b0b0d;overflow-x:auto;scrollbar-width:none}
 .tabs::-webkit-scrollbar{display:none}
-.tab{display:flex;align-items:center;gap:6px;min-width:120px;max-width:220px;flex:0 1 200px;padding:7px 8px 7px 12px;background:#141311;border:1px solid var(--line);border-bottom:0;border-radius:9px 9px 0 0;color:var(--muted);font-size:13px;white-space:nowrap}
+.tab{display:flex;align-items:center;gap:6px;min-width:120px;max-width:220px;flex:0 1 200px;padding:7px 8px 7px 12px;background:#111113;border:1px solid var(--line);border-bottom:0;border-radius:9px 9px 0 0;color:var(--muted);font-size:13px;white-space:nowrap}
 .tab[aria-selected="true"]{background:var(--bar);color:var(--fg)}
 .tab span{overflow:hidden;text-overflow:ellipsis;flex:1;text-align:left}
 .tab i{font-style:normal;width:18px;height:18px;line-height:17px;text-align:center;border-radius:5px;flex:none}
@@ -38,38 +38,38 @@ button{cursor:pointer}
 .bar{display:flex;align-items:center;gap:6px;padding:7px 8px;background:var(--bar);border-bottom:1px solid var(--line)}
 .nav{background:none;border:0;width:34px;height:34px;border-radius:8px;color:var(--fg);font-size:17px;flex:none}
 .nav:hover:not(:disabled){background:var(--panel2)}
-.nav:disabled{color:#4a453d;cursor:default}
+.nav:disabled{color:#424246;cursor:default}
 form.addr{flex:1;display:flex;align-items:center;min-width:0;background:var(--panel);border:1px solid var(--line);border-radius:999px;padding:0 6px 0 14px}
 form.addr:focus-within{border-color:var(--tan)}
-.lock{font:700 11px Consolas,monospace;color:var(--tan);letter-spacing:.06em;margin-right:8px;flex:none}
+.lock{font:700 'JetBrains Mono',ui-monospace,Consolas,monospace;color:var(--tan);letter-spacing:.06em;margin-right:8px;flex:none}
 form.addr input{flex:1;min-width:0;background:none;border:0;outline:none;padding:8px 0;font-size:15px}
-.mark{font:900 19px/1 Impact,"Arial Narrow",sans-serif;letter-spacing:.03em;padding:0 6px 0 2px;flex:none;text-decoration:none;color:var(--fg)}
+.mark{font:900 'Space Grotesk',Inter,system-ui,sans-serif"Arial Narrow",sans-serif;letter-spacing:.03em;padding:0 6px 0 2px;flex:none;text-decoration:none;color:var(--fg)}
 .mark b{color:var(--red);font-weight:inherit}
 .out{background:none;border:1px solid var(--line);border-radius:999px;color:var(--muted);font-size:12px;padding:5px 10px;flex:none}
 /* views */
 .views{position:relative;min-height:0}
 .view{position:absolute;inset:0;display:none}
 .view.on{display:block}
-iframe{width:100%;height:100%;border:0;background:#fff;display:block}
+iframe{width:100%;height:100%;border:0;background:#ffffff;display:block}
 /* home */
 .home{height:100%;overflow:auto;background:var(--bg)}
 .hero{max-width:780px;margin:0 auto;padding:9vh 18px 14px;text-align:center}
-.big{font:900 clamp(56px,12vw,108px)/1 Impact,"Arial Narrow",sans-serif;margin:0;letter-spacing:.02em}
+.big{font:900 'Space Grotesk',Inter,system-ui,sans-serif"Arial Narrow",sans-serif;margin:0;letter-spacing:.02em}
 .big b{color:var(--red);font-weight:inherit}
 .say{color:var(--muted);margin:6px 0 22px}
 form.q{display:flex;background:var(--panel);border:2px solid var(--fg);border-radius:999px;overflow:hidden}
 form.q:focus-within{border-color:var(--tan)}
 form.q input{flex:1;min-width:0;background:none;border:0;outline:none;padding:13px 22px;font-size:18px}
-form.q button{background:var(--red);border:0;color:#fff;padding:0 24px;font-weight:700}
+form.q button{background:var(--red);border:0;color:#ffffff;padding:0 24px;font-weight:700}
 .chips{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:16px 0 0}
 .chip{background:var(--panel);border:1px solid var(--line);border-radius:999px;padding:6px 14px;font-size:13px}
 .chip[aria-pressed="true"]{background:var(--fg);color:var(--bg);border-color:var(--fg)}
 main{max-width:1140px;margin:0 auto;padding:6px 18px 60px}
-h2{font:700 12px Consolas,monospace;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);margin:26px 0 10px}
+h2{font:700 'JetBrains Mono',ui-monospace,Consolas,monospace;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);margin:26px 0 10px}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:10px}
 .card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:13px 14px;text-align:left;display:grid;gap:3px;color:var(--fg)}
 .card:hover{border-color:var(--tan)}
-.card .n{font:600 14px Consolas,monospace;color:var(--tan);overflow-wrap:anywhere}
+.card .n{font:600 'JetBrains Mono',ui-monospace,Consolas,monospace;color:var(--tan);overflow-wrap:anywhere}
 .card .t{font-weight:600}
 .card .o{color:var(--muted);font-size:12px}
 .empty{color:var(--muted);text-align:center;padding:30px}
@@ -78,6 +78,18 @@ h2{font:700 12px Consolas,monospace;letter-spacing:.12em;text-transform:uppercas
 .foot a{color:var(--tan)}
 .toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:10px 16px;font-size:14px;display:none;z-index:9;max-width:90vw}
 @media (max-width:640px){.grid{grid-template-columns:minmax(0,1fr)}.hero{padding-top:5vh}.mark{display:none}.out{display:none}.tab{min-width:96px}.nav{width:30px}}
+</style>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&family=Space+Grotesk:wght@500;600;700&display=swap">
+<style id="pxd2-scheme">
+/* pxd2.com scheme */
+body{font-family:Inter,system-ui,-apple-system,'Segoe UI',sans-serif}
+h1,h2,h3,h4{font-family:'Space Grotesk',Inter,system-ui,sans-serif}
+code,pre,kbd,samp{font-family:'JetBrains Mono',ui-monospace,Consolas,monospace}
+::selection{background:#e10600;color:#fff}
+.pxd2-topbar{display:flex;align-items:center;gap:14px;padding:10px 18px;background:#000;border-bottom:1px solid #2a2a2e;position:relative;z-index:50}
+.pxd2-topbar img{height:34px!important;width:auto!important;max-width:none!important;max-height:none!important;object-fit:contain!important;display:block;border:0!important;border-radius:0!important;margin:0!important}
+.pxd2-topbar a.home{margin-left:auto;color:#9a9ca3;text-decoration:none;font:600 12px/1 'JetBrains Mono',ui-monospace,Consolas,monospace;letter-spacing:.14em;text-transform:uppercase}
+.pxd2-topbar a.home:hover{color:#ff2b20}
 </style>
 </head>
 <body>

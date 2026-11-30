@@ -8,29 +8,40 @@
 <meta property="og:title" content="PXD2 VR Net">
 <meta property="og:image" content="https://pxd2.github.io/games/og.jpg">
 <link rel="icon" type="image/svg+xml" href="/favicon.svg">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Black+Ops+One&family=IBM+Plex+Mono:wght@400;500&display=swap">
 <style>
-:root { --bg:#0b0b0a; --panel:#161513; --line:#2e2a24; --fg:#e8dfc8; --muted:#a39a88; --tan:#c9a46a; --red:#c8282c; color-scheme: dark; }
+:root { --bg:#0b0b0d; --panel:#111113; --line:#2a2a2e; --fg:#d7d7d8; --muted:#8b8c93; --tan:#ff2b20; --red:#e10600; color-scheme: dark; }
 * { box-sizing: border-box; }
-html, body { margin: 0; height: 100%; background: var(--bg); color: var(--fg); font: 15px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif; overflow: hidden; }
+html, body { margin: 0; height: 100%; background: var(--bg); color: var(--fg); font: 15px/1.5 Inter,system-ui,-apple-system,'Segoe UI',sans-serif"Segoe UI", sans-serif; overflow: hidden; }
 #stage { position: fixed; inset: 0; }
-.bar { position: fixed; z-index: 5; top: 12px; left: 50%; transform: translateX(-50%); width: min(640px, calc(100vw - 24px)); display: flex; gap: 8px; align-items: center; background: rgba(22,21,19,.92); border: 1px solid var(--line); border-radius: 999px; padding: 6px 6px 6px 14px; }
-.bar b { font: 400 16px "Black Ops One", Impact, sans-serif; color: var(--red); white-space: nowrap; }
-.bar input { flex: 1; min-width: 0; font: 500 16px "IBM Plex Mono", monospace; color: var(--fg); background: transparent; border: 0; padding: 8px 4px; }
+.bar { position: fixed; z-index: 5; top: 12px; left: 50%; transform: translateX(-50%); width: min(640px, calc(100vw - 24px)); display: flex; gap: 8px; align-items: center; background: rgba(17,17,19,.92); border: 1px solid var(--line); border-radius: 999px; padding: 6px 6px 6px 14px; }
+.bar b { font: 400 Inter,system-ui,-apple-system,'Segoe UI',sans-serif"Black Ops One", Impact, sans-serif; color: var(--red); white-space: nowrap; }
+.bar input { flex: 1; min-width: 0; font: 500 Inter,system-ui,-apple-system,'Segoe UI',sans-serif"IBM Plex Mono", monospace; color: var(--fg); background: transparent; border: 0; padding: 8px 4px; }
 .bar input:focus { outline: none; }
 .bar:focus-within { border-color: var(--tan); }
-.bar button, .vr { font: 600 14px system-ui, sans-serif; border-radius: 999px; border: 0; padding: 9px 16px; background: var(--tan); color: #14100a; cursor: pointer; }
+.bar button, .vr { font: 600 Inter,system-ui,-apple-system,'Segoe UI',sans-serif; border-radius: 999px; border: 0; padding: 9px 16px; background: var(--tan); color: #0b0b0d; cursor: pointer; }
 .msg { position: fixed; z-index: 5; top: 64px; left: 50%; transform: translateX(-50%); font: 13px "IBM Plex Mono", monospace; color: var(--muted); text-align: center; width: calc(100vw - 24px); min-height: 1.4em; }
-.dir { position: fixed; z-index: 5; left: 12px; bottom: 12px; max-height: 40vh; overflow: auto; width: min(320px, calc(100vw - 24px)); background: rgba(22,21,19,.92); border: 1px solid var(--line); border-radius: 10px; padding: 10px; }
-.dir h2 { font: 400 14px "Black Ops One", Impact, sans-serif; letter-spacing: .06em; margin: 0 0 6px; color: var(--tan); }
+.dir { position: fixed; z-index: 5; left: 12px; bottom: 12px; max-height: 40vh; overflow: auto; width: min(320px, calc(100vw - 24px)); background: rgba(17,17,19,.92); border: 1px solid var(--line); border-radius: 10px; padding: 10px; }
+.dir h2 { font: 400 Inter,system-ui,-apple-system,'Segoe UI',sans-serif"Black Ops One", Impact, sans-serif; letter-spacing: .06em; margin: 0 0 6px; color: var(--tan); }
 .dir a { display: block; font: 13px "IBM Plex Mono", monospace; color: var(--fg); text-decoration: none; padding: 4px 2px; overflow-wrap: anywhere; }
 .dir a span { color: var(--muted); }
 .vr { position: fixed; z-index: 6; right: 12px; bottom: 12px; }
 button:focus-visible, a:focus-visible { outline: 2px solid var(--tan); outline-offset: 2px; }
 @media (max-width: 560px) { .dir { max-height: 28vh; } }
 </style>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&family=Space+Grotesk:wght@500;600;700&display=swap">
+<style id="pxd2-scheme">
+/* pxd2.com scheme */
+body{font-family:Inter,system-ui,-apple-system,'Segoe UI',sans-serif}
+h1,h2,h3,h4{font-family:'Space Grotesk',Inter,system-ui,sans-serif}
+code,pre,kbd,samp{font-family:'JetBrains Mono',ui-monospace,Consolas,monospace}
+::selection{background:#e10600;color:#fff}
+.pxd2-topbar{display:flex;align-items:center;gap:14px;padding:10px 18px;background:#000;border-bottom:1px solid #2a2a2e;position:relative;z-index:50}
+.pxd2-topbar img{height:34px!important;width:auto!important;max-width:none!important;max-height:none!important;object-fit:contain!important;display:block;border:0!important;border-radius:0!important;margin:0!important}
+.pxd2-topbar a.home{margin-left:auto;color:#9a9ca3;text-decoration:none;font:600 12px/1 'JetBrains Mono',ui-monospace,Consolas,monospace;letter-spacing:.14em;text-transform:uppercase}
+.pxd2-topbar a.home:hover{color:#ff2b20}
+</style>
 </head>
-<body>
+<body><div class="pxd2-topbar"><a href="https://pxd2.com/" aria-label="PXD2 home"><img src="/assets/pxd2-logo.webp" alt="PXD2 Studios" height="34"></a><a class="home" href="https://pxd2.com/">pxd2.com</a></div>
 <div id="stage" aria-label="VR Net plaza. Each doorway is a .pxd world. Click or tap one to go through."></div>
 <form class="bar" id="go" autocomplete="off">
   <b>PXD</b>

@@ -6,45 +6,56 @@
   <title>Digital Alexandria — a library on git</title>
   <meta name="description" content="Encarta-shaped encyclopedia on git: shelves, find, articles. PXD2 halls plus public-domain stacks. Not Microsoft Encarta." />
   <link rel="canonical" href="https://pxd2.github.io/alexandria/" />
-  <meta name="theme-color" content="#07080c" />
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700&family=Oswald:wght@500;600;700&family=Libre+Baskerville:ital,wght@0,400;1,400&display=swap" />
+  <meta name="theme-color" content="#000000" />
   <style>
-    :root { --bg:#07080c; --ink:#e8e6df; --dim:#8b93a3; --gold:#f5c14a; --cyan:#00d4ea; --line:#1c2230; --panel:#0e1118; }
+    :root { --bg:#0b0b0d; --ink:#d7d7d8; --dim:#9a9ca3; --gold:#ff2b20; --cyan:#e10600; --line:#2a2a2e; --panel:#111113; }
     * { box-sizing: border-box; }
-    html, body { margin:0; background:var(--bg); color:var(--ink); font:16px/1.5 Barlow,system-ui,sans-serif; }
+    html, body { margin:0; background:var(--bg); color:var(--ink); font:16px/1.5 Inter,system-ui,-apple-system,'Segoe UI',sans-serif; }
     a { color:var(--cyan); }
-    .bar { display:flex; flex-wrap:wrap; gap:10px 18px; align-items:center; justify-content:space-between; padding:12px 18px; border-bottom:1px solid var(--line); font:600 11px/1 Barlow,sans-serif; letter-spacing:.2em; text-transform:uppercase; color:var(--dim); }
+    .bar { display:flex; flex-wrap:wrap; gap:10px 18px; align-items:center; justify-content:space-between; padding:12px 18px; border-bottom:1px solid var(--line); font:600 Inter,system-ui,-apple-system,'Segoe UI',sans-serif; letter-spacing:.2em; text-transform:uppercase; color:var(--dim); }
     .bar a { color:var(--gold); text-decoration:none; }
     .find { display:flex; gap:8px; flex-wrap:wrap; align-items:center; padding:12px 18px; border-bottom:1px solid var(--line); }
-    .find input { flex:1; min-width:200px; min-height:44px; background:var(--panel); color:var(--ink); border:1px solid var(--line); padding:0 12px; font:16px Barlow,sans-serif; }
+    .find input { flex:1; min-width:200px; min-height:44px; background:var(--panel); color:var(--ink); border:1px solid var(--line); padding:0 12px; font:16px Inter,system-ui,-apple-system,'Segoe UI',sans-serif; }
     .find input:focus { outline:2px solid var(--gold); outline-offset:1px; }
     .shelves { display:flex; flex-wrap:wrap; gap:8px; padding:12px 18px; border-bottom:1px solid var(--line); }
-    .shelves button { min-height:40px; background:var(--panel); color:var(--dim); border:1px solid var(--line); padding:0 12px; font:600 12px/1 Barlow,sans-serif; letter-spacing:.08em; text-transform:uppercase; cursor:pointer; }
+    .shelves button { min-height:40px; background:var(--panel); color:var(--dim); border:1px solid var(--line); padding:0 12px; font:600 Inter,system-ui,-apple-system,'Segoe UI',sans-serif; letter-spacing:.08em; text-transform:uppercase; cursor:pointer; }
     .shelves button.on { color:var(--ink); border-color:var(--gold); }
     main { max-width:920px; margin:0 auto; padding:24px 18px 96px; }
-    h1 { font:700 36px/1.05 Oswald,sans-serif; margin:0 0 8px; }
+    h1 { font:700 'Space Grotesk',Inter,system-ui,sans-serif; margin:0 0 8px; }
     .lede { color:var(--dim); max-width:40rem; }
-    .count { font:600 11px/1 Barlow,sans-serif; letter-spacing:.16em; text-transform:uppercase; color:var(--gold); margin:1.5rem 0 .6rem; }
+    .count { font:600 Inter,system-ui,-apple-system,'Segoe UI',sans-serif; letter-spacing:.16em; text-transform:uppercase; color:var(--gold); margin:1.5rem 0 .6rem; }
     .list { display:grid; gap:10px; }
     @media (min-width:720px) { .list { grid-template-columns:1fr 1fr; } }
     .card { display:block; background:var(--panel); border:1px solid var(--line); padding:14px 16px; text-decoration:none; color:var(--ink); }
     .card:hover { border-color:var(--gold); }
-    .card .s { font:600 11px/1 Barlow,sans-serif; letter-spacing:.14em; text-transform:uppercase; color:var(--gold); }
-    .card h2 { font:600 18px/1.25 Oswald,sans-serif; margin:6px 0 6px; }
+    .card .s { font:600 Inter,system-ui,-apple-system,'Segoe UI',sans-serif; letter-spacing:.14em; text-transform:uppercase; color:var(--gold); }
+    .card h2 { font:600 'Space Grotesk',Inter,system-ui,sans-serif; margin:6px 0 6px; }
     .card p { margin:0; color:var(--dim); font-size:14px; }
     .empty { color:var(--dim); font-style:italic; }
-    nav.rooms { position:fixed; left:12px; bottom:12px; z-index:50; display:flex; gap:10px; flex-wrap:wrap; font:600 11px/1 Barlow,sans-serif; letter-spacing:.18em; text-transform:uppercase; }
-    nav.rooms a { color:#8b93a3; text-decoration:none; }
+    nav.rooms { position:fixed; left:12px; bottom:12px; z-index:50; display:flex; gap:10px; flex-wrap:wrap; font:600 Inter,system-ui,-apple-system,'Segoe UI',sans-serif; letter-spacing:.18em; text-transform:uppercase; }
+    nav.rooms a { color:#9a9ca3; text-decoration:none; }
   </style>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&family=Space+Grotesk:wght@500;600;700&display=swap">
+<style id="pxd2-scheme">
+/* pxd2.com scheme */
+body{font-family:Inter,system-ui,-apple-system,'Segoe UI',sans-serif}
+h1,h2,h3,h4{font-family:'Space Grotesk',Inter,system-ui,sans-serif}
+code,pre,kbd,samp{font-family:'JetBrains Mono',ui-monospace,Consolas,monospace}
+::selection{background:#e10600;color:#fff}
+.pxd2-topbar{display:flex;align-items:center;gap:14px;padding:10px 18px;background:#000;border-bottom:1px solid #2a2a2e;position:relative;z-index:50}
+.pxd2-topbar img{height:34px!important;width:auto!important;max-width:none!important;max-height:none!important;object-fit:contain!important;display:block;border:0!important;border-radius:0!important;margin:0!important}
+.pxd2-topbar a.home{margin-left:auto;color:#9a9ca3;text-decoration:none;font:600 12px/1 'JetBrains Mono',ui-monospace,Consolas,monospace;letter-spacing:.14em;text-transform:uppercase}
+.pxd2-topbar a.home:hover{color:#ff2b20}
+</style>
 </head>
-<body>
+<body><div class="pxd2-topbar"><a href="https://pxd2.com/" aria-label="PXD2 home"><img src="/assets/pxd2-logo.webp" alt="PXD2 Studios" height="34"></a><a class="home" href="https://pxd2.com/">pxd2.com</a></div>
   <div class="bar">
     <a href="https://pxd2.github.io/">PXD2 · floor</a>
     <span>Digital Alexandria</span>
     <a href="https://github.com/PxD2/PxD2.github.io/tree/main/alexandria">on git</a>
   </div>
   <div class="find">
-    <label class="kicker" for="q" style="letter-spacing:.2em;text-transform:uppercase;color:#f5c14a;font:600 11px/1 Barlow,sans-serif;">Find</label>
+    <label class="kicker" for="q" style="letter-spacing:.2em;text-transform:uppercase;color:#ff2b20;font:600 Inter,system-ui,-apple-system,'Segoe UI',sans-serif;">Find</label>
     <input id="q" type="search" placeholder="Euclid, Bruen, Latin, IRAC…" autocomplete="off" />
   </div>
   <div class="shelves" id="shelves"></div>

@@ -6,23 +6,35 @@
   <title>PXD2 ops</title>
   <link rel="icon" type="image/svg+xml" href="/favicon.svg">
   <style>
-    :root { --fg:#e8e6e3; --dim:#9aa4ae; --bg:#07080c; --gold:#f5c14a; --pine:#1e3a2f; }
-    body { margin:0; background:var(--bg); color:var(--fg); font:16px/1.45 Barlow,system-ui,sans-serif; }
+    :root { --fg:#f2f2f4; --dim:#9a9ca3; --bg:#0b0b0d; --gold:#ff2b20; --pine:#2a2a2e; }
+    body { margin:0; background:var(--bg); color:var(--fg); font:16px/1.45 Inter,system-ui,-apple-system,'Segoe UI',sans-serif; }
     header { padding:1.2rem 1.4rem; background:var(--pine); }
-    header h1 { margin:0; font:700 20px Oswald,sans-serif; letter-spacing:.12em; text-transform:uppercase; }
-    header p { margin:.3rem 0 0; color:#c9d4c4; font-size:13px; letter-spacing:.08em; }
+    header h1 { margin:0; font:700 'Space Grotesk',Inter,system-ui,sans-serif; letter-spacing:.12em; text-transform:uppercase; }
+    header p { margin:.3rem 0 0; color:#cfd0d4; font-size:13px; letter-spacing:.08em; }
     main { padding:1.2rem 1.4rem 5rem; max-width:52rem; }
     a { color:var(--gold); }
     .grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(16rem,1fr)); gap:12px; }
-    article { border:1px solid #2a2f3a; padding:12px 14px; }
-    article h2 { margin:0 0 6px; font:600 12px/1 system-ui; letter-spacing:.18em; text-transform:uppercase; color:var(--gold); }
+    article { border:1px solid #2a2a2e; padding:12px 14px; }
+    article h2 { margin:0 0 6px; font:600 Inter,system-ui,-apple-system,'Segoe UI',sans-serif; letter-spacing:.18em; text-transform:uppercase; color:var(--gold); }
     article p, article li { color:var(--dim); font-size:14px; }
-    code { color:#fd8; font-size:13px; }
+    code { color:#ff2b20; font-size:13px; }
     table { border-collapse:collapse; width:100%; margin-top:1rem; }
-    th, td { border-bottom:1px solid #222; text-align:left; padding:.4rem .5rem; font-size:14px; }
+    th, td { border-bottom:1px solid #18181b; text-align:left; padding:.4rem .5rem; font-size:14px; }
   </style>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&family=Space+Grotesk:wght@500;600;700&display=swap">
+<style id="pxd2-scheme">
+/* pxd2.com scheme */
+body{font-family:Inter,system-ui,-apple-system,'Segoe UI',sans-serif}
+h1,h2,h3,h4{font-family:'Space Grotesk',Inter,system-ui,sans-serif}
+code,pre,kbd,samp{font-family:'JetBrains Mono',ui-monospace,Consolas,monospace}
+::selection{background:#e10600;color:#fff}
+.pxd2-topbar{display:flex;align-items:center;gap:14px;padding:10px 18px;background:#000;border-bottom:1px solid #2a2a2e;position:relative;z-index:50}
+.pxd2-topbar img{height:34px!important;width:auto!important;max-width:none!important;max-height:none!important;object-fit:contain!important;display:block;border:0!important;border-radius:0!important;margin:0!important}
+.pxd2-topbar a.home{margin-left:auto;color:#9a9ca3;text-decoration:none;font:600 12px/1 'JetBrains Mono',ui-monospace,Consolas,monospace;letter-spacing:.14em;text-transform:uppercase}
+.pxd2-topbar a.home:hover{color:#ff2b20}
+</style>
 </head>
-<body>
+<body><div class="pxd2-topbar"><a href="https://pxd2.com/" aria-label="PXD2 home"><img src="/assets/pxd2-logo.webp" alt="PXD2 Studios" height="34"></a><a class="home" href="https://pxd2.com/">pxd2.com</a></div>
   <header>
     <h1>Ops</h1>
     <p>One hall. Every box opens this page.</p>
@@ -60,7 +72,7 @@
         <p>36 = SITREP. 10 = PAIR. Wire is the number.</p>
       </article>
     </div>
-    <h2 style="margin-top:2rem;font:600 12px/1 system-ui;letter-spacing:.18em;text-transform:uppercase;color:#f5c14a">Seats</h2>
+    <h2 style="margin-top:2rem;font:600 Inter,system-ui,-apple-system,'Segoe UI',sans-serif;letter-spacing:.18em;text-transform:uppercase;color:#ff2b20">Seats</h2>
     <table>
       <tr><th>seat</th><th>id</th><th>opens</th><th>runs</th></tr>
       <tr><td>ESP32</td><td>0</td><td>QR / UART</td><td>number only</td></tr>
@@ -68,7 +80,7 @@
       <tr><td>Base1</td><td>2</td><td><code>/ops</code> + :8787</td><td>R1 + Mistral + cut</td></tr>
       <tr><td>Laptop</td><td>3</td><td><code>/ops</code></td><td>mint token, push hold</td></tr>
     </table>
-    <p style="color:#9aa4ae;margin-top:1.2rem">Machine map: <a href="map.json">map.json</a>. Git: <a href="https://github.com/PxD2">github.com/PxD2</a>.</p>
+    <p style="color:#9a9ca3;margin-top:1.2rem">Machine map: <a href="map.json">map.json</a>. Git: <a href="https://github.com/PxD2">github.com/PxD2</a>.</p>
   </main>
   <script src="/sites.js"></script>
 </body>

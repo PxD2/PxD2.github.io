@@ -6,27 +6,26 @@
 <title>PXD Data Lab</title>
 <meta name="description" content="PXDZ, the .pxd data format: COG-coded text, compressed data, 3D models and a full SQL database in one verified, optionally sealed bundle.">
 <link rel="icon" type="image/svg+xml" href="/favicon.svg">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Black+Ops+One&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
 <style>
-:root { --bg:#0b0b0a; --panel:#161513; --line:#2e2a24; --fg:#e8dfc8; --muted:#a39a88; --tan:#c9a46a; --red:#c8282c; --ok:#7fbf7a; color-scheme: dark; }
+:root { --bg:#0b0b0d; --panel:#111113; --line:#2a2a2e; --fg:#d7d7d8; --muted:#8b8c93; --tan:#ff2b20; --red:#e10600; --ok:#ff2b20; color-scheme: dark; }
 * { box-sizing: border-box; }
 html, body { margin: 0; background: var(--bg); color: var(--fg); font: 15px/1.55 "IBM Plex Sans", system-ui, sans-serif; }
 .wrap { max-width: 1100px; margin: 0 auto; padding: 28px 16px 70px; display: grid; gap: 22px; }
-h1 { font: 400 clamp(30px, 6vw, 48px)/1.05 "Black Ops One", Impact, sans-serif; margin: 0; letter-spacing: .02em; }
+h1 { font: 400 Inter,system-ui,-apple-system,'Segoe UI',sans-serif"Black Ops One", Impact, sans-serif; margin: 0; letter-spacing: .02em; }
 h1 span { color: var(--red); }
-h2 { font: 400 20px "Black Ops One", Impact, sans-serif; margin: 0 0 10px; letter-spacing: .03em; }
+h2 { font: 400 Inter,system-ui,-apple-system,'Segoe UI',sans-serif"Black Ops One", Impact, sans-serif; margin: 0 0 10px; letter-spacing: .03em; }
 .lede { color: var(--muted); max-width: 70ch; margin: 6px 0 0; }
 .panel { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 16px; min-width: 0; }
 .row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
-button, .file { font: 600 14px "IBM Plex Sans", sans-serif; padding: 9px 14px; border-radius: 8px; border: 1px solid var(--line); background: var(--bg); color: var(--fg); cursor: pointer; }
-button.primary { background: var(--red); border-color: var(--red); color: #fff; }
+button, .file { font: 600 Inter,system-ui,-apple-system,'Segoe UI',sans-serif"IBM Plex Sans", sans-serif; padding: 9px 14px; border-radius: 8px; border: 1px solid var(--line); background: var(--bg); color: var(--fg); cursor: pointer; }
+button.primary { background: var(--red); border-color: var(--red); color: #ffffff; }
 button[aria-pressed=true] { border-color: var(--tan); color: var(--tan); }
 input[type=password], input[type=text], textarea { font: 14px "IBM Plex Mono", monospace; padding: 9px 11px; border-radius: 8px; border: 1px solid var(--line); background: var(--bg); color: var(--fg); min-width: 0; }
 textarea { width: 100%; min-height: 84px; resize: vertical; }
 button:focus-visible, input:focus-visible, textarea:focus-visible { outline: 2px solid var(--tan); outline-offset: 2px; }
 .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 170px), 1fr)); gap: 10px; margin-top: 12px; }
 .stat { border: 1px solid var(--line); border-radius: 8px; padding: 10px 12px; }
-.stat b { display: block; font: 600 22px "IBM Plex Mono", monospace; color: var(--tan); font-variant-numeric: tabular-nums; }
+.stat b { display: block; font: 600 Inter,system-ui,-apple-system,'Segoe UI',sans-serif"IBM Plex Mono", monospace; color: var(--tan); font-variant-numeric: tabular-nums; }
 .stat span { font-size: 12px; color: var(--muted); }
 .tbl { overflow-x: auto; }
 table { width: 100%; border-collapse: collapse; font-size: 13px; font-variant-numeric: tabular-nums; }
@@ -34,14 +33,26 @@ th, td { text-align: left; padding: 7px 8px; border-bottom: 1px solid var(--line
 th { color: var(--muted); font-weight: 500; font-size: 12px; }
 td.num, th.num { text-align: right; }
 .ok { color: var(--ok); } .bad { color: var(--red); }
-code, pre { font-family: "IBM Plex Mono", monospace; }
+code, pre { font-family:Inter,system-ui,-apple-system,'Segoe UI',sans-serif"IBM Plex Mono", monospace; }
 pre { background: var(--bg); border: 1px solid var(--line); border-radius: 8px; padding: 10px; overflow-x: auto; white-space: pre-wrap; overflow-wrap: anywhere; font-size: 13px; margin: 6px 0 0; }
 .two { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr)); gap: 12px; }
 .lbl { font-size: 12px; color: var(--muted); text-transform: uppercase; letter-spacing: .08em; }
 .msg { font: 13px "IBM Plex Mono", monospace; color: var(--muted); min-height: 1.4em; }
 </style>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&family=Space+Grotesk:wght@500;600;700&display=swap">
+<style id="pxd2-scheme">
+/* pxd2.com scheme */
+body{font-family:Inter,system-ui,-apple-system,'Segoe UI',sans-serif}
+h1,h2,h3,h4{font-family:'Space Grotesk',Inter,system-ui,sans-serif}
+code,pre,kbd,samp{font-family:'JetBrains Mono',ui-monospace,Consolas,monospace}
+::selection{background:#e10600;color:#fff}
+.pxd2-topbar{display:flex;align-items:center;gap:14px;padding:10px 18px;background:#000;border-bottom:1px solid #2a2a2e;position:relative;z-index:50}
+.pxd2-topbar img{height:34px!important;width:auto!important;max-width:none!important;max-height:none!important;object-fit:contain!important;display:block;border:0!important;border-radius:0!important;margin:0!important}
+.pxd2-topbar a.home{margin-left:auto;color:#9a9ca3;text-decoration:none;font:600 12px/1 'JetBrains Mono',ui-monospace,Consolas,monospace;letter-spacing:.14em;text-transform:uppercase}
+.pxd2-topbar a.home:hover{color:#ff2b20}
+</style>
 </head>
-<body>
+<body><div class="pxd2-topbar"><a href="https://pxd2.com/" aria-label="PXD2 home"><img src="/assets/pxd2-logo.webp" alt="PXD2 Studios" height="34"></a><a class="home" href="https://pxd2.com/">pxd2.com</a></div>
 <div class="wrap">
   <header>
     <h1>PXD <span>Data Lab</span></h1>

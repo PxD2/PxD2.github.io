@@ -6,36 +6,47 @@
   <title>PXD2 education network — pxd2.github.io/edu</title>
   <meta name="description" content="The entire PXD2 education network on git: civics, STEM, Reform College, resistance theory, Lincoln intensives, original works. Stored at pxd2.github.io/edu." />
   <link rel="canonical" href="https://pxd2.github.io/edu/" />
-  <meta name="theme-color" content="#07080c" />
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700&family=Oswald:wght@500;600;700&display=swap" />
+  <meta name="theme-color" content="#000000" />
   <style>
-    :root { --bg:#07080c; --ink:#e8e6df; --dim:#8b93a3; --gold:#f5c14a; --cyan:#00d4ea; --line:#1c2230; --panel:#0e1118; }
+    :root { --bg:#0b0b0d; --ink:#d7d7d8; --dim:#9a9ca3; --gold:#ff2b20; --cyan:#e10600; --line:#2a2a2e; --panel:#111113; }
     * { box-sizing: border-box; }
-    html, body { margin:0; background:var(--bg); color:var(--ink); font:16px/1.55 Barlow,system-ui,sans-serif; }
+    html, body { margin:0; background:var(--bg); color:var(--ink); font:16px/1.55 Inter,system-ui,-apple-system,'Segoe UI',sans-serif; }
     a { color:var(--cyan); }
-    .bar { display:flex; flex-wrap:wrap; gap:12px 22px; align-items:center; justify-content:space-between; padding:14px 20px; border-bottom:1px solid var(--line); font:600 11px/1 Barlow,sans-serif; letter-spacing:.2em; text-transform:uppercase; color:var(--dim); }
+    .bar { display:flex; flex-wrap:wrap; gap:12px 22px; align-items:center; justify-content:space-between; padding:14px 20px; border-bottom:1px solid var(--line); font:600 Inter,system-ui,-apple-system,'Segoe UI',sans-serif; letter-spacing:.2em; text-transform:uppercase; color:var(--dim); }
     .bar a { color:var(--gold); text-decoration:none; }
     .wrap { max-width:980px; margin:0 auto; padding:36px 20px 96px; }
-    .kicker { letter-spacing:.22em; text-transform:uppercase; color:var(--gold); font:600 11px/1 Barlow,sans-serif; }
-    h1 { font:700 42px/1.05 Oswald,sans-serif; margin:10px 0 12px; }
-    h2 { font:600 20px/1.2 Oswald,sans-serif; margin:2.2rem 0 .7rem; letter-spacing:.04em; }
+    .kicker { letter-spacing:.22em; text-transform:uppercase; color:var(--gold); font:600 Inter,system-ui,-apple-system,'Segoe UI',sans-serif; }
+    h1 { font:700 'Space Grotesk',Inter,system-ui,sans-serif; margin:10px 0 12px; }
+    h2 { font:600 'Space Grotesk',Inter,system-ui,sans-serif; margin:2.2rem 0 .7rem; letter-spacing:.04em; }
     .lede { color:var(--dim); max-width:44rem; }
     .net { display:grid; gap:12px; margin:1.5rem 0 2rem; }
     @media (min-width:720px) { .net { grid-template-columns:1fr 1fr; } }
     .node { display:block; background:var(--panel); border:1px solid var(--line); padding:16px 18px; text-decoration:none; color:var(--ink); min-height:88px; }
     .node:hover { border-color:var(--gold); }
-    .node .k { font:600 11px/1 Barlow,sans-serif; letter-spacing:.16em; text-transform:uppercase; color:var(--gold); }
-    .node h3 { font:600 18px/1.2 Oswald,sans-serif; margin:8px 0 6px; }
+    .node .k { font:600 Inter,system-ui,-apple-system,'Segoe UI',sans-serif; letter-spacing:.16em; text-transform:uppercase; color:var(--gold); }
+    .node h3 { font:600 'Space Grotesk',Inter,system-ui,sans-serif; margin:8px 0 6px; }
     .node p { margin:0; color:var(--dim); font-size:14px; }
     table { width:100%; border-collapse:collapse; font-size:14px; }
     th, td { border-bottom:1px solid var(--line); padding:.5rem .4rem; text-align:left; vertical-align:top; }
-    th { font:600 11px/1 Barlow,sans-serif; letter-spacing:.12em; text-transform:uppercase; color:var(--dim); }
+    th { font:600 Inter,system-ui,-apple-system,'Segoe UI',sans-serif; letter-spacing:.12em; text-transform:uppercase; color:var(--dim); }
     code { font-size:12px; color:var(--gold); }
-    nav.rooms { position:fixed; left:12px; bottom:12px; z-index:50; display:flex; gap:10px; flex-wrap:wrap; font:600 11px/1 Barlow,sans-serif; letter-spacing:.22em; text-transform:uppercase; }
-    nav.rooms a { color:#8b93a3; text-decoration:none; }
+    nav.rooms { position:fixed; left:12px; bottom:12px; z-index:50; display:flex; gap:10px; flex-wrap:wrap; font:600 Inter,system-ui,-apple-system,'Segoe UI',sans-serif; letter-spacing:.22em; text-transform:uppercase; }
+    nav.rooms a { color:#9a9ca3; text-decoration:none; }
   </style>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&family=Space+Grotesk:wght@500;600;700&display=swap">
+<style id="pxd2-scheme">
+/* pxd2.com scheme */
+body{font-family:Inter,system-ui,-apple-system,'Segoe UI',sans-serif}
+h1,h2,h3,h4{font-family:'Space Grotesk',Inter,system-ui,sans-serif}
+code,pre,kbd,samp{font-family:'JetBrains Mono',ui-monospace,Consolas,monospace}
+::selection{background:#e10600;color:#fff}
+.pxd2-topbar{display:flex;align-items:center;gap:14px;padding:10px 18px;background:#000;border-bottom:1px solid #2a2a2e;position:relative;z-index:50}
+.pxd2-topbar img{height:34px!important;width:auto!important;max-width:none!important;max-height:none!important;object-fit:contain!important;display:block;border:0!important;border-radius:0!important;margin:0!important}
+.pxd2-topbar a.home{margin-left:auto;color:#9a9ca3;text-decoration:none;font:600 12px/1 'JetBrains Mono',ui-monospace,Consolas,monospace;letter-spacing:.14em;text-transform:uppercase}
+.pxd2-topbar a.home:hover{color:#ff2b20}
+</style>
 </head>
-<body>
+<body><div class="pxd2-topbar"><a href="https://pxd2.com/" aria-label="PXD2 home"><img src="/assets/pxd2-logo.webp" alt="PXD2 Studios" height="34"></a><a class="home" href="https://pxd2.com/">pxd2.com</a></div>
   <div class="bar">
     <a href="https://pxd2.github.io/">PXD2 · floor</a>
     <span>edu · network on git</span>
