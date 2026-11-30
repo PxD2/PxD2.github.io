@@ -58,7 +58,7 @@ h1{{margin:0;font:600 15px Consolas,monospace;color:#c9a46a}}h1 span{{color:#a39
 .wrap{{display:grid;grid-template-rows:auto 1fr;height:100dvh}}iframe{{width:100%;height:100%;border:0;background:#fff}}
 .card{{max-width:560px;margin:12vh auto;text-align:center;padding:20px}}.go{{display:inline-block;background:#d0302f;color:#fff;padding:10px 18px;border-radius:8px;text-decoration:none;font-weight:700}}
 </style></head><body><div class="wrap">
-<div class="bar"><a class="mark" href="/">PX<b>D</b></a><h1>{html.escape(fq)}<span>{h}</span></h1><a class="b" href="/#{html.escape(fq, quote=True)}">Open in PXD Browser</a></div>
+<div class="bar"><a class="mark" href="/" style="display:flex;align-items:center"><img src="/assets/pxd2-logo.webp" alt="PXD2 Studios" height="26" style="height:26px;width:auto;display:block"></a><h1>{html.escape(fq)}<span>{h}</span></h1><a class="b" href="/#{html.escape(fq, quote=True)}">Open in PXD Browser</a></div>
 {body}
 </div></body></html>
 """
