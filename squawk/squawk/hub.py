@@ -48,7 +48,7 @@ STOP = set("a an the is are was were of in on at to and or for with by from as i
 
 
 def _words(t: str) -> set:
-    return {w for w in re.findall(r"[a-z0-9]+", t.lower()) if w not in STOP and len(w) > 2}
+    return {w for w in re.findall(r"[a-z0-9]+", t.lower()) if w not in STOP and (len(w) > 1 or w.isdigit())}
 
 
 def pick_consensus(answers: list[str], question: str = "") -> tuple[str, float]:
@@ -60,11 +60,12 @@ def pick_consensus(answers: list[str], question: str = "") -> tuple[str, float]:
     ws = [_words(a) - asked for a in answers]
 
     def sim(i, j):
-        u = ws[i] | ws[j]
-        return len(ws[i] & ws[j]) / len(u) if u else 0.0
+        # overlap on the smaller answer: "Au." and "The symbol for gold is Au." agree
+        small = min(len(ws[i]), len(ws[j]))
+        return len(ws[i] & ws[j]) / small if small else float(answers[i].strip().lower() == answers[j].strip().lower())
     scores = [sum(sim(i, j) for j in range(len(answers)) if j != i) for i in range(len(answers))]
     best = max(range(len(answers)), key=lambda i: scores[i])
-    agree = sum(1 for j in range(len(answers)) if j != best and sim(best, j) >= 0.45) / (len(answers) - 1)
+    agree = sum(1 for j in range(len(answers)) if j != best and sim(best, j) > 0.5) / (len(answers) - 1)
     return answers[best], agree
 
 

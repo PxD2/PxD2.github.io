@@ -142,6 +142,14 @@ class SquawkTests(unittest.TestCase):
         self.assertGreaterEqual(agree, 0.5)
         text, agree = pick_consensus(["It is Graham.", "It is Lemmon.", "It is Humphreys."])
         self.assertLess(agree, 0.5)
+
+    def test_short_answers_agree(self):
+        from squawk.hub import pick_consensus
+        _, agree = pick_consensus(["The chemical symbol for gold is Au.", "Gold's symbol is Au.", "Au."],
+                                  "What is the chemical symbol for gold?")
+        self.assertEqual(agree, 1.0)
+        _, agree = pick_consensus(["The square root of 144 is 12.", "It is 12.", "12"], "What is the square root of 144?")
+        self.assertEqual(agree, 1.0)
         self.assertEqual(pick_consensus(["Phoenix."]), ("Phoenix.", 1.0))
         _, agree = pick_consensus(["The tallest mountain in Arizona is Mount Lemmon, located in the Santa Catalina Mountains.",
                                    "The tallest mountain in Arizona is Mount Graham, located in the Pinaleno Mountains.",
