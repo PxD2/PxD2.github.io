@@ -108,19 +108,19 @@ h1,h2{font-family:Oswald;text-transform:uppercase;line-height:1.02;letter-spacin
  <div class="bar" id="bar"></div>
 </div>
 <script>
-// OBS: Browser Source, 1920x1080. URL options: ?vo=voiceover.webm (plays your recording from scene 1 every loop), ?min=5 (countdown minutes), ?text=STARTING%20SOON, ?scene=8 (seconds per scene)
-const q=new URLSearchParams(location.search),SEC=+(q.get("scene")||8);
+// OBS: Browser Source, 1920x1080. URL options: ?vo=voiceover.webm (plays your recording from scene 1 every loop), ?min=5 (countdown minutes), ?text=STARTING%20SOON, ?scene=9 (seconds per scene, 5 scenes = 45 s), ?start=2 (begin at scene 3), ?once=1 (no loop)
+const q=new URLSearchParams(location.search),SEC=+(q.get("scene")||9);
 if(q.get("text"))document.getElementById("brkTxt").textContent=q.get("text").toUpperCase();
 const IMG="https://www.ironmansafe.com/wp-content/uploads/";
 const M=[["1500","2022/09/1500-wooproduct-clean-400x400.png","$1,095"],["3000","2022/09/Ironman-3000-black-standard-600x600-1-400x400.png","$1,995"],["4000","4000-LH-Black-ELock-Teardrop-400x400.png","$2,695"],["4200","2020/01/4200-6x6-grey-400x400.png","$3,895"],["5200","2019/07/5200-6x6thumb-400x400.png","$4,295"],["5800","2022/09/58thumb-400x400.png","$4,995"]];
 document.getElementById("row").innerHTML=M.map((m,i)=>`<div class="m" style="animation-delay:${i*.25}s"><img src="${IMG+m[1]}" alt=""><div><b>${m[0]}</b><span>${m[2]}</span></div></div>`).join("");
 const t="Your code, nobody else's <i>◆</i> 2-hour fire rating <i>◆</i> Hand-built in North Idaho <i>◆</i> Gun safes from $1,095 <i>◆</i> Vault doors <i>◆</i> Order through PXD2: (928) 457-6404 <i>◆</i> pxd2.com <i>◆</i> Stream by PXD2 Games <i>◆</i> ";
 document.getElementById("tick").innerHTML=t+t;
-const sc=[...document.querySelectorAll(".scene")];let k=0,t0=performance.now();
+const sc=[...document.querySelectorAll(".scene")];let k=Math.min(4,+(q.get("start")||0)),t0=performance.now();
 function show(){sc.forEach((s,i)=>s.classList.toggle("on",i===k));t0=performance.now()}
 const voSrc=q.get("vo"),vo=voSrc?new Audio(voSrc):null;
 function playVO(){if(vo){vo.currentTime=0;vo.play().catch(()=>{})}}
-show();playVO();setInterval(()=>{k=(k+1)%sc.length;show();if(k===0)playVO()},SEC*1000);
+show();if(k===0)playVO();const tm=setInterval(()=>{if(q.get("once")&&k===sc.length-1){clearInterval(tm);return}k=(k+1)%sc.length;show();if(k===0)playVO()},SEC*1000);
 const bar=document.getElementById("bar");
 (function f(){bar.style.width=Math.min(100,(performance.now()-t0)/(SEC*10))+"%";requestAnimationFrame(f)})();
 const min=+q.get("min"),clock=document.getElementById("clock");

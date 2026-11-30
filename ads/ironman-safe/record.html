@@ -2,106 +2,153 @@
 <html lang="en"><head><meta charset="utf-8">
 <meta name="robots" content="noindex, nofollow">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>PXD2 VO Booth · Ironman Safe ad</title>
+<title>PXD2 VO Booth · Ironman Safe ad (45 s)</title>
 <link href="https://fonts.googleapis.com/css2?family=Audiowide&family=Oswald:wght@500;700&family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
 <style>
-:root{--red:#c8202b;--or:#E07B24;--bg:#0b0a0a;--p:#171413;--l:#33302c;--t:#f2ece4;--m:#a99f94}
-*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--t);font:16px/1.5 Inter,sans-serif}
-header{display:flex;align-items:center;gap:14px;padding:12px 22px;border-bottom:2px solid var(--red);background:#000}
-header img{height:40px}header h1{font-family:Audiowide;font-size:20px;margin:0;letter-spacing:.06em}header span{color:var(--m);font-size:14px}
-main{display:grid;grid-template-columns:1.35fr 1fr;gap:20px;padding:20px;max-width:1700px;margin:auto}
-.box{background:var(--p);border:1px solid var(--l);border-radius:12px;padding:16px}
+:root{--red:#e10600;--dred:#8c100c;--or:#E07B24;--bg:#0b0a0a;--p:#171413;--l:#33302c;--t:#f2ece4;--m:#a99f94;--ok:#5fd38a}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--t);font:15px/1.45 Inter,sans-serif}
+header{display:flex;align-items:center;gap:14px;padding:10px 20px;border-bottom:2px solid var(--red);background:#000;flex-wrap:wrap}
+header img{height:38px}header h1{font-family:Audiowide;font-size:19px;margin:0;letter-spacing:.06em}header .sp{flex:1}
+select,button{font:600 14px Inter;border-radius:8px;border:1px solid var(--l);background:#221e1b;color:var(--t);padding:9px 14px;cursor:pointer}
+button:disabled{opacity:.4;cursor:default}
+button.rec{background:var(--dred);border-color:var(--dred)}button.rec.on{background:var(--red);animation:pulse 1s infinite}
+button.go{background:#1e5a37;border-color:#1e5a37}
+main{display:grid;grid-template-columns:1.25fr 1fr;gap:18px;padding:18px;max-width:1750px;margin:auto}
+.box{background:var(--p);border:1px solid var(--l);border-radius:12px;padding:14px}
 .screen{position:relative;width:100%;aspect-ratio:16/9;overflow:hidden;border-radius:8px;background:#000}
 .screen iframe{position:absolute;top:0;left:0;width:1920px;height:1080px;border:0;transform-origin:0 0}
-.ctrl{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:14px}
-button,select{font:600 15px Inter;border-radius:8px;border:1px solid var(--l);background:#221e1b;color:var(--t);padding:11px 16px;cursor:pointer}
-button.rec{background:var(--red);border-color:var(--red);font-family:Oswald;font-size:20px;letter-spacing:.08em;padding:10px 26px}
-button.rec.on{animation:pulse 1s infinite}
-button:disabled{opacity:.45;cursor:default}
-.meter{flex:1;min-width:160px;height:14px;background:#000;border-radius:7px;overflow:hidden;border:1px solid var(--l)}
+.bar{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:12px}
+.meter{flex:1;min-width:140px;height:12px;background:#000;border-radius:6px;overflow:hidden;border:1px solid var(--l)}
 .meter i{display:block;height:100%;width:0;background:linear-gradient(90deg,#3c3,#ee3 70%,var(--red))}
-.big{font-family:Oswald;font-size:64px;color:var(--or);text-align:center;min-height:80px}
-.lines div{padding:12px 14px;border-left:4px solid transparent;border-radius:6px;margin-bottom:8px;color:var(--m);font-size:20px;line-height:1.4}
-.lines div b{display:block;font-family:Oswald;font-size:14px;letter-spacing:.12em;color:#776c61}
-.lines div.now{border-color:var(--red);background:#241414;color:#fff;font-size:24px}
-.lines div.now b{color:var(--or)}
-.takes{margin-top:10px}.take{display:flex;gap:8px;align-items:center;flex-wrap:wrap;padding:10px 0;border-top:1px solid var(--l)}
-.take strong{min-width:70px}
-.tip{color:var(--m);font-size:14px}
-@keyframes pulse{50%{box-shadow:0 0 0 10px rgba(200,32,43,.25)}}
-@media(max-width:1000px){main{grid-template-columns:1fr}}
+.big{font-family:Oswald;font-size:30px;color:var(--or);min-height:44px;margin-top:8px}
+.timeline{display:flex;height:34px;margin-top:12px;border-radius:6px;overflow:hidden;border:1px solid var(--l)}
+.timeline div{flex:1;border-right:1px solid #000;display:flex;align-items:center;justify-content:center;font:600 12px Oswald;letter-spacing:.06em;color:#000;background:#3a3430;position:relative}
+.timeline div.has{background:var(--ok)}.timeline div.long{background:var(--or)}.timeline div.now{outline:3px solid var(--red);outline-offset:-3px}
+.seg{border:1px solid var(--l);border-left:5px solid #3a3430;border-radius:10px;padding:12px 14px;margin-bottom:10px;background:#120f0e}
+.seg.has{border-left-color:var(--ok)}.seg.long{border-left-color:var(--or)}.seg.now{border-color:var(--red);background:#1f1010}
+.seg h3{margin:0 0 6px;font:700 14px Oswald;letter-spacing:.1em;color:var(--or);display:flex;justify-content:space-between}
+.seg h3 span{color:var(--m);font-family:Inter;font-weight:600;letter-spacing:0}
+.seg textarea{width:100%;background:transparent;border:1px dashed transparent;color:#fff;font:600 19px/1.35 Inter;resize:vertical;padding:4px;border-radius:6px}
+.seg textarea:focus{border-color:var(--l);outline:none}
+.seg .row{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px;align-items:center}
+.seg .info{color:var(--m);font-size:13px}
+.tip{color:var(--m);font-size:13px;margin:10px 0 0}
+@keyframes pulse{50%{box-shadow:0 0 0 8px rgba(225,6,0,.25)}}
+@media(max-width:1050px){main{grid-template-columns:1fr}}
 </style></head><body>
-<header><img src="https://pxd2.github.io/pxd2com/logo.webp" alt="PXD2"><h1>VO BOOTH</h1><span>Ironman Safe break ad · 40-second take</span></header>
+<header><img src="https://pxd2.github.io/pxd2com/logo.webp" alt="PXD2"><h1>VO BOOTH</h1><span style="color:var(--m)">Ironman Safe break ad · 45 s · 5 segments × 9 s</span><span class="sp"></span>
+<select id="mic" aria-label="Microphone"><option value="">Default microphone</option></select><div class="meter" style="max-width:220px" aria-hidden="true"><i id="lvl"></i></div></header>
 <main>
  <section class="box">
   <div class="screen" id="scr"><iframe id="ad" title="Ad preview"></iframe></div>
-  <div class="ctrl">
-   <select id="mic" aria-label="Microphone"><option>Default microphone</option></select>
-   <button class="rec" id="rec">● RECORD</button>
+  <div class="timeline" id="tl"></div>
+  <div class="bar">
+   <button class="go" id="playAll">▶ Play all 45 s with the ad</button>
+   <button class="rec" id="recAll">● Record whole spot in one take</button>
    <button id="stop" disabled>■ Stop</button>
-   <div class="meter" aria-hidden="true"><i id="lvl"></i></div>
+  </div>
+  <div class="bar">
+   <button id="exWav">⬇ Download 45 s voice-over (WAV)</button>
+   <button id="clear">Clear all takes</button>
   </div>
   <div class="big" id="big" aria-live="polite"></div>
-  <p class="tip">Use headphones so the mic only hears you. Click Record, wait for 3-2-1, then read the red line — it moves with the ad. The take stops by itself at 40 seconds.</p>
+  <p class="tip">Use headphones. Each segment has 9 seconds. Record any segment by itself — the ad jumps to that scene, counts you in, and stops at 9 seconds (or press Stop / SPACE). Redo just the one you don't like. Green = recorded, orange = longer than 9 s (it will run into the next segment). Takes are kept in this browser until you clear them. The script text is editable — click a line to change it.</p>
  </section>
- <section class="box">
-  <div class="lines" id="lines"></div>
-  <div class="takes" id="takes"></div>
- </section>
+ <section class="box" id="segs"></section>
 </main>
 <script>
-const SEC=8,LEN=SEC*5,AD="index.html?scene="+SEC;
-const LINES=[
- ["0:00 · Lock up your loot","Taking a break, soldier? While we reload… lock up your loot. In real life."],
- ["0:08 · Your code. Nobody else's.","Ironman Safe Company never keeps your combination. Not on file. Not on paper. No override codes. No back door."],
- ["0:16 · Built like a boss vault","Two-hour fire rating. Fire-rock walls. And it ships in a plain crate… so nobody knows what's coming through your door."],
- ["0:24 · Pick your loadout","Pick your loadout. Gun safes from ten ninety-five… up to the big boy that holds sixty guns."],
- ["0:32 · Get yours through PXD2","Hand-built in North Idaho, from American steel. Ironman Safe Company… get yours through PXD2. Nine-two-eight, four-five-seven, six-four-zero-four."]];
+const SEC=9,N=5,LEN=SEC*N,AD="index.html";
+const DEF=[
+ ["Lock up your loot","Taking a break, soldier? While we reload… lock up your loot. In real life."],
+ ["Your code. Nobody else's.","Ironman Safe Company never keeps your combination. Not on file. Not on paper. No override codes. No back door."],
+ ["Built like a boss vault","Two-hour fire rating. Fire-rock walls. And it ships in a plain crate… so nobody knows what's coming through your door."],
+ ["Pick your loadout","Pick your loadout. Gun safes from ten ninety-five… up to the big boy that holds sixty guns."],
+ ["Get yours through PXD2","Hand-built in North Idaho, from American steel. Ironman Safe Company… get yours through PXD2. Nine-two-eight, four-five-seven, six-four-zero-four."]];
 const $=id=>document.getElementById(id),ad=$("ad");
-$("lines").innerHTML=LINES.map(l=>`<div><b>${l[0]}</b>${l[1]}</div>`).join("");
-function fit(){ad.style.transform=`scale(${$("scr").clientWidth/1920})`}addEventListener("resize",fit);fit();
-ad.src=AD;
-let stream,rec,chunks,timer,hl,n=0,ctx,an;
+let ctx,stream,an,rec,chunks,busy=null,stopT,hlT,takes={},bufs={};
+const fit=()=>ad.style.transform=`scale(${$("scr").clientWidth/1920})`;addEventListener("resize",fit);fit();
+function adAt(i,once=true){return new Promise(r=>{ad.onload=()=>{ad.onload=null;r()};ad.src=`${AD}?start=${i}${once?"&once=1":""}&t=${Date.now()}`})}
+ad.src=AD+"?start=0";
+// ---------- storage (IndexedDB) ----------
+const db=new Promise((res,rej)=>{const o=indexedDB.open("pxd2-vo-ironman",1);o.onupgradeneeded=()=>o.result.createObjectStore("takes");o.onsuccess=()=>res(o.result);o.onerror=rej});
+async function dbPut(k,v){const d=await db;return new Promise(r=>{const t=d.transaction("takes","readwrite");v==null?t.objectStore("takes").delete(k):t.objectStore("takes").put(v,k);t.oncomplete=r})}
+async function dbAll(){const d=await db;return new Promise(r=>{const out={},c=d.transaction("takes").objectStore("takes").openCursor();c.onsuccess=e=>{const x=e.target.result;if(x){out[x.key]=x.value;x.continue()}else r(out)}})}
+// ---------- script ----------
+let lines;try{lines=JSON.parse(localStorage.getItem("pxd2-vo-ironman-lines"))}catch(e){}
+if(!Array.isArray(lines)||lines.length!==N)lines=DEF.map(d=>d[1]);
+const tc=s=>Math.floor(s/60)+":"+String(Math.floor(s%60)).padStart(2,"0");
+$("segs").innerHTML=DEF.map((d,i)=>`<div class="seg" id="seg${i}"><h3>${i+1} · ${d[0]}<span>${tc(i*SEC)} – ${tc((i+1)*SEC)}</span></h3>
+<textarea rows="2" data-i="${i}" aria-label="Line ${i+1} script">${lines[i]}</textarea>
+<div class="row"><button class="rec" data-rec="${i}">● Record</button><button data-play="${i}" disabled>▶ Play</button><button data-del="${i}" disabled>✕</button><span class="info" id="info${i}">not recorded</span></div></div>`).join("");
+$("tl").innerHTML=DEF.map((d,i)=>`<div id="tl${i}">${i+1}</div>`).join("");
+document.querySelectorAll("textarea").forEach(t=>t.oninput=()=>{lines[+t.dataset.i]=t.value;try{localStorage.setItem("pxd2-vo-ironman-lines",JSON.stringify(lines))}catch(e){}});
+$("segs").onclick=e=>{const b=e.target.closest("button");if(!b)return;
+ if(b.dataset.rec!=null)busy===null?recSeg(+b.dataset.rec):stop();
+ if(b.dataset.play!=null)playSeg(+b.dataset.play);
+ if(b.dataset.del!=null)setTake(+b.dataset.del,null)};
+function refresh(){for(let i=0;i<N;i++){const t=takes[i],b=bufs[i],long=b&&b.duration>SEC+.05;
+ for(const el of [$("seg"+i),$("tl"+i)]){el.classList.toggle("has",!!t&&!long);el.classList.toggle("long",!!long)}
+ $("info"+i).textContent=b?`take: ${b.duration.toFixed(1)} s${long?" — over 9 s, trim or reread faster":""}`:"not recorded";
+ document.querySelector(`[data-play="${i}"]`).disabled=document.querySelector(`[data-del="${i}"]`).disabled=!t}
+ $("exWav").disabled=!Object.keys(takes).length}
+async function setTake(i,blob){takes[i]=blob;if(!blob){delete takes[i];delete bufs[i]}else{await ac();bufs[i]=await ctx.decodeAudioData(await blob.arrayBuffer())}await dbPut(i,blob);refresh()}
+// ---------- mic ----------
+async function ac(){ctx=ctx||new AudioContext({sampleRate:48000});if(ctx.state==="suspended")await ctx.resume()}
 async function getMic(){
- if(stream)stream.getTracks().forEach(t=>t.stop());
+ await ac();if(stream)stream.getTracks().forEach(t=>t.stop());
  const id=$("mic").value;
- stream=await navigator.mediaDevices.getUserMedia({audio:{deviceId:id&&id!=="Default microphone"?{exact:id}:undefined,echoCancellation:false,noiseSuppression:true,autoGainControl:false,channelCount:1,sampleRate:48000}});
+ stream=await navigator.mediaDevices.getUserMedia({audio:{deviceId:id?{exact:id}:undefined,echoCancellation:false,noiseSuppression:true,autoGainControl:false,channelCount:1}});
  const devs=(await navigator.mediaDevices.enumerateDevices()).filter(d=>d.kind==="audioinput");
- if($("mic").options.length<=1&&devs.length){$("mic").innerHTML=devs.map(d=>`<option value="${d.deviceId}">${d.label||"Microphone"}</option>`).join("");$("mic").value=stream.getAudioTracks()[0].getSettings().deviceId||devs[0].deviceId}
- ctx=ctx||new AudioContext();an=ctx.createAnalyser();an.fftSize=1024;ctx.createMediaStreamSource(stream).connect(an);
- const buf=new Float32Array(an.fftSize);(function loop(){an.getFloatTimeDomainData(buf);let pk=0;for(const v of buf)pk=Math.max(pk,Math.abs(v));$("lvl").style.width=Math.min(100,pk*140)+"%";requestAnimationFrame(loop)})();
+ const cur=stream.getAudioTracks()[0].getSettings().deviceId;
+ $("mic").innerHTML=devs.map(d=>`<option value="${d.deviceId}">${d.label||"Microphone"}</option>`).join("");$("mic").value=cur||"";
+ an=ctx.createAnalyser();an.fftSize=1024;ctx.createMediaStreamSource(stream).connect(an);
 }
-$("mic").onchange=getMic;
-function highlight(t0){clearInterval(hl);hl=setInterval(()=>{const s=(performance.now()-t0)/1000,i=Math.min(4,Math.floor(s/SEC));[...$("lines").children].forEach((d,j)=>d.classList.toggle("now",j===i&&s<LEN));$("big").textContent=s<LEN?Math.ceil(LEN-s)+"s":""},100)}
-function restartAd(extra=""){ad.src=AD+extra+"&t="+Date.now()}
-$("rec").onclick=async()=>{
+$("mic").onchange=()=>getMic().catch(()=>{});
+const fb=new Float32Array(1024);(function loop(){if(an){an.getFloatTimeDomainData(fb);let p=0;for(const v of fb)p=Math.max(p,Math.abs(v));$("lvl").style.width=Math.min(100,p*140)+"%"}requestAnimationFrame(loop)})();
+// ---------- record ----------
+function lockUI(on,which){document.querySelectorAll("[data-rec]").forEach(b=>{b.disabled=on&&b.dataset.rec!=String(which);b.classList.toggle("on",on&&b.dataset.rec==String(which));b.textContent=on&&b.dataset.rec==String(which)?"■ Stop":"● Record"});
+ ["playAll","exWav","clear"].forEach(id=>$(id).disabled=on);$("recAll").disabled=on&&which!=="all";$("recAll").classList.toggle("on",on&&which==="all");$("stop").disabled=!on;if(!on)refresh()}
+function hl(from,t0,len){clearInterval(hlT);hlT=setInterval(()=>{const s=(performance.now()-t0)/1000,cur=Math.min(N-1,from+Math.floor(s/SEC));
+ for(let i=0;i<N;i++){$("seg"+i).classList.toggle("now",i===cur&&s<len);$("tl"+i).classList.toggle("now",i===cur&&s<len)}
+ $("big").textContent=s<len?`● REC  ${(len-s).toFixed(1)} s left`:""},100)}
+async function countIn(){for(const c of ["3","2","1"]){$("big").textContent=c;await new Promise(r=>setTimeout(r,700))}}
+async function startRec(which,startScene,len,once){
  try{if(!stream)await getMic()}catch(e){$("big").textContent="Allow the microphone to record";return}
- if(ctx.state==="suspended")await ctx.resume();
- $("rec").disabled=true;
- for(const c of ["3","2","1"]){$("big").textContent=c;await new Promise(r=>setTimeout(r,1000))}
+ busy=which;lockUI(true,which);await countIn();
  const mime=MediaRecorder.isTypeSupported("audio/webm;codecs=opus")?"audio/webm;codecs=opus":"";
  rec=new MediaRecorder(stream,mime?{mimeType:mime,audioBitsPerSecond:192000}:{});chunks=[];
- rec.ondataavailable=e=>e.data.size&&chunks.push(e.data);rec.onstop=saveTake;
- ad.onload=()=>{ad.onload=null;rec.start();highlight(performance.now());$("rec").classList.add("on");$("stop").disabled=false;timer=setTimeout(stop,LEN*1000)};
- restartAd();
-};
-function stop(){clearTimeout(timer);if(rec&&rec.state!=="inactive")rec.stop();$("rec").classList.remove("on");$("rec").disabled=false;$("stop").disabled=true}
-$("stop").onclick=stop;
-async function saveTake(){
- n++;const blob=new Blob(chunks,{type:rec.mimeType||"audio/webm"}),url=URL.createObjectURL(blob);
- const wav=await toWav(blob),wurl=URL.createObjectURL(wav);
- const row=document.createElement("div");row.className="take";
- row.innerHTML=`<strong>Take ${n}</strong><button>▶ Play with ad</button><a download="ironman-vo-take${n}.webm" href="${url}"><button>⬇ WebM (for OBS)</button></a><a download="ironman-vo-take${n}.wav" href="${wurl}"><button>⬇ WAV (for editing)</button></a>`;
- const au=new Audio(url);
- row.querySelector("button").onclick=()=>{au.pause();ad.onload=()=>{ad.onload=null;au.currentTime=0;au.play();highlight(performance.now())};restartAd()};
- $("takes").prepend(row);
+ rec.ondataavailable=e=>e.data.size&&chunks.push(e.data);
+ rec.onstop=async()=>{clearInterval(hlT);document.querySelectorAll(".now").forEach(e=>e.classList.remove("now"));
+  const blob=new Blob(chunks,{type:rec.mimeType||"audio/webm"}),w=busy;busy=null;
+  if(w==="all"){await ac();const b=await ctx.decodeAudioData(await blob.arrayBuffer());for(let i=0;i<N;i++){await setTake(i,await slice(b,i*SEC,SEC))}$("big").textContent="Whole spot saved — split into the 5 segments. Redo any one on its own."}
+  else{await setTake(w,blob);$("big").textContent=`Segment ${w+1} saved.`}
+  lockUI(false)};
+ ad.onload=()=>{ad.onload=null;rec.start();hl(startScene,performance.now(),len);stopT=setTimeout(stop,len*1000)};
+ ad.src=`${AD}?start=${startScene}${once?"&once=1":""}&t=${Date.now()}`;
 }
-async function toWav(blob){
- const ab=await (ctx||new AudioContext()).decodeAudioData(await blob.arrayBuffer()),d=ab.getChannelData(0),sr=ab.sampleRate;
- const buf=new ArrayBuffer(44+d.length*2),v=new DataView(buf),w=(o,s)=>[...s].forEach((c,i)=>v.setUint8(o+i,c.charCodeAt(0)));
- w(0,"RIFF");v.setUint32(4,36+d.length*2,true);w(8,"WAVE");w(12,"fmt ");v.setUint32(16,16,true);v.setUint16(20,1,true);v.setUint16(22,1,true);
- v.setUint32(24,sr,true);v.setUint32(28,sr*2,true);v.setUint16(32,2,true);v.setUint16(34,16,true);w(36,"data");v.setUint32(40,d.length*2,true);
- for(let i=0;i<d.length;i++)v.setInt16(44+i*2,Math.max(-1,Math.min(1,d[i]))*32767,true);
- return new Blob([buf],{type:"audio/wav"});
-}
+function recSeg(i){startRec(i,i,SEC,true)}
+function stop(){clearTimeout(stopT);if(rec&&rec.state!=="inactive")rec.stop()}
+$("stop").onclick=stop;$("recAll").onclick=()=>busy===null?startRec("all",0,LEN,true):stop();
+addEventListener("keydown",e=>{if(e.code==="Space"&&busy!==null&&e.target.tagName!=="TEXTAREA"){e.preventDefault();stop()}});
+// a whole-spot take cut into 9 s pieces (as WAV blobs)
+async function slice(b,from,len){const sr=b.sampleRate,a=Math.floor(from*sr),n=Math.min(Math.floor(len*sr),b.length-a);const d=b.getChannelData(0).slice(a,a+Math.max(0,n));return wav([d],sr)}
+// ---------- play ----------
+let playing=[];function stopPlay(){playing.forEach(s=>{try{s.stop()}catch(e){}});playing=[]}
+async function playSeg(i){await ac();stopPlay();await adAt(i,true);const s=ctx.createBufferSource();s.buffer=bufs[i];s.connect(ctx.destination);s.start();playing=[s]}
+$("playAll").onclick=async()=>{await ac();stopPlay();await adAt(0,true);const t=ctx.currentTime+.05;
+ for(let i=0;i<N;i++)if(bufs[i]){const s=ctx.createBufferSource();s.buffer=bufs[i];s.connect(ctx.destination);s.start(t+i*SEC);playing.push(s)}
+ hl(0,performance.now(),LEN);setTimeout(()=>{clearInterval(hlT);document.querySelectorAll(".now").forEach(e=>e.classList.remove("now"));$("big").textContent=""},LEN*1000);};
+// ---------- export ----------
+$("exWav").onclick=async()=>{const sr=48000,oc=new OfflineAudioContext(1,sr*LEN,sr);
+ for(let i=0;i<N;i++)if(bufs[i]){const s=oc.createBufferSource();s.buffer=bufs[i];s.connect(oc.destination);s.start(i*SEC)}
+ const out=await oc.startRendering(),d=out.getChannelData(0);let pk=1e-4;for(const v of d)pk=Math.max(pk,Math.abs(v));const g=Math.min(4,.89/pk);for(let i=0;i<d.length;i++)d[i]*=g;
+ const a=document.createElement("a");a.href=URL.createObjectURL(wav([d],sr));a.download="ironman-vo-45s.wav";a.click();
+ $("big").textContent="Saved ironman-vo-45s.wav — send it to Claude to put on the stream ad."};
+function wav(chs,sr){const d=chs[0],buf=new ArrayBuffer(44+d.length*2),v=new DataView(buf),w=(o,s)=>[...s].forEach((c,i)=>v.setUint8(o+i,c.charCodeAt(0)));
+ w(0,"RIFF");v.setUint32(4,36+d.length*2,true);w(8,"WAVE");w(12,"fmt ");v.setUint32(16,16,true);v.setUint16(20,1,true);v.setUint16(22,1,true);v.setUint32(24,sr,true);v.setUint32(28,sr*2,true);v.setUint16(32,2,true);v.setUint16(34,16,true);w(36,"data");v.setUint32(40,d.length*2,true);
+ for(let i=0;i<d.length;i++)v.setInt16(44+i*2,Math.max(-1,Math.min(1,d[i]))*32767,true);return new Blob([buf],{type:"audio/wav"})}
+$("clear").onclick=async()=>{if(!confirm("Delete all 5 takes from this browser?"))return;for(let i=0;i<N;i++)await setTake(i,null)};
+// ---------- load saved takes ----------
+(async()=>{const all=await dbAll();for(const k in all)if(all[k]){takes[k]=all[k];try{await ac();bufs[k]=await ctx.decodeAudioData(await all[k].arrayBuffer())}catch(e){}}refresh()})();
+refresh();
 </script></body></html>
