@@ -142,6 +142,19 @@ footer{max-width:880px;margin:0 auto;padding:10px 22px 30px;color:var(--mute);fo
   </section>
 
   <section>
+    <h2>What Lemonade is missing that PXD2 will contribute</h2>
+    <p>Lemonade already covers a lot: chat, images, speech, transcription and 3D behind one API, with ROCm, Vulkan, NPU, CUDA and Metal backends, MCP, a router and a public benchmark leaderboard. These are the gaps we can close from an off-grid AMD shop:</p>
+    <div class="grid">
+      <div class="card"><h3>Performance per watt</h3><p><code>lemonade bench</code> reports speed but not energy. We run on a metered solar battery bank, so we can publish tokens per second <i>and</i> tokens per watt-hour for ROCm, Vulkan and NPU, and submit them to the leaderboard.</p></div>
+      <div class="card"><h3>ARM edge nodes</h3><p>The Cross-Vendor roadmap still has ARM unchecked for llama.cpp and stable-diffusion.cpp on Vulkan. We have Raspberry Pi 5 nodes in daily use and will test, document and fix that path as small field clients.</p></div>
+      <div class="card"><h3>Remote use without the internet</h3><p>The Remote Use group wants inference on any device in any location. We will publish a reproducible demo of tablets and field units reaching a Lemonade base over shop Wi-Fi with no internet, plus low-bandwidth status messages for when Wi-Fi drops.</p></div>
+      <div class="card"><h3>Web apps that just work</h3><p>Browser apps need <code>LEMONADE_ALLOWED_ORIGINS</code> to reach a local server, and that trips people up. Our COG tutor and PXD2 CAD are working, open-source examples on GitHub Pages, written up in Lemonade's 10-minute demo format.</p></div>
+      <div class="card"><h3>ROCm speech and audio</h3><p>The OpenMOSS ROCm backend was removed after running about 40x slower than Vulkan. We will profile it, find where it falls back to the CPU, and send fixes or clear findings upstream.</p></div>
+      <div class="card"><h3>Strix Halo field testing</h3><p>New Strix Halo containers and the experimental HRX backend (gfx1151) need real-world testing. With a 128 GB Ryzen AI Max+ 395 we will run them on real workloads, off grid, and report results to the working groups.</p></div>
+    </div>
+  </section>
+
+  <section>
     <h2>Why a Strix Halo machine</h2>
     <p>We have outgrown our 32 GB machines. A Ryzen AI Max+ 395 with 128 GB unified memory lets us run large models locally and test the full ROCm, Vulkan and NPU paths Lemonade is built for. It becomes our portable field node and a reference box for cross-OS testing. Every test we run on it becomes public documentation for the Lemonade community.</p>
   </section>
