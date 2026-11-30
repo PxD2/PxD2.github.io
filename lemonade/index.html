@@ -13,9 +13,9 @@
 <meta property="og:image" content="https://pxd2.github.io/pxd2com/og.jpg">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <style>
-:root{--bg:#000;--panel:#0d0d0f;--line:#24242a;--fg:#ececf0;--mute:#9a9aa6;--red:#ed1c24;--lemon:#f5d33a}
+:root{--bg:#000000;--panel:#0b0b0d;--line:#2a2a2e;--fg:#f2f2f4;--mute:#9a9ca3;--red:#e10600;--lemon:#ff2b20}
 *{box-sizing:border-box}
-html,body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.6 "Space Grotesk",Inter,system-ui,sans-serif}
+html,body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.6 'Space Grotesk',Inter,system-ui,sans-serif}
 a{color:var(--lemon)}
 header{display:flex;align-items:center;gap:16px;padding:14px 22px;border-bottom:1px solid var(--line)}
 header img{height:46px;width:auto;display:block}
@@ -23,10 +23,10 @@ header nav{margin-left:auto;display:flex;gap:16px;flex-wrap:wrap}
 header nav a{color:var(--mute);text-decoration:none;font-size:14px}
 header nav a:hover{color:var(--fg)}
 main{max-width:880px;margin:0 auto;padding:40px 22px 20px}
-.kicker{font:600 12px/1 "JetBrains Mono",monospace;letter-spacing:.18em;text-transform:uppercase;color:var(--red)}
+.kicker{font:600 12px/1 'JetBrains Mono',ui-monospace,Consolas,monospace;letter-spacing:.18em;text-transform:uppercase;color:var(--red)}
 h1{font-size:clamp(30px,5vw,46px);line-height:1.1;margin:12px 0 14px}
 h1 span{color:var(--lemon)}
-.lede{font-size:18px;color:#d5d5dc;margin:0 0 22px}
+.lede{font-size:18px;color:#d7d7d8;margin:0 0 22px}
 .meta{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:34px}
 .meta span{border:1px solid var(--line);background:var(--panel);border-radius:999px;padding:5px 12px;font-size:13px;color:var(--mute)}
 section{border-top:1px solid var(--line);padding:28px 0}
@@ -38,9 +38,21 @@ li b{color:var(--fg)}
 .card{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:16px}
 .card h3{margin:0 0 6px;font-size:16px}
 .card p{margin:0;color:var(--mute);font-size:14px}
-.flow{font:14px/1.7 "JetBrains Mono",monospace;background:var(--panel);border:1px solid var(--line);border-left:3px solid var(--lemon);border-radius:8px;padding:14px 16px;overflow-x:auto;white-space:pre;color:#d5d5dc}
+.flow{font:14px/1.7 'JetBrains Mono',ui-monospace,Consolas,monospace;background:var(--panel);border:1px solid var(--line);border-left:3px solid var(--lemon);border-radius:8px;padding:14px 16px;overflow-x:auto;white-space:pre;color:#d7d7d8}
 .links a{display:inline-block;margin:0 14px 8px 0}
 footer{max-width:880px;margin:0 auto;padding:10px 22px 30px;color:var(--mute);font-size:13px}
+</style>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&family=Space+Grotesk:wght@500;600;700&display=swap">
+<style id="pxd2-scheme">
+/* pxd2.com scheme */
+body{font-family:Inter,system-ui,-apple-system,'Segoe UI',sans-serif}
+h1,h2,h3,h4{font-family:'Space Grotesk',Inter,system-ui,sans-serif}
+code,pre,kbd,samp{font-family:'JetBrains Mono',ui-monospace,Consolas,monospace}
+::selection{background:#e10600;color:#fff}
+.pxd2-topbar{display:flex;align-items:center;gap:14px;padding:10px 18px;background:#000;border-bottom:1px solid #2a2a2e;position:relative;z-index:50}
+.pxd2-topbar img{height:34px!important;width:auto!important;max-width:none!important;max-height:none!important;object-fit:contain!important;display:block;border:0!important;border-radius:0!important;margin:0!important}
+.pxd2-topbar a.home{margin-left:auto;color:#9a9ca3;text-decoration:none;font:600 12px/1 'JetBrains Mono',ui-monospace,Consolas,monospace;letter-spacing:.14em;text-transform:uppercase}
+.pxd2-topbar a.home:hover{color:#ff2b20}
 </style>
 </head>
 <body>
@@ -60,7 +72,7 @@ footer{max-width:880px;margin:0 auto;padding:10px 22px 30px;color:var(--mute);fo
   <p class="lede">Off-grid, solar-powered local AI for game development. PXD2 is adopting Lemonade as the single local AI layer behind PXD2 Studio and our ASTRO COMS control system, and publishing what we learn back to the Lemonade community.</p>
   <div class="meta">
     <span>Chad Peters · PXD2 · Concho, Arizona</span>
-    <span>AMD ROCm Certified Associate</span>
+    <a href="/certs/" style="text-decoration:none;color:inherit"><span>AMD ROCm Certified Associate</span></a>
     <span>AMD AI Developer Program · Advanced Contributor</span>
     <span>16 AMD AI Academy courses</span>
   </div>
@@ -109,7 +121,7 @@ footer{max-width:880px;margin:0 auto;padding:10px 22px 30px;color:var(--mute);fo
     <h2>Our AMD standing</h2>
     <ul>
       <li><b>AMD ROCm Certified Associate.</b> Core AMD ROCm Software Application Development. We move to the next phase, Professional and then Expert, in Q1 2027 when AMD releases it.</li>
-      <li><b>16 AMD AI Academy courses completed</b>, including AI on AMD and AI Agents 101.</li>
+      <li><b>16 AMD AI Academy courses completed</b>, including AI on AMD, AI Agents 101, CUDA to HIP and HIP Programming Basics. <a href="/certs/">See the certificates</a>.</li>
       <li><b>Advanced Contributor</b> in the AMD AI Developer Program.</li>
     </ul>
   </section>

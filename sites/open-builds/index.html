@@ -11,8 +11,8 @@
     * { box-sizing: border-box; }
     body { margin:0; background:var(--bg); color:var(--ink); font:16px/1.45 Inter,system-ui,-apple-system,'Segoe UI',sans-serif; }
     header { padding:28px 20px 12px; max-width:1100px; margin:0 auto; }
-    .kicker { letter-spacing:.22em; text-transform:uppercase; color:var(--gold); font:600 Inter,system-ui,-apple-system,'Segoe UI',sans-serif; }
-    h1 { font:700 'Space Grotesk',Inter,system-ui,sans-serif; margin:8px 0 6px; }
+    .kicker { letter-spacing:.22em; text-transform:uppercase; color:var(--gold); font:600 11px/1 Inter,system-ui,-apple-system,'Segoe UI',sans-serif; }
+    h1 { font:700 34px/1 'Space Grotesk',Inter,system-ui,sans-serif; margin:8px 0 6px; }
     p.lead { color:var(--dim); max-width:62ch; }
     a { color:var(--cyan); }
     .bar { display:flex; gap:10px; flex-wrap:wrap; max-width:1100px; margin:0 auto; padding:0 20px 16px; }
@@ -21,9 +21,9 @@
     .meta { max-width:1100px; margin:0 auto 8px; padding:0 20px; color:var(--dim); font-size:13px; }
     .grid { max-width:1100px; margin:0 auto; padding:0 20px 80px; display:grid; grid-template-columns:repeat(auto-fill,minmax(280px,1fr)); gap:12px; }
     article { border:1px solid var(--line); border-radius:12px; padding:14px; background:#111113; }
-    article h2 { font:600 Inter,system-ui,-apple-system,'Segoe UI',sans-serif; margin:0 0 8px; }
+    article h2 { font:600 16px/1.25 Inter,system-ui,-apple-system,'Segoe UI',sans-serif; margin:0 0 8px; }
     .links { font-size:13px; }
-    nav.rooms { position:fixed; left:12px; bottom:12px; display:flex; gap:10px; flex-wrap:wrap; font:600 Inter,system-ui,-apple-system,'Segoe UI',sans-serif; letter-spacing:.22em; text-transform:uppercase; }
+    nav.rooms { position:fixed; left:12px; bottom:12px; display:flex; gap:10px; flex-wrap:wrap; font:600 11px/1 Inter,system-ui,-apple-system,'Segoe UI',sans-serif; letter-spacing:.22em; text-transform:uppercase; }
     nav.rooms a { color:#9a9ca3; text-decoration:none; }
   </style>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&family=Space+Grotesk:wght@500;600;700&display=swap">
@@ -75,5 +75,6 @@ code,pre,kbd,samp{font-family:'JetBrains Mono',ui-monospace,Consolas,monospace}
       .catch(err=>{ meta.textContent='Catalog load failed: '+err; });
     q.addEventListener('input', render); gh.addEventListener('change', render);
   </script>
+<script src="/assets/rocm-cert.js" data-pos="inline" defer></script>
 </body>
 </html>

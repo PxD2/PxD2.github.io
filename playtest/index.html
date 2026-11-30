@@ -50,4 +50,5 @@ fetch("/hosts.json", { cache: "no-store" }).then(function (r) { return r.json();
   document.getElementById("st").innerHTML = '<span class="dot on"></span>A test session is open';
   var g = document.getElementById("go"); g.href = best.playtest; g.hidden = false;
 }).catch(function () { document.getElementById("st").innerHTML = '<span class="dot"></span>No test session is open right now. Check back soon.'; });
-</script></body></html>
+</script><script src="/assets/rocm-cert.js" data-pos="inline" defer></script>
+</body></html>

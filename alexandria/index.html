@@ -12,27 +12,27 @@
     * { box-sizing: border-box; }
     html, body { margin:0; background:var(--bg); color:var(--ink); font:16px/1.5 Inter,system-ui,-apple-system,'Segoe UI',sans-serif; }
     a { color:var(--cyan); }
-    .bar { display:flex; flex-wrap:wrap; gap:10px 18px; align-items:center; justify-content:space-between; padding:12px 18px; border-bottom:1px solid var(--line); font:600 Inter,system-ui,-apple-system,'Segoe UI',sans-serif; letter-spacing:.2em; text-transform:uppercase; color:var(--dim); }
+    .bar { display:flex; flex-wrap:wrap; gap:10px 18px; align-items:center; justify-content:space-between; padding:12px 18px; border-bottom:1px solid var(--line); font:600 11px/1 Inter,system-ui,-apple-system,'Segoe UI',sans-serif; letter-spacing:.2em; text-transform:uppercase; color:var(--dim); }
     .bar a { color:var(--gold); text-decoration:none; }
     .find { display:flex; gap:8px; flex-wrap:wrap; align-items:center; padding:12px 18px; border-bottom:1px solid var(--line); }
     .find input { flex:1; min-width:200px; min-height:44px; background:var(--panel); color:var(--ink); border:1px solid var(--line); padding:0 12px; font:16px Inter,system-ui,-apple-system,'Segoe UI',sans-serif; }
     .find input:focus { outline:2px solid var(--gold); outline-offset:1px; }
     .shelves { display:flex; flex-wrap:wrap; gap:8px; padding:12px 18px; border-bottom:1px solid var(--line); }
-    .shelves button { min-height:40px; background:var(--panel); color:var(--dim); border:1px solid var(--line); padding:0 12px; font:600 Inter,system-ui,-apple-system,'Segoe UI',sans-serif; letter-spacing:.08em; text-transform:uppercase; cursor:pointer; }
+    .shelves button { min-height:40px; background:var(--panel); color:var(--dim); border:1px solid var(--line); padding:0 12px; font:600 12px/1 Inter,system-ui,-apple-system,'Segoe UI',sans-serif; letter-spacing:.08em; text-transform:uppercase; cursor:pointer; }
     .shelves button.on { color:var(--ink); border-color:var(--gold); }
     main { max-width:920px; margin:0 auto; padding:24px 18px 96px; }
-    h1 { font:700 'Space Grotesk',Inter,system-ui,sans-serif; margin:0 0 8px; }
+    h1 { font:700 36px/1.05 'Space Grotesk',Inter,system-ui,sans-serif; margin:0 0 8px; }
     .lede { color:var(--dim); max-width:40rem; }
-    .count { font:600 Inter,system-ui,-apple-system,'Segoe UI',sans-serif; letter-spacing:.16em; text-transform:uppercase; color:var(--gold); margin:1.5rem 0 .6rem; }
+    .count { font:600 11px/1 Inter,system-ui,-apple-system,'Segoe UI',sans-serif; letter-spacing:.16em; text-transform:uppercase; color:var(--gold); margin:1.5rem 0 .6rem; }
     .list { display:grid; gap:10px; }
     @media (min-width:720px) { .list { grid-template-columns:1fr 1fr; } }
     .card { display:block; background:var(--panel); border:1px solid var(--line); padding:14px 16px; text-decoration:none; color:var(--ink); }
     .card:hover { border-color:var(--gold); }
-    .card .s { font:600 Inter,system-ui,-apple-system,'Segoe UI',sans-serif; letter-spacing:.14em; text-transform:uppercase; color:var(--gold); }
-    .card h2 { font:600 'Space Grotesk',Inter,system-ui,sans-serif; margin:6px 0 6px; }
+    .card .s { font:600 11px/1 Inter,system-ui,-apple-system,'Segoe UI',sans-serif; letter-spacing:.14em; text-transform:uppercase; color:var(--gold); }
+    .card h2 { font:600 18px/1.25 'Space Grotesk',Inter,system-ui,sans-serif; margin:6px 0 6px; }
     .card p { margin:0; color:var(--dim); font-size:14px; }
     .empty { color:var(--dim); font-style:italic; }
-    nav.rooms { position:fixed; left:12px; bottom:12px; z-index:50; display:flex; gap:10px; flex-wrap:wrap; font:600 Inter,system-ui,-apple-system,'Segoe UI',sans-serif; letter-spacing:.18em; text-transform:uppercase; }
+    nav.rooms { position:fixed; left:12px; bottom:12px; z-index:50; display:flex; gap:10px; flex-wrap:wrap; font:600 11px/1 Inter,system-ui,-apple-system,'Segoe UI',sans-serif; letter-spacing:.18em; text-transform:uppercase; }
     nav.rooms a { color:#9a9ca3; text-decoration:none; }
   </style>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&family=Space+Grotesk:wght@500;600;700&display=swap">
@@ -55,7 +55,7 @@ code,pre,kbd,samp{font-family:'JetBrains Mono',ui-monospace,Consolas,monospace}
     <a href="https://github.com/PxD2/PxD2.github.io/tree/main/alexandria">on git</a>
   </div>
   <div class="find">
-    <label class="kicker" for="q" style="letter-spacing:.2em;text-transform:uppercase;color:#ff2b20;font:600 Inter,system-ui,-apple-system,'Segoe UI',sans-serif;">Find</label>
+    <label class="kicker" for="q" style="letter-spacing:.2em;text-transform:uppercase;color:#ff2b20;font:600 11px/1 Inter,system-ui,-apple-system,'Segoe UI',sans-serif;">Find</label>
     <input id="q" type="search" placeholder="Euclid, Bruen, Latin, IRAC…" autocomplete="off" />
   </div>
   <div class="shelves" id="shelves"></div>
@@ -117,5 +117,6 @@ code,pre,kbd,samp{font-family:'JetBrains Mono',ui-monospace,Consolas,monospace}
   </script>
 <script src="/read-aloud.js" defer></script>
 <script src="/sites.js" defer></script>
+<script src="/assets/rocm-cert.js" data-pos="inline" defer></script>
 </body>
 </html>

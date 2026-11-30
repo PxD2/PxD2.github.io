@@ -18,10 +18,10 @@ body {
   margin: 0;
   background: var(--paper);
   color: var(--ink);
-  font: 18px/1.55 Inter,system-ui,-apple-system,'Segoe UI',sans-serif"Segoe UI", system-ui, sans-serif;
+  font: 18px/1.55 Inter,system-ui,-apple-system,'Segoe UI',sans-serif;
 }
 h1, h2, h3, h4 {
-  font-family: 'Space Grotesk',Inter,system-ui,sans-serif"Arial Narrow", sans-serif;
+  font-family: 'Space Grotesk',Inter,system-ui,sans-serif;
   letter-spacing: 0.04em;
   text-wrap: balance;
 }

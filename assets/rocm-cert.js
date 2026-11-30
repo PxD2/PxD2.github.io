@@ -12,20 +12,19 @@
   if (mpos && phone) pos = mpos;
 
   var ICON =
-    '<svg viewBox="0 0 100 100" width="14" height="14" aria-hidden="true" fill="none" stroke="#ed1c24" stroke-width="9" style="flex:none">' +
-    '<rect x="14" y="14" width="72" height="72" rx="8"/><rect x="36" y="36" width="28" height="28" fill="#ed1c24" stroke="none"/></svg>';
-  var TEXT = '<span class="t">AMD ROCm™ <b style="color:#ed1c24;font-weight:700">Certified Associate</b></span>';
+    '<img src="/assets/amd-rocm-badge-96.webp" width="22" height="22" alt="" aria-hidden="true" style="flex:none;display:block;border-radius:3px">';
+  var TEXT = '<span class="t">AMD ROCm™ <b style="color:#e10600;font-weight:700">Certified Associate</b></span>';
   var BASE =
-    "display:inline-flex;align-items:center;gap:7px;padding:6px 10px;border:1px solid #ed1c24;" +
-    "background:rgba(10,11,14,.9);color:#e9eaee;text-decoration:none;font:600 11px/1 Barlow,system-ui,sans-serif;" +
-    "letter-spacing:.12em;text-transform:uppercase;box-shadow:0 2px 10px rgba(0,0,0,.35);white-space:nowrap;";
+    "display:inline-flex;align-items:center;gap:7px;padding:4px 11px 4px 5px;border:1px solid #e10600;" +
+    "background:rgba(10,11,14,.9);color:#e9eaee;text-decoration:none;font:600 11px/1 Inter,system-ui,sans-serif;" +
+    "letter-spacing:.06em;box-shadow:0 2px 10px rgba(0,0,0,.35);white-space:nowrap;";
 
   function mount() {
     if (document.getElementById("pxd2-rocm")) return;
     var a = document.createElement("a");
     a.id = "pxd2-rocm";
-    a.href = "/sites/#cert";
-    a.title = "PXD2 has passed the AMD ROCm Certified Associate certification. Continuing to Professional and Expert.";
+    a.href = "/certs/";
+    a.title = "PXD2 has passed the AMD ROCm Certified Associate certification. See all certifications.";
     a.setAttribute("aria-label", "AMD ROCm Certified Associate");
     a.innerHTML = ICON + TEXT;
 

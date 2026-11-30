@@ -24,8 +24,8 @@ def page(name, entry):
 <meta property="og:title" content="{title}">
 <meta property="og:image" content="https://pxd2.github.io/games/og.jpg">
 <script>location.replace({js} + location.hash);</script>
-</head><body style="background:#0b0b0a;color:#e8dfc8;font:16px system-ui;padding:24px">
-<p>pxd2.github.io/{html.escape(name)} → <a style="color:#c9a46a" href="{t}">{title}</a></p>
+</head><body style="background:#0b0b0d;color:#f2f2f4;font:16px Inter,system-ui,sans-serif;padding:24px">
+<p>pxd2.github.io/{html.escape(name)} → <a style="color:#ff2b20" href="{t}">{title}</a></p>
 </body></html>
 """
 

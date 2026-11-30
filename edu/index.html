@@ -12,25 +12,25 @@
     * { box-sizing: border-box; }
     html, body { margin:0; background:var(--bg); color:var(--ink); font:16px/1.55 Inter,system-ui,-apple-system,'Segoe UI',sans-serif; }
     a { color:var(--cyan); }
-    .bar { display:flex; flex-wrap:wrap; gap:12px 22px; align-items:center; justify-content:space-between; padding:14px 20px; border-bottom:1px solid var(--line); font:600 Inter,system-ui,-apple-system,'Segoe UI',sans-serif; letter-spacing:.2em; text-transform:uppercase; color:var(--dim); }
+    .bar { display:flex; flex-wrap:wrap; gap:12px 22px; align-items:center; justify-content:space-between; padding:14px 20px; border-bottom:1px solid var(--line); font:600 11px/1 Inter,system-ui,-apple-system,'Segoe UI',sans-serif; letter-spacing:.2em; text-transform:uppercase; color:var(--dim); }
     .bar a { color:var(--gold); text-decoration:none; }
     .wrap { max-width:980px; margin:0 auto; padding:36px 20px 96px; }
-    .kicker { letter-spacing:.22em; text-transform:uppercase; color:var(--gold); font:600 Inter,system-ui,-apple-system,'Segoe UI',sans-serif; }
-    h1 { font:700 'Space Grotesk',Inter,system-ui,sans-serif; margin:10px 0 12px; }
-    h2 { font:600 'Space Grotesk',Inter,system-ui,sans-serif; margin:2.2rem 0 .7rem; letter-spacing:.04em; }
+    .kicker { letter-spacing:.22em; text-transform:uppercase; color:var(--gold); font:600 11px/1 Inter,system-ui,-apple-system,'Segoe UI',sans-serif; }
+    h1 { font:700 42px/1.05 'Space Grotesk',Inter,system-ui,sans-serif; margin:10px 0 12px; }
+    h2 { font:600 20px/1.2 'Space Grotesk',Inter,system-ui,sans-serif; margin:2.2rem 0 .7rem; letter-spacing:.04em; }
     .lede { color:var(--dim); max-width:44rem; }
     .net { display:grid; gap:12px; margin:1.5rem 0 2rem; }
     @media (min-width:720px) { .net { grid-template-columns:1fr 1fr; } }
     .node { display:block; background:var(--panel); border:1px solid var(--line); padding:16px 18px; text-decoration:none; color:var(--ink); min-height:88px; }
     .node:hover { border-color:var(--gold); }
-    .node .k { font:600 Inter,system-ui,-apple-system,'Segoe UI',sans-serif; letter-spacing:.16em; text-transform:uppercase; color:var(--gold); }
-    .node h3 { font:600 'Space Grotesk',Inter,system-ui,sans-serif; margin:8px 0 6px; }
+    .node .k { font:600 11px/1 Inter,system-ui,-apple-system,'Segoe UI',sans-serif; letter-spacing:.16em; text-transform:uppercase; color:var(--gold); }
+    .node h3 { font:600 18px/1.2 'Space Grotesk',Inter,system-ui,sans-serif; margin:8px 0 6px; }
     .node p { margin:0; color:var(--dim); font-size:14px; }
     table { width:100%; border-collapse:collapse; font-size:14px; }
     th, td { border-bottom:1px solid var(--line); padding:.5rem .4rem; text-align:left; vertical-align:top; }
-    th { font:600 Inter,system-ui,-apple-system,'Segoe UI',sans-serif; letter-spacing:.12em; text-transform:uppercase; color:var(--dim); }
+    th { font:600 11px/1 Inter,system-ui,-apple-system,'Segoe UI',sans-serif; letter-spacing:.12em; text-transform:uppercase; color:var(--dim); }
     code { font-size:12px; color:var(--gold); }
-    nav.rooms { position:fixed; left:12px; bottom:12px; z-index:50; display:flex; gap:10px; flex-wrap:wrap; font:600 Inter,system-ui,-apple-system,'Segoe UI',sans-serif; letter-spacing:.22em; text-transform:uppercase; }
+    nav.rooms { position:fixed; left:12px; bottom:12px; z-index:50; display:flex; gap:10px; flex-wrap:wrap; font:600 11px/1 Inter,system-ui,-apple-system,'Segoe UI',sans-serif; letter-spacing:.22em; text-transform:uppercase; }
     nav.rooms a { color:#9a9ca3; text-decoration:none; }
   </style>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&family=Space+Grotesk:wght@500;600;700&display=swap">
@@ -122,5 +122,6 @@ code,pre,kbd,samp{font-family:'JetBrains Mono',ui-monospace,Consolas,monospace}
   </nav>
 <script src="/read-aloud.js" defer></script>
 <script src="/sites.js" defer></script>
+<script src="/assets/rocm-cert.js" data-pos="inline" defer></script>
 </body>
 </html>

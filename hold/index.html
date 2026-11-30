@@ -6,16 +6,28 @@
   <title>PXD2 /hold — git FTP</title>
   <link rel="icon" type="image/svg+xml" href="/favicon.svg">
   <style>
-    :root { --fg:#e8e6e3; --dim:#9aa4ae; --bg:#07080c; --gold:#f5c14a; }
-    body { margin:2rem; background:var(--bg); color:var(--fg); font:16px/1.45 Barlow,system-ui,sans-serif; }
+    :root { --fg:#f2f2f4; --dim:#9a9ca3; --bg:#0b0b0d; --gold:#ff2b20; }
+    body { margin:2rem; background:var(--bg); color:var(--fg); font:16px/1.45 Inter,system-ui,-apple-system,'Segoe UI',sans-serif; }
     a { color:var(--gold); }
-    code, pre { color:#fd8; }
+    code, pre { color:#ff2b20; }
     table { border-collapse:collapse; width:100%; margin-top:1rem; }
-    th, td { border-bottom:1px solid #222; text-align:left; padding:.4rem .5rem; font-size:14px; }
+    th, td { border-bottom:1px solid #18181b; text-align:left; padding:.4rem .5rem; font-size:14px; }
     .dim { color:var(--dim); }
   </style>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&family=Space+Grotesk:wght@500;600;700&display=swap">
+<style id="pxd2-scheme">
+/* pxd2.com scheme */
+body{font-family:Inter,system-ui,-apple-system,'Segoe UI',sans-serif}
+h1,h2,h3,h4{font-family:'Space Grotesk',Inter,system-ui,sans-serif}
+code,pre,kbd,samp{font-family:'JetBrains Mono',ui-monospace,Consolas,monospace}
+::selection{background:#e10600;color:#fff}
+.pxd2-topbar{display:flex;align-items:center;gap:14px;padding:10px 18px;background:#000;border-bottom:1px solid #2a2a2e;position:relative;z-index:50}
+.pxd2-topbar img{height:34px!important;width:auto!important;max-width:none!important;max-height:none!important;object-fit:contain!important;display:block;border:0!important;border-radius:0!important;margin:0!important}
+.pxd2-topbar a.home{margin-left:auto;color:#9a9ca3;text-decoration:none;font:600 12px/1 'JetBrains Mono',ui-monospace,Consolas,monospace;letter-spacing:.14em;text-transform:uppercase}
+.pxd2-topbar a.home:hover{color:#ff2b20}
+</style>
 </head>
-<body>
+<body><div class="pxd2-topbar"><a href="https://pxd2.com/" aria-label="PXD2 home"><img src="/assets/pxd2-logo.webp" alt="PXD2 Studios" height="34"></a><a class="home" href="https://pxd2.com/">pxd2.com</a></div>
   <p class="dim">PXD2 · /hold</p>
   <h1>git FTP</h1>
   <p>Agents pull here. Numbers only. English stays on the plate.</p>
@@ -28,5 +40,6 @@
 GET  https://pxd2.github.io/hold/seats.json
 PUT  is a git commit to PxD2.github.io /hold/ftp — Pages is read</pre>
   <script src="/sites.js"></script>
+<script src="/assets/rocm-cert.js" data-pos="inline" defer></script>
 </body>
 </html>

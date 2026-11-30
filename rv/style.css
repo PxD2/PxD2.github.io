@@ -13,8 +13,8 @@ a { color: var(--gold); }
   display: flex; justify-content: space-between; align-items: center; gap: 1rem;
   padding: 1rem 1.25rem; border-bottom: 1px solid var(--line); position: sticky; top: 0; background: #0b0b0df2; z-index: 4;
 }
-.mark { font: 700 'Space Grotesk',Inter,system-ui,sans-serif; letter-spacing: .12em; text-transform: uppercase; color: var(--ink); text-decoration: none; }
-.top nav { display: flex; gap: .85rem; flex-wrap: wrap; align-items: center; font: 600 Inter,system-ui,-apple-system,'Segoe UI',sans-serif; letter-spacing: .14em; text-transform: uppercase; }
+.mark { font: 700 18px/1 'Space Grotesk',Inter,system-ui,sans-serif; letter-spacing: .12em; text-transform: uppercase; color: var(--ink); text-decoration: none; }
+.top nav { display: flex; gap: .85rem; flex-wrap: wrap; align-items: center; font: 600 12px/1 Inter,system-ui,-apple-system,'Segoe UI',sans-serif; letter-spacing: .14em; text-transform: uppercase; }
 .top nav a { color: var(--muted); text-decoration: none; }
 .btn { border: 1px solid var(--gold); padding: .55rem .8rem; color: var(--gold); text-decoration: none; }
 .btn.solid { background: var(--gold); color: #111113; }
@@ -38,7 +38,7 @@ th { color: var(--muted); font-size: 12px; letter-spacing: .12em; text-transform
 label { display: block; margin: .7rem 0 .25rem; color: var(--muted); font-size: 13px; letter-spacing: .08em; text-transform: uppercase; }
 input, select { width: 100%; max-width: 28rem; background: #0b0b0d; color: var(--ink); border: 1px solid var(--line); padding: .55rem .6rem; }
 #out { margin-top: 1.2rem; background: var(--card); border: 1px solid var(--line); padding: 1rem; }
-footer { border-top: 1px solid var(--line); padding: 1rem 1.25rem 4rem; display: flex; gap: 1rem; flex-wrap: wrap; font: 600 Inter,system-ui,-apple-system,'Segoe UI',sans-serif; letter-spacing: .18em; text-transform: uppercase; }
+footer { border-top: 1px solid var(--line); padding: 1rem 1.25rem 4rem; display: flex; gap: 1rem; flex-wrap: wrap; font: 600 11px/1 Inter,system-ui,-apple-system,'Segoe UI',sans-serif; letter-spacing: .18em; text-transform: uppercase; }
 footer a { color: var(--muted); text-decoration: none; }
 @media print {
   .top nav, footer, .cta-row { display: none !important; }

@@ -41,9 +41,9 @@ button{cursor:pointer}
 .nav:disabled{color:#424246;cursor:default}
 form.addr{flex:1;display:flex;align-items:center;min-width:0;background:var(--panel);border:1px solid var(--line);border-radius:999px;padding:0 6px 0 14px}
 form.addr:focus-within{border-color:var(--tan)}
-.lock{font:700 'JetBrains Mono',ui-monospace,Consolas,monospace;color:var(--tan);letter-spacing:.06em;margin-right:8px;flex:none}
+.lock{font:700 11px 'JetBrains Mono',ui-monospace,Consolas,monospace;color:var(--tan);letter-spacing:.06em;margin-right:8px;flex:none}
 form.addr input{flex:1;min-width:0;background:none;border:0;outline:none;padding:8px 0;font-size:15px}
-.mark{font:900 'Space Grotesk',Inter,system-ui,sans-serif"Arial Narrow",sans-serif;letter-spacing:.03em;padding:0 6px 0 2px;flex:none;text-decoration:none;color:var(--fg)}
+.mark{font:900 19px/1 'Space Grotesk',Inter,system-ui,sans-serif;letter-spacing:.03em;padding:0 6px 0 2px;flex:none;text-decoration:none;color:var(--fg)}
 .mark b{color:var(--red);font-weight:inherit}
 .out{background:none;border:1px solid var(--line);border-radius:999px;color:var(--muted);font-size:12px;padding:5px 10px;flex:none}
 /* views */
@@ -54,7 +54,7 @@ iframe{width:100%;height:100%;border:0;background:#ffffff;display:block}
 /* home */
 .home{height:100%;overflow:auto;background:var(--bg)}
 .hero{max-width:780px;margin:0 auto;padding:9vh 18px 14px;text-align:center}
-.big{font:900 'Space Grotesk',Inter,system-ui,sans-serif"Arial Narrow",sans-serif;margin:0;letter-spacing:.02em}
+.big{font:900 clamp(56px,12vw,108px)/1 'Space Grotesk',Inter,system-ui,sans-serif;margin:0;letter-spacing:.02em}
 .big b{color:var(--red);font-weight:inherit}
 .say{color:var(--muted);margin:6px 0 22px}
 form.q{display:flex;background:var(--panel);border:2px solid var(--fg);border-radius:999px;overflow:hidden}
@@ -65,11 +65,11 @@ form.q button{background:var(--red);border:0;color:#ffffff;padding:0 24px;font-w
 .chip{background:var(--panel);border:1px solid var(--line);border-radius:999px;padding:6px 14px;font-size:13px}
 .chip[aria-pressed="true"]{background:var(--fg);color:var(--bg);border-color:var(--fg)}
 main{max-width:1140px;margin:0 auto;padding:6px 18px 60px}
-h2{font:700 'JetBrains Mono',ui-monospace,Consolas,monospace;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);margin:26px 0 10px}
+h2{font:700 12px 'JetBrains Mono',ui-monospace,Consolas,monospace;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);margin:26px 0 10px}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:10px}
 .card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:13px 14px;text-align:left;display:grid;gap:3px;color:var(--fg)}
 .card:hover{border-color:var(--tan)}
-.card .n{font:600 'JetBrains Mono',ui-monospace,Consolas,monospace;color:var(--tan);overflow-wrap:anywhere}
+.card .n{font:600 14px 'JetBrains Mono',ui-monospace,Consolas,monospace;color:var(--tan);overflow-wrap:anywhere}
 .card .t{font-weight:600}
 .card .o{color:var(--muted);font-size:12px}
 .empty{color:var(--muted);text-align:center;padding:30px}
@@ -417,5 +417,6 @@ code,pre,kbd,samp{font-family:'JetBrains Mono',ui-monospace,Consolas,monospace}
   if ("serviceWorker" in navigator) navigator.serviceWorker.register("/pxd-sw.js").catch(function () {});
 })();
 </script>
+<script src="/assets/rocm-cert.js" data-pos="inline" defer></script>
 </body>
 </html>
