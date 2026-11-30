@@ -59,11 +59,11 @@ main{display:grid;grid-template-columns:1.25fr 1fr;gap:18px;padding:18px;max-wid
 <script>
 const SEC=9,N=5,LEN=SEC*N,AD="index.html";
 const DEF=[
- ["Lock up your loot","Taking a break, soldier? While we reload… lock up your loot. In real life."],
- ["Your code. Nobody else's.","Ironman Safe Company never keeps your combination. Not on file. Not on paper. No override codes. No back door."],
- ["Built like a boss vault","Two-hour fire rating. Fire-rock walls. And it ships in a plain crate… so nobody knows what's coming through your door."],
- ["Pick your loadout","Pick your loadout. Gun safes from ten ninety-five… up to the big boy that holds sixty guns."],
- ["Get yours through PXD2","Hand-built in North Idaho, from American steel. Ironman Safe Company… get yours through PXD2. Nine-two-eight, four-five-seven, six-four-zero-four."]];
+ ["Some things you don't replace","Grandpa's rifle. Grandma's ring. The things you can't replace… deserve a safe built to outlast all of us."],
+ ["No code to give","We're not Liberty. We don't have a code to give. Ironman never keeps your combination — not on file, not on paper."],
+ ["North Idaho hands. American steel.","Hand-built by North Idaho hands, from American steel. Two-hour fire rating. Made to be handed down… not replaced."],
+ ["An heirloom from $1,095","Pass down more than the gun. Pass down the safe. Ironman gun safes start at just ten ninety-five."],
+ ["Security for generations","Ironman Safe Company. Security for generations. Get yours through PXD2 — nine-two-eight, four-five-seven, six-four-zero-four."]];
 const $=id=>document.getElementById(id),ad=$("ad");
 let ctx,stream,an,rec,chunks,busy=null,stopT,hlT,takes={},bufs={};
 const fit=()=>ad.style.transform=`scale(${$("scr").clientWidth/1920})`;addEventListener("resize",fit);fit();
@@ -74,14 +74,14 @@ const db=new Promise((res,rej)=>{const o=indexedDB.open("pxd2-vo-ironman",1);o.o
 async function dbPut(k,v){const d=await db;return new Promise(r=>{const t=d.transaction("takes","readwrite");v==null?t.objectStore("takes").delete(k):t.objectStore("takes").put(v,k);t.oncomplete=r})}
 async function dbAll(){const d=await db;return new Promise(r=>{const out={},c=d.transaction("takes").objectStore("takes").openCursor();c.onsuccess=e=>{const x=e.target.result;if(x){out[x.key]=x.value;x.continue()}else r(out)}})}
 // ---------- script ----------
-let lines;try{lines=JSON.parse(localStorage.getItem("pxd2-vo-ironman-lines"))}catch(e){}
+let lines;try{lines=JSON.parse(localStorage.getItem("pxd2-vo-ironman-lines-v2"))}catch(e){}
 if(!Array.isArray(lines)||lines.length!==N)lines=DEF.map(d=>d[1]);
 const tc=s=>Math.floor(s/60)+":"+String(Math.floor(s%60)).padStart(2,"0");
 $("segs").innerHTML=DEF.map((d,i)=>`<div class="seg" id="seg${i}"><h3>${i+1} · ${d[0]}<span>${tc(i*SEC)} – ${tc((i+1)*SEC)}</span></h3>
 <textarea rows="2" data-i="${i}" aria-label="Line ${i+1} script">${lines[i]}</textarea>
 <div class="row"><button class="rec" data-rec="${i}">● Record</button><button data-play="${i}" disabled>▶ Play</button><button data-del="${i}" disabled>✕</button><span class="info" id="info${i}">not recorded</span></div></div>`).join("");
 $("tl").innerHTML=DEF.map((d,i)=>`<div id="tl${i}">${i+1}</div>`).join("");
-document.querySelectorAll("textarea").forEach(t=>t.oninput=()=>{lines[+t.dataset.i]=t.value;try{localStorage.setItem("pxd2-vo-ironman-lines",JSON.stringify(lines))}catch(e){}});
+document.querySelectorAll("textarea").forEach(t=>t.oninput=()=>{lines[+t.dataset.i]=t.value;try{localStorage.setItem("pxd2-vo-ironman-lines-v2",JSON.stringify(lines))}catch(e){}});
 $("segs").onclick=e=>{const b=e.target.closest("button");if(!b)return;
  if(b.dataset.rec!=null)busy===null?recSeg(+b.dataset.rec):stop();
  if(b.dataset.play!=null)playSeg(+b.dataset.play);
