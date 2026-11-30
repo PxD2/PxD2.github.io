@@ -1,0 +1,181 @@
+<!doctype html>
+<!-- SPDX-License-Identifier: AGPL-3.0-or-later · Copyright (c) 2026 Chad Peters · PXD2 -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Squawk</title>
+<style>
+:root{--bg:#000;--panel:#111113;--panel2:#18181b;--line:#2a2a2e;--text:#f2f2f4;--muted:#9a9ca3;--accent:#e10600;--hi:#ff2b20;--ok:#2fbf71}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--text);font:15px/1.5 Inter,system-ui,-apple-system,"Segoe UI",sans-serif}
+header{display:flex;align-items:center;gap:14px;padding:10px 18px;border-bottom:1px solid var(--line)}
+header img{height:34px;width:auto}
+header b{font:700 20px/1 "Space Grotesk",Inter,sans-serif;letter-spacing:.08em}
+header small{margin-left:auto;color:var(--muted);font-size:12px}
+main{display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:16px;max-width:1180px;margin:0 auto;padding:18px}
+@media (max-width:860px){main{grid-template-columns:1fr}}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:16px}
+h2{font:600 13px/1 "JetBrains Mono",ui-monospace,monospace;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);margin:0 0 12px}
+.talk{display:flex;flex-direction:column;align-items:center;gap:14px;padding:26px 16px}
+#ptt{width:180px;height:180px;border-radius:50%;border:3px solid var(--accent);background:radial-gradient(circle at 50% 40%,#2a0504,#0b0b0d);color:var(--text);
+  font:700 20px/1.2 "Space Grotesk",Inter,sans-serif;letter-spacing:.08em;cursor:pointer;user-select:none;touch-action:none;transition:transform .08s,box-shadow .2s}
+#ptt.on{transform:scale(.96);box-shadow:0 0 0 10px rgba(225,6,0,.25),0 0 40px rgba(255,43,32,.5);background:radial-gradient(circle,#5a0a06,#1a0302)}
+#ptt small{display:block;font:500 11px/1.4 Inter,sans-serif;color:var(--muted);letter-spacing:0;margin-top:6px}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+select,input,button.sm{background:var(--panel2);color:var(--text);border:1px solid var(--line);border-radius:8px;padding:8px 10px;font:inherit}
+button.sm{cursor:pointer}button.sm:hover{border-color:var(--accent)}
+#ask{flex:1;min-width:200px}
+#log{display:flex;flex-direction:column;gap:10px;max-height:46vh;overflow:auto;margin-top:6px}
+.msg{padding:10px 12px;border-radius:10px;background:var(--panel2);border:1px solid var(--line)}
+.msg.you{border-left:3px solid var(--muted)}.msg.sq{border-left:3px solid var(--accent)}
+.msg .meta{font:12px/1.3 "JetBrains Mono",monospace;color:var(--muted);margin-top:4px}
+.node{display:flex;justify-content:space-between;gap:8px;padding:8px 0;border-bottom:1px solid var(--line);font-size:13px}
+.dot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:6px;background:#555}.dot.up{background:var(--ok)}.dot.down{background:var(--accent)}
+.num{font:700 26px/1 "Space Grotesk",Inter,sans-serif}.lbl{color:var(--muted);font-size:12px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.adv{display:none;color:var(--hi);font-size:12px;text-align:center}
+footer{text-align:center;color:var(--muted);font-size:12px;padding:18px}
+</style>
+</head>
+<body>
+<header><img src="/pxd2-logo.webp" alt="PXD2"><b>SQUAWK</b><small id="ver">local AI for the whole fleet · on Lemonade</small></header>
+<main>
+  <section class="card">
+    <div class="talk">
+      <button id="ptt" aria-label="Hold to talk">SQUAWK<small>hold to talk</small></button>
+      <div class="row">
+        <select id="mode" aria-label="Mode"><option value="assist">Assist</option><option value="advisory">Advisory (operators)</option><option value="node">Node</option></select>
+        <select id="tier" aria-label="Job size"><option value="small">Small · fastest</option><option value="medium" selected>Medium</option><option value="large">Large · smartest</option></select>
+        <label class="row" style="gap:6px;color:var(--muted);font-size:13px"><input type="checkbox" id="voice" checked> speak answers</label>
+      </div>
+      <div class="adv" id="advNote">Advisory mode only advises. Squawk never controls a drone or robot; the operator decides.</div>
+    </div>
+    <form class="row" id="form"><input id="ask" placeholder="…or type a question" autocomplete="off"><button class="sm">Send</button></form>
+    <div id="log" aria-live="polite"></div>
+  </section>
+  <aside style="display:flex;flex-direction:column;gap:16px">
+    <section class="card">
+      <h2>Fleet</h2>
+      <div id="nodes"><div class="lbl">Checking…</div></div>
+      <div class="row" style="margin-top:10px"><button class="sm" id="refresh">Refresh</button><button class="sm" id="addBtn">Add node</button></div>
+    </section>
+    <section class="card">
+      <h2>Power</h2>
+      <div class="grid2">
+        <div><div class="num" id="tps">–</div><div class="lbl">tokens / second</div></div>
+        <div><div class="num" id="twh">–</div><div class="lbl">tokens / watt-hour</div></div>
+      </div>
+      <div class="row" style="margin-top:12px"><input id="watts" type="number" min="0" step="1" placeholder="Watts from your meter" style="width:100%"></div>
+      <div class="lbl" style="margin-top:6px" id="jobs"></div>
+    </section>
+  </aside>
+</main>
+<footer>Squawk · created by Chad Peters · PXD2 · open source (AGPL-3.0) · runs on <a href="https://lemonade-server.ai/" style="color:var(--hi)">Lemonade</a></footer>
+<script>
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const key = new URLSearchParams(location.search).get("key") || "";
+const api = (path, opts = {}) => fetch(path, { ...opts, headers: { ...(opts.headers || {}), ...(key ? { "X-Squawk-Key": key } : {}) } })
+  .then(async r => { const j = r.headers.get("Content-Type")?.includes("json") ? await r.json() : {}; if (!r.ok) throw new Error(j.error || r.status); return j; });
+
+function say(who, text, meta) {
+  const d = document.createElement("div");
+  d.className = "msg " + who;
+  d.innerHTML = esc(text) + (meta ? `<div class="meta">${esc(meta)}</div>` : "");
+  $("#log").prepend(d);
+}
+function play(b64) {
+  if (!b64 || !$("#voice").checked) return;
+  new Audio("data:audio/wav;base64," + b64).play().catch(() => {});
+}
+const metaOf = r => [r.node, r.model, r.tokens_per_second ? r.tokens_per_second + " tok/s" : ""].filter(Boolean).join(" · ");
+
+// ---- fleet + power
+async function nodes(refresh) {
+  try {
+    const j = await api(refresh ? "/api/nodes/refresh" : "/api/nodes", refresh ? { method: "POST" } : {});
+    $("#nodes").innerHTML = j.nodes.length ? j.nodes.map(n => `<div class="node"><span><i class="dot ${n.alive ? "up" : "down"}"></i>${esc(n.name)}</span>
+      <span class="lbl">${n.alive ? n.models.length + (n.models.length === 1 ? " model · " : " models · ") + n.latency_ms + " ms" : "offline"}</span></div>`).join("") : `<div class="lbl">No nodes yet. Add one.</div>`;
+  } catch (e) { $("#nodes").innerHTML = `<div class="lbl">${esc(e.message)}</div>`; }
+}
+async function stats() {
+  try {
+    const s = await api("/api/stats");
+    $("#tps").textContent = s.jobs ? s.tokens_per_second : "–";
+    $("#twh").textContent = s.tokens_per_wh ?? "–";
+    $("#jobs").textContent = s.jobs ? `${s.jobs} jobs · ${s.tokens} tokens` : "No jobs yet";
+  } catch (e) {}
+}
+$("#refresh").onclick = () => nodes(true);
+$("#addBtn").onclick = async () => {
+  const url = prompt("Lemonade address, e.g. http://hostname:13305/api/v1"); if (!url) return;
+  try { await api("/api/nodes/add", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ url }) }); nodes(); }
+  catch (e) { alert(e.message); }
+};
+$("#watts").onchange = () => api("/api/power", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ watts: $("#watts").value }) }).then(stats);
+$("#mode").onchange = () => $("#advNote").style.display = $("#mode").value === "advisory" ? "block" : "none";
+
+// ---- text
+$("#form").onsubmit = async e => {
+  e.preventDefault();
+  const text = $("#ask").value.trim(); if (!text) return;
+  $("#ask").value = ""; say("you", text);
+  try {
+    const r = await api("/api/ask", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ text, tier: $("#tier").value, mode: $("#mode").value }) });
+    say("sq", r.answer, metaOf(r)); stats();
+  } catch (err) { say("sq", "No answer: " + err.message); }
+};
+
+// ---- push to talk: capture PCM, downsample to 16 kHz mono, wrap as WAV
+let ctx, stream, src, proc, chunks = [], rate = 48000, talking = false;
+async function start() {
+  if (talking) return; talking = true; $("#ptt").classList.add("on");
+  try {
+    stream = await navigator.mediaDevices.getUserMedia({ audio: { channelCount: 1, echoCancellation: true, noiseSuppression: true } });
+    ctx = new AudioContext(); rate = ctx.sampleRate; chunks = [];
+    src = ctx.createMediaStreamSource(stream);
+    proc = ctx.createScriptProcessor(4096, 1, 1);
+    proc.onaudioprocess = e => chunks.push(new Float32Array(e.inputBuffer.getChannelData(0)));
+    src.connect(proc); proc.connect(ctx.destination);
+  } catch (e) { talking = false; $("#ptt").classList.remove("on"); say("sq", "Microphone not available: " + e.message + ". Open Squawk at http://localhost on this computer, or use a Squawk handheld."); }
+}
+async function stop() {
+  if (!talking) return; talking = false; $("#ptt").classList.remove("on");
+  try { proc.disconnect(); src.disconnect(); stream.getTracks().forEach(t => t.stop()); await ctx.close(); } catch (e) {}
+  const wav = toWav(chunks, rate, 16000); chunks = [];
+  if (wav.byteLength < 8000) return say("sq", "Hold the button while you talk.");
+  say("you", "…", "listening");
+  const marker = $("#log").firstChild;
+  try {
+    const r = await api(`/api/voice?tier=${$("#tier").value}&mode=${$("#mode").value}&speak=${$("#voice").checked ? 1 : 0}`, { method: "POST", headers: { "Content-Type": "audio/wav" }, body: wav });
+    marker.innerHTML = esc(r.transcript || "(nothing heard)");
+    say("sq", r.answer, metaOf(r)); play(r.audio_b64); stats();
+  } catch (err) { marker.remove(); say("sq", "No answer: " + err.message); }
+}
+function toWav(parts, inRate, outRate) {
+  const len = parts.reduce((a, p) => a + p.length, 0), all = new Float32Array(len);
+  let o = 0; for (const p of parts) { all.set(p, o); o += p.length; }
+  const ratio = inRate / outRate, n = Math.floor(len / ratio), pcm = new Int16Array(n);
+  for (let i = 0; i < n; i++) {           // average over each output sample's window (simple low-pass)
+    const a = Math.floor(i * ratio), b = Math.min(len, Math.floor((i + 1) * ratio)); let s = 0;
+    for (let j = a; j < b; j++) s += all[j];
+    const v = Math.max(-1, Math.min(1, s / Math.max(1, b - a))); pcm[i] = v < 0 ? v * 0x8000 : v * 0x7fff;
+  }
+  const buf = new ArrayBuffer(44 + pcm.byteLength), dv = new DataView(buf), w = (p, s) => [...s].forEach((c, i) => dv.setUint8(p + i, c.charCodeAt(0)));
+  w(0, "RIFF"); dv.setUint32(4, 36 + pcm.byteLength, true); w(8, "WAVE"); w(12, "fmt "); dv.setUint32(16, 16, true);
+  dv.setUint16(20, 1, true); dv.setUint16(22, 1, true); dv.setUint32(24, outRate, true); dv.setUint32(28, outRate * 2, true);
+  dv.setUint16(32, 2, true); dv.setUint16(34, 16, true); w(36, "data"); dv.setUint32(40, pcm.byteLength, true);
+  new Int16Array(buf, 44).set(pcm); return buf;
+}
+const ptt = $("#ptt");
+ptt.addEventListener("pointerdown", e => { ptt.setPointerCapture(e.pointerId); start(); });
+ptt.addEventListener("pointerup", stop); ptt.addEventListener("pointercancel", stop);
+document.addEventListener("keydown", e => { if (e.code === "Space" && document.activeElement.tagName !== "INPUT" && !e.repeat) { e.preventDefault(); start(); } });
+document.addEventListener("keyup", e => { if (e.code === "Space" && document.activeElement.tagName !== "INPUT") { e.preventDefault(); stop(); } });
+
+api("/api/health").then(h => $("#ver").textContent = `v${h.version} · ${h.live_nodes} node${h.live_nodes === 1 ? "" : "s"} live · on Lemonade`).catch(() => {});
+nodes(); stats(); setInterval(() => { nodes(); stats(); }, 15000);
+</script>
+</body>
+</html>

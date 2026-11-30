@@ -1,0 +1,6 @@
+__pycache__/
+*.pyc
+.squawk.json
+squawk.json
+firmware/**/.pio/
+firmware/**/include/secrets.h

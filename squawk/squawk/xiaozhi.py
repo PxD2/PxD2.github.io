@@ -1,0 +1,226 @@
+# SPDX-License-Identifier: Apache-2.0
+# Copyright (c) 2026 Chad Peters · PXD2
+"""Bridge for devices running the open-source xiaozhi-esp32 firmware (AiPi Lite and many other ESP32-S3 boards).
+
+The device boots, asks the hub's OTA address where to connect, then opens a WebSocket and streams Opus audio.
+Squawk answers with its own pipeline: Lemonade speech-to-text, jobs or chat on the best node, Lemonade
+text-to-speech, streamed back as Opus. Nothing goes to any vendor cloud.
+
+Point the device at:  http://<hub-host>:<port>/xiaozhi/ota/
+"""
+from __future__ import annotations
+
+import array
+import io
+import json
+import math
+import struct
+import threading
+import time
+import uuid
+import wave
+
+from . import opus
+from .ws import BINARY, TEXT, Closed, WebSocket
+
+UP_RATE, DOWN_RATE, FRAME_MS = 16000, 24000, 60
+
+
+# ---------- OTA: tell the device where the WebSocket is ----------
+def ota_response(host: str, body: bytes, token: str) -> dict:
+    try:
+        info = json.loads(body or b"{}")
+    except json.JSONDecodeError:
+        info = {}
+    current = ((info.get("application") or {}).get("version")) or "0.0.0"
+    return {
+        "server_time": {"timestamp": int(time.time() * 1000), "timezone_offset": -time.timezone // 60},
+        "firmware": {"version": current, "url": ""},          # same version: the device does not update
+        "websocket": {"url": f"ws://{host}/xiaozhi/v1/", "token": token, "version": 1},
+    }
+
+
+# ---------- binary framing (protocol versions 1, 2, 3) ----------
+def unpack_audio(data: bytes, version: int) -> bytes | None:
+    if version == 2:
+        if len(data) < 16:
+            return None
+        _v, typ, _r, _ts, size = struct.unpack(">HHIII", data[:16])
+        return data[16:16 + size] if typ == 0 else None
+    if version == 3:
+        if len(data) < 4:
+            return None
+        typ, _r, size = struct.unpack(">BBH", data[:4])
+        return data[4:4 + size] if typ == 0 else None
+    return data
+
+
+def pack_audio(payload: bytes, version: int, ts_ms: int = 0) -> bytes:
+    if version == 2:
+        return struct.pack(">HHIII", 2, 0, 0, ts_ms & 0xFFFFFFFF, len(payload)) + payload
+    if version == 3:
+        return struct.pack(">BBH", 0, 0, len(payload)) + payload
+    return payload
+
+
+# ---------- audio helpers ----------
+def rms(pcm16: bytes) -> float:
+    a = array.array("h")
+    a.frombytes(pcm16[: len(pcm16) // 2 * 2])
+    return math.sqrt(sum(x * x for x in a) / len(a)) if a else 0.0
+
+
+def to_wav(pcm16: bytes, rate: int) -> bytes:
+    buf = io.BytesIO()
+    w = wave.open(buf, "wb")
+    w.setnchannels(1)
+    w.setsampwidth(2)
+    w.setframerate(rate)
+    w.writeframes(pcm16)
+    w.close()
+    return buf.getvalue()
+
+
+def wav_to_pcm(wav_bytes: bytes, rate: int) -> bytes:
+    """Any 16-bit WAV (mono or stereo) to mono 16-bit PCM at `rate`."""
+    with wave.open(io.BytesIO(wav_bytes)) as w:
+        ch, width, src = w.getnchannels(), w.getsampwidth(), w.getframerate()
+        frames = w.readframes(w.getnframes())
+    if width != 2:
+        raise ValueError("only 16-bit WAV is supported")
+    if ch == 2:
+        a = array.array("h")
+        a.frombytes(frames)
+        frames = array.array("h", ((a[i] + a[i + 1]) // 2 for i in range(0, len(a) - 1, 2))).tobytes()
+    return opus.resample(frames, src, rate)
+
+
+class Vad:
+    """Energy endpointing for hands-free mode: speech starts above the noise floor, ends after a pause."""
+
+    def __init__(self, frame_ms: int = FRAME_MS, end_silence_ms: int = 800, min_speech_ms: int = 300):
+        self.noise, self.speaking, self.silence, self.speech = 200.0, False, 0, 0
+        self.frame_ms, self.end, self.min = frame_ms, end_silence_ms, min_speech_ms
+
+    def push(self, pcm: bytes) -> bool:
+        """Feed one frame. Returns True when an utterance just ended."""
+        e = rms(pcm)
+        if not self.speaking:
+            self.noise = 0.95 * self.noise + 0.05 * e
+            if e > max(self.noise * 3, 300):
+                self.speaking, self.speech, self.silence = True, self.frame_ms, 0
+            return False
+        self.speech += self.frame_ms
+        self.silence = self.silence + self.frame_ms if e < max(self.noise * 2, 250) else 0
+        if self.silence >= self.end:
+            done = self.speech - self.silence >= self.min
+            self.speaking, self.silence, self.speech = False, 0, 0
+            return done
+        return False
+
+
+# ---------- one device session ----------
+class Session:
+    def __init__(self, hub, ws: WebSocket, device_id: str, tier: str = "small", mode: str = "assist"):
+        self.hub, self.ws, self.device = hub, ws, device_id or "xiaozhi"
+        self.tier, self.mode = tier, mode
+        self.version = 1
+        self.session_id = uuid.uuid4().hex
+        self.dec = opus.Decoder(UP_RATE)
+        self.enc = opus.Encoder(DOWN_RATE, 1, FRAME_MS)
+        self.listening, self.listen_mode = False, "manual"
+        self.pcm = bytearray()
+        self.vad = Vad()
+        self.abort = threading.Event()
+        self.busy = threading.Lock()
+
+    def send(self, obj: dict):
+        self.ws.send_text(json.dumps({"session_id": self.session_id, **obj}))
+
+    def run(self):
+        try:
+            while True:
+                op, data = self.ws.recv()
+                if op == TEXT:
+                    self.on_json(json.loads(data or b"{}"))
+                elif op == BINARY:
+                    self.on_audio(data)
+        except (Closed, json.JSONDecodeError):
+            pass
+        finally:
+            self.abort.set()
+            self.ws.close()
+
+    def on_json(self, m: dict):
+        t = m.get("type")
+        if t == "hello":
+            self.version = int(m.get("version", 1) or 1)
+            self.send({"type": "hello", "transport": "websocket",
+                       "audio_params": {"format": "opus", "sample_rate": DOWN_RATE, "channels": 1, "frame_duration": FRAME_MS}})
+        elif t == "listen":
+            st = m.get("state")
+            if st == "start":
+                self.listening, self.listen_mode = True, m.get("mode", "manual")
+                self.pcm.clear()
+                self.vad = Vad()
+            elif st == "stop" and self.listening:
+                self.listening = False
+                self.finish()
+        elif t == "abort":
+            self.abort.set()
+
+    def on_audio(self, data: bytes):
+        if not self.listening:
+            return
+        pkt = unpack_audio(data, self.version)
+        if not pkt:
+            return
+        try:
+            pcm = self.dec.decode(pkt)
+        except ValueError:
+            return
+        self.pcm += pcm
+        if len(self.pcm) > UP_RATE * 2 * 30:             # cap one utterance at 30 s
+            self.pcm = self.pcm[-UP_RATE * 2 * 30:]
+        if self.listen_mode != "manual" and self.vad.push(pcm):
+            self.finish()
+
+    def finish(self):
+        audio, self.pcm = bytes(self.pcm), bytearray()
+        if len(audio) < UP_RATE * 2 * 0.3:              # under 0.3 s: ignore
+            return
+        threading.Thread(target=self.respond, args=(to_wav(audio, UP_RATE),), daemon=True).start()
+
+    def respond(self, wav: bytes):
+        if not self.busy.acquire(blocking=False):
+            return
+        try:
+            self.abort.clear()
+            try:
+                out, speech = self.hub.voice(wav, self.tier, self.mode, speak=True, client=self.device)
+            except Exception as e:  # noqa: BLE001 - a dropped fleet must not kill the device session
+                out, speech = {"transcript": "", "answer": "Squawk can't reach a model right now."}, None
+                self.hub_error = str(e)
+            if out.get("transcript"):
+                self.send({"type": "stt", "text": out["transcript"]})
+            self.send({"type": "llm", "emotion": "neutral", "text": "🙂"})
+            self.send({"type": "tts", "state": "start"})
+            self.send({"type": "tts", "state": "sentence_start", "text": out.get("answer", "")})
+            if speech:
+                self.stream(wav_to_pcm(speech, DOWN_RATE))
+            self.send({"type": "tts", "state": "stop"})
+        except Closed:
+            pass
+        finally:
+            self.busy.release()
+
+    def stream(self, pcm: bytes):
+        frames = self.enc.encode_frames(pcm)
+        t0 = time.monotonic()
+        for i, f in enumerate(frames):
+            if self.abort.is_set():
+                return
+            self.ws.send_binary(pack_audio(f, self.version, i * FRAME_MS))
+            ahead = (i + 1) * FRAME_MS / 1000 - (time.monotonic() - t0)
+            if i >= 4 and ahead > 0.12:                     # keep about two frames buffered on the device
+                time.sleep(ahead - 0.12)

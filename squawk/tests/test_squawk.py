@@ -1,0 +1,183 @@
+# SPDX-License-Identifier: AGPL-3.0-or-later
+# Copyright (c) 2026 Chad Peters · PXD2
+"""Squawk tests against a fleet of mock Lemonade servers. Run: python -m unittest -v"""
+from __future__ import annotations
+
+import io
+import json
+import threading
+import unittest
+import urllib.error
+import urllib.request
+import wave
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+
+from squawk.hub import Hub, make_handler
+from squawk.nodes import Fleet, Node, model_size_b
+
+
+def tiny_wav(ms: int = 500, rate: int = 16000) -> bytes:
+    buf = io.BytesIO()
+    w = wave.open(buf, "wb")
+    w.setnchannels(1); w.setsampwidth(2); w.setframerate(rate)
+    w.writeframes(b"\x00\x00" * int(rate * ms / 1000))
+    w.close()
+    return buf.getvalue()
+
+
+class MockLemonade:
+    """A fake Lemonade server with chosen models. Records every request."""
+
+    def __init__(self, models: list[str], label: str):
+        self.models, self.label, self.calls, self.down = models, label, [], False
+        mock = self
+
+        class H(BaseHTTPRequestHandler):
+            def log_message(self, *a):
+                pass
+
+            def _j(self, o, code=200):
+                b = json.dumps(o).encode()
+                self.send_response(code); self.send_header("Content-Type", "application/json")
+                self.send_header("Content-Length", str(len(b))); self.end_headers(); self.wfile.write(b)
+
+            def do_GET(self):
+                if mock.down:
+                    return self._j({"error": "down"}, 503)
+                if self.path == "/api/v1/models":
+                    return self._j({"data": [{"id": m} for m in mock.models]})
+                self._j({}, 404)
+
+            def do_POST(self):
+                body = self.rfile.read(int(self.headers.get("Content-Length") or 0))
+                mock.calls.append((self.path, body))
+                if mock.down:
+                    return self._j({"error": "down"}, 503)
+                if self.path == "/api/v1/chat/completions":
+                    j = json.loads(body)
+                    sys_prompt = j["messages"][0]["content"]
+                    text = f"{mock.label}:{j['model']}" + (" Advisory: hold position." if "ADVISORY" in sys_prompt else "")
+                    return self._j({"choices": [{"message": {"content": text}}], "usage": {"completion_tokens": 12}})
+                if self.path == "/api/v1/audio/transcriptions":
+                    assert b"squawk.wav" in body and b"RIFF" in body
+                    return self._j({"text": "what is the battery level"})
+                if self.path == "/api/v1/audio/speech":
+                    w = tiny_wav(100, 24000)
+                    self.send_response(200); self.send_header("Content-Type", "audio/wav")
+                    self.send_header("Content-Length", str(len(w))); self.end_headers(); self.wfile.write(w)
+                    return
+                self._j({}, 404)
+
+        self.srv = ThreadingHTTPServer(("127.0.0.1", 0), H)
+        self.url = f"http://127.0.0.1:{self.srv.server_address[1]}/api/v1"
+        threading.Thread(target=self.srv.serve_forever, daemon=True).start()
+
+    def close(self):
+        self.srv.shutdown()
+        self.srv.server_close()
+
+
+class SquawkTests(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.edge = MockLemonade(["Qwen3-1.7B-GGUF", "Whisper-Base", "kokoro-v1"], "edge")     # a Pi-class node
+        cls.mid = MockLemonade(["Qwen3-8B-GGUF"], "mid")                                      # a workstation
+        cls.big = MockLemonade(["Qwen3-32B-GGUF", "Qwen3-14B-GGUF"], "big")                   # a GPU server
+
+    @classmethod
+    def tearDownClass(cls):
+        for m in (cls.edge, cls.mid, cls.big):
+            m.close()
+
+    def setUp(self):
+        for m in (self.edge, self.mid, self.big):
+            m.down = False
+            m.calls.clear()
+        self.hub = Hub({"nodes": [{"name": "edge", "url": self.edge.url}, {"name": "mid", "url": self.mid.url},
+                                  {"name": "big", "url": self.big.url}]})
+        self.hub.fleet.refresh()
+
+    # ---- routing
+    def test_model_size(self):
+        self.assertEqual(model_size_b("Qwen3-14B-GGUF"), 14)
+        self.assertEqual(model_size_b("Llama-3.2-1B-Instruct"), 1)
+        self.assertEqual(model_size_b("Gemma-3-4b-it-GGUF"), 4)
+        self.assertEqual(model_size_b("kokoro-v1"), 0)
+
+    def test_tiers_route_to_the_right_machine(self):
+        self.assertEqual(self.hub.ask("hi", "small")["node"], "edge")
+        self.assertEqual(self.hub.ask("hi", "medium")["node"], "mid")
+        r = self.hub.ask("hi", "large")
+        self.assertEqual((r["node"], r["model"]), ("big", "Qwen3-32B-GGUF"))
+
+    def test_failover_when_a_node_drops(self):
+        self.big.down = True
+        r = self.hub.ask("hi", "large")           # big is still marked alive until a call fails
+        self.assertNotEqual(r["node"], "big")
+        self.assertFalse(next(n for n in self.hub.fleet.nodes if n.name == "big").alive)
+
+    def test_all_down_is_a_clean_error(self):
+        for m in (self.edge, self.mid, self.big):
+            m.down = True
+        self.hub.fleet.refresh()
+        from squawk.lemonade import LemonadeError
+        with self.assertRaises(LemonadeError):
+            self.hub.ask("hi")
+
+    def test_advisory_mode_prompt(self):
+        r = self.hub.ask("should I launch", "small", "advisory")
+        self.assertIn("Advisory:", r["answer"])
+        sent = json.loads(self.edge.calls[-1][1])
+        self.assertIn("never output control commands", sent["messages"][0]["content"])
+
+    # ---- voice over HTTP, the way the browser and the ESP32 call it
+    def _serve(self, key=""):
+        self.hub.key = key
+        srv = ThreadingHTTPServer(("127.0.0.1", 0), make_handler(self.hub))
+        threading.Thread(target=srv.serve_forever, daemon=True).start()
+        self.addCleanup(srv.server_close)
+        self.addCleanup(srv.shutdown)
+        return f"http://127.0.0.1:{srv.server_address[1]}"
+
+    def test_voice_json_for_browser(self):
+        base = self._serve()
+        req = urllib.request.Request(base + "/api/voice?tier=small&mode=assist", data=tiny_wav(), headers={"Content-Type": "audio/wav"})
+        j = json.loads(urllib.request.urlopen(req, timeout=10).read())
+        self.assertEqual(j["transcript"], "what is the battery level")
+        self.assertTrue(j["answer"].startswith("edge:"))
+        self.assertTrue(j["audio_b64"])
+
+    def test_voice_raw_wav_for_small_nodes(self):
+        base = self._serve()
+        req = urllib.request.Request(base + "/api/voice?tier=small&format=wav", data=tiny_wav())
+        with urllib.request.urlopen(req, timeout=10) as r:
+            self.assertEqual(r.headers["Content-Type"], "audio/wav")
+            self.assertEqual(r.headers["X-Squawk-Transcript"], "what is the battery level")
+            self.assertTrue(r.read().startswith(b"RIFF"))
+
+    def test_hub_key_locks_the_api_but_not_the_page(self):
+        base = self._serve(key="s3cret")
+        self.assertEqual(urllib.request.urlopen(base + "/", timeout=5).status, 200)
+        with self.assertRaises(urllib.error.HTTPError) as e:
+            urllib.request.urlopen(base + "/api/nodes", timeout=5)
+        self.assertEqual(e.exception.code, 401)
+        ok = urllib.request.Request(base + "/api/nodes", headers={"X-Squawk-Key": "s3cret"})
+        self.assertEqual(len(json.loads(urllib.request.urlopen(ok, timeout=5).read())["nodes"]), 3)
+
+    def test_power_panel_tokens_per_watt_hour(self):
+        self.hub.ask("hi", "small")
+        self.hub.stats.watts = 100.0
+        s = self.hub.stats.summary()
+        self.assertGreater(s["tokens_per_second"], 0)
+        self.assertAlmostEqual(s["tokens_per_wh"], round(s["tokens_per_second"] * 36, 1), places=1)
+
+    def test_scan_finds_servers(self):
+        f = Fleet()
+        port = int(self.mid.url.split(":")[2].split("/")[0])
+        found = f.scan(["127.0.0.1"], port=port)
+        self.assertEqual(len(found), 1)
+        self.assertIn("Qwen3-8B-GGUF", found[0].models)
+
+
+if __name__ == "__main__":
+    unittest.main()

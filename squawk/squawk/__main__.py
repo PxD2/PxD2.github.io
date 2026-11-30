@@ -1,0 +1,54 @@
+# SPDX-License-Identifier: AGPL-3.0-or-later
+# Copyright (c) 2026 Chad Peters · PXD2
+"""Run the Squawk hub:  python -m squawk  [--config squawk.json] [--scan 10.0.0] [--bind 0.0.0.0]"""
+from __future__ import annotations
+
+import argparse
+import json
+import sys
+from pathlib import Path
+
+from .hub import serve
+
+DEFAULT = {
+    "bind": "127.0.0.1",
+    "port": 8650,
+    "refresh_seconds": 30,
+    "nodes": [{"name": "this computer", "url": "http://127.0.0.1:13305/api/v1"}],
+}
+
+
+def load(path: Path) -> dict:
+    if path.exists():
+        cfg = {**DEFAULT, **json.loads(path.read_text(encoding="utf-8"))}
+    else:
+        cfg = dict(DEFAULT)
+        path.write_text(json.dumps(DEFAULT, indent=2), encoding="utf-8")
+        print(f"Wrote a starter config to {path}")
+    return cfg
+
+
+def main(argv=None):
+    ap = argparse.ArgumentParser(prog="squawk", description=__doc__)
+    ap.add_argument("--config", default=str(Path.home() / ".squawk.json"))
+    ap.add_argument("--bind", help="127.0.0.1 (this computer only) or 0.0.0.0 (let other devices on the network in)")
+    ap.add_argument("--port", type=int)
+    ap.add_argument("--scan", nargs="*", help="hosts or /24 prefixes to probe for Lemonade at start, e.g. 10.0.0")
+    a = ap.parse_args(argv)
+    cfg = load(Path(a.config))
+    if a.bind:
+        cfg["bind"] = a.bind
+    if a.port:
+        cfg["port"] = a.port
+    if a.scan:
+        from .nodes import Fleet
+        f = Fleet()
+        for n in f.scan(a.scan):
+            if not any(x.get("url") == n.url for x in cfg["nodes"]):
+                cfg["nodes"].append({"name": n.name, "url": n.url})
+        print(f"Scan found {len(f.nodes)} Lemonade server(s).")
+    serve(cfg)
+
+
+if __name__ == "__main__":
+    sys.exit(main())

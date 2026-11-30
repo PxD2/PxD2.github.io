@@ -1,0 +1,25 @@
+Squawk
+Copyright (c) 2026 Chad Peters · PXD2
+
+Squawk is open source under two licenses, one per layer. Every source file names its license in an
+SPDX-License-Identifier line at the top.
+
+1. Building blocks: Apache License 2.0 (LICENSES/Apache-2.0.txt)
+   The parts other projects are meant to build on, matching Lemonade's own license:
+     squawk/lemonade.py   Lemonade / OpenAI-compatible client
+     squawk/ble.py        Squawk Tag Bluetooth format, reference encoder and relay
+     squawk/xiaozhi.py    bridge for xiaozhi-esp32 handhelds (AiPi Lite and others)
+     squawk/opus.py       Opus encode/decode through the system libopus
+     squawk/ws.py         small WebSocket server endpoint
+     squawk/__init__.py
+     firmware/            device firmware and protocol bridges (as they are added)
+
+2. Everything else: GNU Affero General Public License v3.0 or later (LICENSES/AGPL-3.0-or-later.txt)
+   The Squawk hub, fleet routing and failover, jobs, the agent, the web UI and the tests.
+   You may use, change and share it, including commercially. If you change it and let people use it over a
+   network, you must offer them your changed source under the same license.
+
+Commercial license: to use the AGPL parts in a closed product or service without the AGPL's obligations,
+see COMMERCIAL.md.
+
+The Squawk name and the PXD2 logo are not licensed under either license. See TRADEMARKS.md.

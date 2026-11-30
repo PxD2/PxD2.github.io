@@ -1,0 +1,277 @@
+# SPDX-License-Identifier: AGPL-3.0-or-later
+# Copyright (c) 2026 Chad Peters · PXD2
+"""Squawk hub: a small local web server that every device talks to.
+
+- Browsers get the push-to-talk UI at /.
+- Small nodes (an ESP32 handheld, a Pi, a script) POST text or a WAV to /api/ask or /api/voice.
+- The hub routes each job to the best live Lemonade node and fails over when one drops.
+
+Standard library only, so it runs the same on Windows, Linux, macOS and a Raspberry Pi.
+"""
+from __future__ import annotations
+
+import base64
+import json
+import os
+import threading
+import time
+from collections import deque
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+from pathlib import Path
+from urllib.parse import parse_qs, urlparse
+
+from . import __version__
+from .lemonade import LemonadeError
+from .jobs import Agent, Jobs
+from .nodes import Fleet, Node
+
+WEB = Path(__file__).parent / "web"
+
+MODES = {
+    "assist": ("You are Squawk, a helpful voice assistant on a local network. Answer in one to three short "
+               "spoken sentences. No markdown."),
+    "advisory": ("You are Squawk in ADVISORY mode for drone and robot operators. You only advise: you never claim "
+                 "to have moved, armed, launched or controlled anything, and you never output control commands. "
+                 "Start every answer with 'Advisory:'. Keep it to two short spoken sentences. If something sounds "
+                 "unsafe, say so first. Defer to the operator and to official airspace rules."),
+    "node": ("You are Squawk answering a small field node. Reply in one short plain sentence, under 25 words."),
+}
+
+
+class Stats:
+    """Rolling performance and energy numbers for the power panel."""
+
+    def __init__(self):
+        self.recent = deque(maxlen=50)
+        self.watts: float | None = None   # from a power meter the user reads in, or POST /api/power
+
+    def add(self, node: str, model: str, r: dict):
+        self.recent.append({"t": time.time(), "node": node, "model": model,
+                            "tokens": r.get("completion_tokens", 0), "seconds": r.get("seconds", 0),
+                            "tps": r.get("tokens_per_second", 0)})
+
+    def summary(self) -> dict:
+        toks = sum(x["tokens"] for x in self.recent)
+        secs = sum(x["seconds"] for x in self.recent) or 1e-9
+        tps = toks / secs if self.recent else 0.0
+        out = {"jobs": len(self.recent), "tokens": toks, "tokens_per_second": round(tps, 2), "watts": self.watts,
+               "tokens_per_wh": round(tps * 3600 / self.watts, 1) if self.watts and tps else None,
+               "recent": list(self.recent)[-10:]}
+        return out
+
+
+class Hub:
+    def __init__(self, config: dict):
+        self.config = config
+        self.fleet = Fleet([Node(**{k: v for k, v in n.items() if k in ("name", "url", "api_key", "weight")})
+                            for n in config.get("nodes", [])])
+        self.stats = Stats()
+        self.key = config.get("hub_key", "")
+        self.jobs = Jobs([Agent(a["name"], a["url"], a.get("key", "")) for a in config.get("agents", [])])
+        self.xz = {"token": "", "devices": [], "tier": "small", "mode": "assist", **config.get("xiaozhi", {})}
+
+    def _small_chat(self, msgs: list[dict]) -> str:
+        _, _, r = self.fleet.run("chat", lambda n, m: n.client.chat(m, msgs, max_tokens=20, temperature=0), "small")
+        return r["text"]
+
+    # ---- jobs
+    def ask(self, text: str, tier: str = "medium", mode: str = "assist", history: list | None = None,
+            client: str = "local") -> dict:
+        if mode != "advisory":            # advisory mode never runs jobs
+            job = self.jobs.handle(text, client, self._small_chat)
+            if job:
+                return {**job, "node": "jobs", "model": "", "seconds": job.get("seconds") or 0, "tokens_per_second": 0}
+        system = MODES.get(mode, MODES["assist"])
+        msgs = [{"role": "system", "content": system}] + (history or [])[-6:] + [{"role": "user", "content": text}]
+        node, model, r = self.fleet.run("chat", lambda n, m: n.client.chat(m, msgs, max_tokens=300), tier)
+        self.stats.add(node.name, model, r)
+        return {"answer": r["text"], "node": node.name, "model": model, "seconds": r["seconds"],
+                "tokens_per_second": r["tokens_per_second"]}
+
+    def transcribe(self, wav: bytes) -> dict:
+        node, model, text = self.fleet.run("stt", lambda n, m: n.client.transcribe(wav, m))
+        return {"transcript": text, "node": node.name, "model": model}
+
+    def speak(self, text: str) -> bytes | None:
+        try:
+            _, _, audio = self.fleet.run("tts", lambda n, m: n.client.speak(text, m))
+            return audio
+        except LemonadeError:
+            return None
+
+    def voice(self, wav: bytes, tier: str, mode: str, speak: bool = True, client: str = "local") -> tuple[dict, bytes | None]:
+        heard = self.transcribe(wav)
+        if not heard["transcript"]:
+            return {"transcript": "", "answer": "I didn't catch that."}, None
+        out = self.ask(heard["transcript"], tier, mode, client=client)
+        out["transcript"] = heard["transcript"]
+        return out, (self.speak(out["answer"]) if speak else None)
+
+
+def make_handler(hub: Hub):
+    class Handler(BaseHTTPRequestHandler):
+        server_version = f"Squawk/{__version__}"
+
+        def log_message(self, fmt, *args):  # quiet by default
+            if os.environ.get("SQUAWK_DEBUG"):
+                super().log_message(fmt, *args)
+
+        # ---- helpers
+        def _send(self, code: int, body: bytes, ctype: str, extra: dict | None = None):
+            self.send_response(code)
+            self.send_header("Content-Type", ctype)
+            self.send_header("Content-Length", str(len(body)))
+            self.send_header("Cache-Control", "no-store")
+            for k, v in (extra or {}).items():
+                self.send_header(k, v)
+            self.end_headers()
+            self.wfile.write(body)
+
+        def _json(self, obj, code: int = 200):
+            self._send(code, json.dumps(obj).encode(), "application/json")
+
+        def _body(self) -> bytes:
+            n = int(self.headers.get("Content-Length") or 0)
+            if n > 20 * 1024 * 1024:
+                raise ValueError("too large")
+            return self.rfile.read(n) if n else b""
+
+        def _client(self) -> str:
+            return self.headers.get("X-Squawk-Client") or self.client_address[0]
+
+        def _authorized(self) -> bool:
+            if not hub.key:
+                return True
+            return self.headers.get("X-Squawk-Key") == hub.key or parse_qs(urlparse(self.path).query).get("key", [""])[0] == hub.key
+
+        # ---- routes
+        # ---- xiaozhi devices (AiPi Lite and other xiaozhi-esp32 boards)
+        def _xz_allowed(self) -> bool:
+            devs = [d.lower() for d in hub.xz.get("devices", [])]
+            return not devs or self.headers.get("Device-Id", "").lower() in devs
+
+        def _xiaozhi_ota(self):
+            if not self._xz_allowed():
+                return self._json({"error": "device not allowed"}, 403)
+            from .xiaozhi import ota_response
+            host = self.headers.get("Host") or f"{self.server.server_address[0]}:{self.server.server_address[1]}"
+            return self._json(ota_response(host, self._body() if self.command == "POST" else b"", hub.xz.get("token", "")))
+
+        def _xiaozhi_ws(self):
+            tok = hub.xz.get("token", "")
+            auth = self.headers.get("Authorization", "")
+            if not self._xz_allowed() or (tok and auth not in (f"Bearer {tok}", tok)):
+                return self._json({"error": "unauthorized"}, 401)
+            from . import opus
+            if not opus.available():
+                return self._json({"error": "libopus is not installed on the hub"}, 503)
+            from .ws import WebSocket
+            from .xiaozhi import Session
+            try:
+                ws = WebSocket.upgrade(self)
+            except ValueError:
+                return self._json({"error": "websocket upgrade required"}, 400)
+            Session(hub, ws, self.headers.get("Device-Id", ""), hub.xz.get("tier", "small"), hub.xz.get("mode", "assist")).run()
+
+        def do_GET(self):
+            u = urlparse(self.path)
+            if u.path.rstrip("/") == "/xiaozhi/ota":
+                return self._xiaozhi_ota()
+            if u.path.rstrip("/") == "/xiaozhi/v1":
+                return self._xiaozhi_ws()
+            if u.path in ("/", "/index.html"):
+                return self._send(200, (WEB / "index.html").read_bytes(), "text/html; charset=utf-8")
+            if u.path == "/pxd2-logo.webp":
+                return self._send(200, (WEB / "pxd2-logo.webp").read_bytes(), "image/webp")
+            if not self._authorized():
+                return self._json({"error": "key required"}, 401)
+            if u.path == "/api/nodes":
+                return self._json({"nodes": [n.to_dict() for n in hub.fleet.nodes]})
+            if u.path == "/api/stats":
+                return self._json(hub.stats.summary())
+            if u.path == "/api/jobs":
+                return self._json({"jobs": hub.jobs.catalog()})
+            if u.path == "/api/health":
+                return self._json({"ok": True, "version": __version__,
+                                   "live_nodes": sum(n.alive for n in hub.fleet.nodes)})
+            return self._json({"error": "not found"}, 404)
+
+        def do_POST(self):
+            u = urlparse(self.path)
+            q = {k: v[0] for k, v in parse_qs(u.query).items()}
+            if u.path.rstrip("/") == "/xiaozhi/ota":
+                return self._xiaozhi_ota()
+            if not self._authorized():
+                return self._json({"error": "key required"}, 401)
+            try:
+                if u.path == "/api/nodes/refresh":
+                    hub.fleet.refresh()
+                    hub.jobs.refresh()
+                    return self._json({"nodes": [n.to_dict() for n in hub.fleet.nodes]})
+                if u.path == "/api/nodes/add":
+                    j = json.loads(self._body() or b"{}")
+                    n = hub.fleet.add(j.get("name") or j["url"], j["url"], j.get("api_key", ""))
+                    hub.fleet.check(n)
+                    return self._json(n.to_dict())
+                if u.path == "/api/scan":
+                    j = json.loads(self._body() or b"{}")
+                    found = hub.fleet.scan(j.get("hosts", []), int(j.get("port", 13305)))
+                    return self._json({"found": [n.to_dict() for n in found]})
+                if u.path == "/api/power":
+                    j = json.loads(self._body() or b"{}")
+                    hub.stats.watts = float(j["watts"]) if j.get("watts") not in (None, "") else None
+                    return self._json(hub.stats.summary())
+                if u.path == "/api/ask":
+                    j = json.loads(self._body() or b"{}")
+                    return self._json(hub.ask(j["text"], j.get("tier", "medium"), j.get("mode", "assist"),
+                                              j.get("history"), self._client()))
+                if u.path == "/api/job":              # buttons and Bluetooth tags: no confirm-required jobs
+                    j = json.loads(self._body() or b"{}")
+                    cat = hub.jobs.catalog()
+                    if j.get("job") not in cat:
+                        return self._json({"error": "unknown job"}, 404)
+                    if cat[j["job"]]["confirm"]:
+                        return self._json({"error": "this job needs a spoken confirm"}, 409)
+                    return self._json(hub.jobs.execute(j["job"], confirmed=False))
+                if u.path == "/api/voice":
+                    wav = self._body()
+                    tier, mode = q.get("tier", "small"), q.get("mode", "assist")
+                    out, audio = hub.voice(wav, tier, mode, speak=q.get("speak", "1") != "0", client=self._client())
+                    if q.get("format") == "wav":       # for ESP32 and other small nodes: raw audio back
+                        hdr = {"X-Squawk-Transcript": out.get("transcript", "")[:200].encode("ascii", "ignore").decode(),
+                               "X-Squawk-Answer": out.get("answer", "")[:400].encode("ascii", "ignore").decode()}
+                        if audio:
+                            return self._send(200, audio, "audio/wav", hdr)
+                        return self._send(204, b"", "text/plain", hdr)
+                    out["audio_b64"] = base64.b64encode(audio).decode() if audio else None
+                    return self._json(out)
+            except LemonadeError as e:
+                return self._json({"error": str(e)}, 503)
+            except (KeyError, ValueError, json.JSONDecodeError) as e:
+                return self._json({"error": f"bad request: {e}"}, 400)
+            return self._json({"error": "not found"}, 404)
+
+    return Handler
+
+
+def serve(config: dict):
+    hub = Hub(config)
+    hub.fleet.refresh()
+    hub.jobs.refresh()
+    bind = config.get("bind", "127.0.0.1")
+    port = int(config.get("port", 8650))
+    if bind not in ("127.0.0.1", "localhost") and not hub.key:
+        print("Note: serving to the network with no hub_key set; anyone on this network can use Squawk.")
+    srv = ThreadingHTTPServer((bind, port), make_handler(hub))
+
+    def keep_fresh():
+        while True:
+            time.sleep(int(config.get("refresh_seconds", 30)))
+            hub.fleet.refresh()
+            hub.jobs.refresh()
+
+    threading.Thread(target=keep_fresh, daemon=True).start()
+    live = sum(n.alive for n in hub.fleet.nodes)
+    print(f"Squawk {__version__} on http://{'localhost' if bind in ('127.0.0.1', '0.0.0.0') else bind}:{port}  "
+          f"({live}/{len(hub.fleet.nodes)} nodes live)")
+    srv.serve_forever()
