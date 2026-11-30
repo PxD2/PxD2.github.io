@@ -106,6 +106,33 @@ footer{max-width:880px;margin:0 auto;padding:10px 22px 30px;color:var(--mute);fo
   </section>
 
   <section>
+    <h2>Our AMD standing</h2>
+    <ul>
+      <li><b>AMD ROCm Certified Associate.</b> Core AMD ROCm Software Application Development. We move to the next phase, Professional and then Expert, in Q1 2027 when AMD releases it.</li>
+      <li><b>16 AMD AI Academy courses completed</b>, including AI on AMD and AI Agents 101.</li>
+      <li><b>Advanced Contributor</b> in the AMD AI Developer Program.</li>
+    </ul>
+  </section>
+
+  <section>
+    <h2>PXD2 open works, and where Lemonade plugs in</h2>
+    <p>These are PXD2's public repositories. Each one gets a local AI or GPU path through Lemonade and ROCm, so the same work runs on any AMD machine and on any OS.</p>
+    <div class="grid">
+      <div class="card"><h3><a href="https://github.com/PxD2/cog">COG + Alexandria</a></h3><p>A permanent library of numbered meanings and an Encarta-style reader with read-aloud, quizzes and a 3D hall. Its tutor answers only from the library. <b>Lemonade:</b> the tutor moves from a single local model to Lemonade's OpenAI-compatible endpoint, with Lemonade speech for read-aloud.</p></div>
+      <div class="card"><h3><a href="https://github.com/PxD2/cad">PXD2 CAD / Helix CAD</a> · MIT</h3><p>Browser CAD for shop parts: gears, belts, motors, scan-to-STL, export to STL, DXF, OpenSCAD, FreeCAD and Blender. <b>Lemonade:</b> "Ask for a part" runs on a local Lemonade model instead of a paid cloud API.</p></div>
+      <div class="card"><h3><a href="https://github.com/PxD2/lex">PXD2 LEX</a> · Apache-2.0</h3><p>A shared symbol layer: 1, 2 or 4 bytes on the wire expand to agreed sentences from a versioned library. <b>Lemonade:</b> local models build and check the libraries; tiny payloads suit field radio links.</p></div>
+      <div class="card"><h3><a href="https://github.com/PxD2/encyc-lex">encyc-lex + Warble</a></h3><p>Public phrase books, encyclopedia shards and the Warble tone format for LoRa, with round-trip tests. <b>Lemonade:</b> Lemonade speech-to-text and text-to-speech on each end of a Warble link.</p></div>
+      <div class="card"><h3><a href="https://github.com/PxD2/web-systems">PXD2 Web Systems</a></h3><p>The control plane for the sites PXD2 designs, hosts and holds, plus VR Net sub-hubs and PXD2 Names. <b>Lemonade:</b> local generation of site copy, menus and alt text, with no per-call fees for small businesses.</p></div>
+      <div class="card"><h3><a href="https://github.com/PxD2/PxD2.github.io">pxd2.github.io</a></h3><p>The live hall: Makerspace, Civics, STEM, Reform College, Alexandria and this page. <b>Lemonade:</b> read-aloud and study helpers served from our own machines.</p></div>
+    </div>
+  </section>
+
+  <section>
+    <h2>Cross-vendor GPU work (HIP)</h2>
+    <p>Our own GPU benchmarks and kernels start in CUDA. We are porting them with HIPIFY to HIP, so one source builds for AMD GPUs under ROCm and for the NVIDIA cards already in our shop. Ported code is published openly as it is cleaned up. Lemonade's own engines already cover ROCm, Vulkan and Metal, so our contribution there is fixing and testing ROCm paths for its experimental speech and audio backends.</p>
+  </section>
+
+  <section>
     <h2>What we publish (open source)</h2>
     <div class="grid">
       <div class="card"><h3>Off-grid setup guide</h3><p>Running Lemonade on solar, with power-budget measurements from a 48V off-grid system.</p></div>
