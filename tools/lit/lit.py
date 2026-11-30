@@ -6,7 +6,7 @@ part leaves GitHub or the gateway once per network, not once per person. A node 
 part against its name before keeping or serving it, so a neighbor can carry data but cannot
 fake it. Sealed (encrypted) parts never enter Lit.
 
-Run one on base1, each Pi 5, the Hackspace box, a shop's or restaurant's Wi-Fi machine:
+Run one on base1, each Pi 5, the Makerspace box, a shop's or restaurant's Wi-Fi machine:
     python lit.py                                  # :7470, store in ~/.pxd/lit
     python lit.py --peer http://192.168.1.20:7470  # ask this node when a part is missing
     python lit.py --mount cog-english-v0.pmoc      # serve the slices of a .pmoc file

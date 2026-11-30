@@ -163,14 +163,14 @@
     },
     "hackspace": {
       "to": "/pxd2spaces/",
-      "title": "PXD2 Hackspace",
+      "title": "PXD2 Makerspace",
       "added": "2026-10-11",
       "group": "Tools & making",
       "owner": "PXD2"
     },
     "makerspace": {
       "to": "/pxd2spaces/",
-      "title": "PXD2 Hackspace",
+      "title": "PXD2 Makerspace",
       "added": "2026-10-11",
       "group": "Tools & making",
       "owner": "PXD2"
@@ -362,7 +362,7 @@
     },
     "pxd2spaces": {
       "to": "/pxd2spaces/",
-      "title": "PXD2 Hackspace",
+      "title": "PXD2 Makerspace",
       "group": "Tools & making",
       "native": true,
       "added": "2026-10-11",

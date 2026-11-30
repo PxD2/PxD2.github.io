@@ -4,7 +4,7 @@
 
 | Who | How they reach it |
 |---|---|
-| A network (Hackspace, a shop, a restaurant's guest Wi-Fi) | router DHCP DNS → the PXD root's IP (UDP/TCP 53) |
+| A network (Makerspace, a shop, a restaurant's guest Wi-Fi) | router DHCP DNS → the PXD root's IP (UDP/TCP 53) |
 | Android | Settings → Private DNS → the root's hostname (DNS-over-TLS, port 853, needs a certificate) |
 | iPhone / iPad / Mac | open `https://<root>/pxd.mobileconfig`, install the profile (DNS-over-HTTPS) |
 | Chrome, Edge, Firefox on any device | Secure DNS → custom → `https://<root>/dns-query` |

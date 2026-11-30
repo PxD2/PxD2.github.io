@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PXD2 Studio on Lemonade — Off-grid local AI for game development</title>
+<meta name="description" content="PXD2 Studio on Lemonade: off-grid, solar-powered local AI for game development in Concho, Arizona. Open-source integration, Vulkan vs ROCm evaluation and setup guides for the Lemonade community.">
+<meta name="theme-color" content="#000000">
+<link rel="canonical" href="https://pxd2.github.io/lemonade/">
+<meta property="og:title" content="PXD2 Studio on Lemonade">
+<meta property="og:description" content="Off-grid local AI for game development, built on AMD's open-source Lemonade server.">
+<meta property="og:url" content="https://pxd2.github.io/lemonade/">
+<meta property="og:image" content="https://pxd2.github.io/pxd2com/og.jpg">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<style>
+:root{--bg:#000;--panel:#0d0d0f;--line:#24242a;--fg:#ececf0;--mute:#9a9aa6;--red:#ed1c24;--lemon:#f5d33a}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.6 "Space Grotesk",Inter,system-ui,sans-serif}
+a{color:var(--lemon)}
+header{display:flex;align-items:center;gap:16px;padding:14px 22px;border-bottom:1px solid var(--line)}
+header img{height:46px;width:auto;display:block}
+header nav{margin-left:auto;display:flex;gap:16px;flex-wrap:wrap}
+header nav a{color:var(--mute);text-decoration:none;font-size:14px}
+header nav a:hover{color:var(--fg)}
+main{max-width:880px;margin:0 auto;padding:40px 22px 20px}
+.kicker{font:600 12px/1 "JetBrains Mono",monospace;letter-spacing:.18em;text-transform:uppercase;color:var(--red)}
+h1{font-size:clamp(30px,5vw,46px);line-height:1.1;margin:12px 0 14px}
+h1 span{color:var(--lemon)}
+.lede{font-size:18px;color:#d5d5dc;margin:0 0 22px}
+.meta{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:34px}
+.meta span{border:1px solid var(--line);background:var(--panel);border-radius:999px;padding:5px 12px;font-size:13px;color:var(--mute)}
+section{border-top:1px solid var(--line);padding:28px 0}
+h2{font-size:22px;margin:0 0 14px}
+ol,ul{padding-left:22px;margin:0}
+li{margin:0 0 10px}
+li b{color:var(--fg)}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:16px}
+.card h3{margin:0 0 6px;font-size:16px}
+.card p{margin:0;color:var(--mute);font-size:14px}
+.flow{font:14px/1.7 "JetBrains Mono",monospace;background:var(--panel);border:1px solid var(--line);border-left:3px solid var(--lemon);border-radius:8px;padding:14px 16px;overflow-x:auto;white-space:pre;color:#d5d5dc}
+.links a{display:inline-block;margin:0 14px 8px 0}
+footer{max-width:880px;margin:0 auto;padding:10px 22px 30px;color:var(--mute);font-size:13px}
+</style>
+</head>
+<body>
+<header>
+  <a href="https://pxd2.com/"><img src="/pxd2com/logo.webp" alt="PXD2 Studios" width="150" height="54"></a>
+  <nav>
+    <a href="https://pxd2.com/">pxd2.com</a>
+    <a href="/pxd2spaces/">Makerspace</a>
+    <a href="/mudforblood/">Mud for Blood</a>
+    <a href="https://www.twitch.tv/pxd2games">Twitch</a>
+  </nav>
+</header>
+
+<main>
+  <div class="kicker">AMD Lemonade Developer Challenge</div>
+  <h1>PXD2 Studio on <span>Lemonade</span></h1>
+  <p class="lede">Off-grid, solar-powered local AI for game development. PXD2 is adopting Lemonade as the single local AI layer behind PXD2 Studio and our ASTRO COMS control system, and publishing what we learn back to the Lemonade community.</p>
+  <div class="meta">
+    <span>Chad Peters · PXD2 · Concho, Arizona</span>
+    <span>AMD ROCm Certified Associate</span>
+    <span>AMD AI Developer Program · Advanced Contributor</span>
+    <span>16 AMD AI Academy courses</span>
+  </div>
+
+  <section>
+    <h2>Who we are</h2>
+    <p>PXD2 is a one-man AI game studio running 100% off grid on solar in rural Apache County, Arizona. Our main game-development workstation runs an AMD Ryzen 9850X3D. We build Unreal titles, <i>Global Theaters: Mud for Blood</i> and <i>Rouge Racer: Route 66</i>, and stream development live on Twitch at pxd2games.</p>
+  </section>
+
+  <section>
+    <h2>How we route compute</h2>
+    <p>One OpenAI-compatible API, the same code on every machine and every OS. Small jobs stay local. Large jobs go to AMD cloud.</p>
+    <div class="flow">PXD2 Studio / ASTRO COMS  (Windows · Linux · field devices)
+        │  OpenAI-compatible API
+        ▼
+  Lemonade Server  ── model aliases + failover
+        ├─ small model  → quick tasks, dispatch, captions
+        ├─ local GPU    → heavier chat, image, voice
+        └─ AMD Developer Cloud (MI300) → largest jobs</div>
+  </section>
+
+  <section>
+    <h2>What Lemonade does for PXD2 Studio</h2>
+    <ol>
+      <li><b>One endpoint for every modality.</b> Chat, speech-to-text, text-to-speech and image generation run through one Lemonade server instead of separate tools.</li>
+      <li><b>Dispatch and failover.</b> Lemonade model aliases route each task to the right size of model. If a machine goes down, the alias fails over to a standby model.</li>
+      <li><b>Agent tooling over MCP.</b> Local agents drive our build, editing and documentation workflows offline, with no paid cloud APIs.</li>
+      <li><b>Studio production.</b> Live captions and voice for our Twitch streams, voice lines for game prototypes, and concept images for environments.</li>
+      <li><b>Study and training.</b> Free job-training instruction at the <a href="/pxd2spaces/">PXD2 Makerspace</a>, and our continued ROCm study, on local models.</li>
+    </ol>
+  </section>
+
+  <section>
+    <h2>What we publish (open source)</h2>
+    <div class="grid">
+      <div class="card"><h3>Off-grid setup guide</h3><p>Running Lemonade on solar, with power-budget measurements from a 48V off-grid system.</p></div>
+      <div class="card"><h3>Vulkan vs ROCm evaluation</h3><p>Methodology, metrics, tokens per second and tokens per watt, with full results.</p></div>
+      <div class="card"><h3>Integration code + demos</h3><p>Open-source integration code with recorded demos on Twitch and YouTube.</p></div>
+    </div>
+  </section>
+
+  <section>
+    <h2>Why a Strix Halo machine</h2>
+    <p>We have outgrown our 32 GB machines. A Ryzen AI Max+ 395 with 128 GB unified memory lets us run large models locally and test the full ROCm, Vulkan and NPU paths Lemonade is built for. It becomes our portable field node and a reference box for cross-OS testing. Every test we run on it becomes public documentation for the Lemonade community.</p>
+  </section>
+
+  <section class="links">
+    <h2>Links</h2>
+    <a href="https://pxd2.com/">pxd2.com</a>
+    <a href="https://github.com/PxD2">github.com/PxD2</a>
+    <a href="https://www.twitch.tv/pxd2games">twitch.tv/pxd2games</a>
+    <a href="https://www.youtube.com/@PXD2Games">YouTube · PXD2Games</a>
+    <a href="https://lemonade-server.ai/">Lemonade Server</a>
+    <a href="https://www.credly.com/badges/9ea9f057-b9c0-46b5-904d-3d4e2e06fd0a">ROCm credential</a>
+  </section>
+</main>
+
+<footer>PXD2 · PO Box 514, Concho AZ 85924 · chad@pxd2.com · 928-457-6404</footer>
+<script src="/assets/rocm-cert.js" data-pos="inline" defer></script>
+</body>
+</html>

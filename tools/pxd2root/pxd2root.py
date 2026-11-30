@@ -5,7 +5,7 @@ registry, not from ICANN's root. Anything that is not .pxd is passed through to 
 ordinary internet, so a device or a whole network can use this as its only DNS server.
 
 What it serves
-  DNS on UDP and TCP :53            routers, PCs, Pi 5 droids, the Hackspace network
+  DNS on UDP and TCP :53            routers, PCs, Pi 5 droids, the Makerspace network
   DNS-over-HTTPS  /dns-query        phones and browsers (RFC 8484); works through a tunnel
   DNS-over-TLS    :853              Android "Private DNS" (needs --tls-cert/--tls-key)
   Web on :80                        http://mudforblood.pxd -> where the registry points
