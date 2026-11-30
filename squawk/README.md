@@ -4,6 +4,8 @@
 
 **One easy screen for local AI and the machines and gadgets around you, on [Lemonade](https://lemonade-server.ai/).**
 
+Squawk is the public, software-only edition of PXD2's ASTRO COMS: no PXD2 hardware, accounts or services needed. It runs entirely on your own computers and devices.
+
 Squawk is a simple push-to-talk app. Hold the button (or a $10 handheld, or a Bluetooth button), say what you
 want, and the right machine answers out loud or runs the job you set up. It works on a home or classroom
 network with no internet, and keeps working when one machine goes down.

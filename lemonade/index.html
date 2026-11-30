@@ -83,6 +83,7 @@ footer .wrap{display:flex;flex-wrap:wrap;gap:16px;align-items:center}footer img{
       <a class="btn ghost" href="https://github.com/PxD2/PxD2.github.io/tree/main/squawk">Read the source</a>
       <a class="btn ghost" href="#try">Set it up in 5 minutes</a>
     </div>
+    <p class="sub" style="margin-top:18px;margin-bottom:0">Squawk is the public, software-only edition of PXD2's ASTRO COMS. You don't need any PXD2 hardware, accounts or services: it runs entirely on your own computers and devices.</p>
     <div class="chips">
       <span>Open source · AGPL-3.0 hub, Apache-2.0 building blocks</span>
       <span>Windows · macOS · Linux · Raspberry Pi · ESP32</span>
@@ -134,17 +135,20 @@ Answer out loud, or a whitelisted job on a Pi 5 / PC</div>
   <section id="run">
     <div class="eyebrow">Real hardware, honest numbers</div>
     <h2>The real run</h2>
-    <p class="sub">We publish what we measured and how, and we mark what's still pending. Base station: AMD Ryzen 9 9850X3D with an RTX 5080 on Lemonade's CUDA backend. It runs on our off-grid solar battery bank, metered at the inverter.</p>
+    <p class="sub">We publish what we measured and how, and we mark what's still pending. Base station: AMD Ryzen 7 9850X3D, 32 GB, RTX 5080 16 GB, Windows 11, Lemonade v2026.48.3 on the CUDA backend. It runs on our off-grid solar battery bank. First run: Nov 30, 2026.</p>
     <table>
-      <tr><th>Check</th><th>Status</th></tr>
-      <tr><td>Automated tests (hub, jobs, handheld protocol, bench)</td><td><span class="status ok">28 / 28 pass</span> on Linux and on base1 (Windows host)</td></tr>
-      <tr><td>One-click start on Windows</td><td><span class="status ok">done</span> Start Squawk.bat brought the hub up on base1; it reports cleanly when no Lemonade node is up</td></tr>
-      <tr><td>Lemonade v2026.48.3 on the RTX 5080 (CUDA)</td><td><span class="status wip">in progress</span></td></tr>
-      <tr><td>Typed and spoken question through Squawk</td><td><span class="status wip">in progress</span></td></tr>
-      <tr><td>Tokens per second and per watt-hour (<code>squawk bench</code>)</td><td><span class="status wip">in progress</span></td></tr>
+      <tr><th>Check</th><th>Result</th></tr>
+      <tr><td>Automated tests (hub, jobs, handheld protocol, bench)</td><td><span class="status ok">28 / 28 pass</span> on Linux and on base1</td></tr>
+      <tr><td>Lemonade v2026.48.3 on Windows 11</td><td><span class="status ok">installed</span> llama.cpp on the <b>CUDA</b> backend, RTX 5080 (sm_120) detected and used</td></tr>
+      <tr><td>Chat speed, Qwen3-4B-Instruct-2507 (Q4_K_M), RTX 5080</td><td><span class="status ok">122–169 tokens/s</span> generation, as reported by Lemonade across 6 requests</td></tr>
+      <tr><td>Lemonade voice loop, warm: Whisper-Base → Qwen3-4B → kokoro-v1</td><td><span class="status ok">0.58–0.87 s</span> from spoken question to spoken answer (speech-to-text 28–50 ms, answer 72–93 ms, voice 0.45–0.75 s), 3 runs</td></tr>
+      <tr><td>Spoken question through the Squawk hub (<code>/api/voice</code>)</td><td><span class="status ok">works</span> Squawk heard "What is the tallest mountain in Arizona?" exactly, answered at 123 tokens/s and spoke it back: 2.8 s total, most of it voicing a two-sentence answer</td></tr>
+      <tr><td>Typed question through Squawk (<code>/api/ask</code>)</td><td><span class="status ok">works</span> 0.22 s at 146 tokens/s on the small tier</td></tr>
+      <tr><td>Tokens per watt-hour (<code>squawk.bench</code> + inverter meter)</td><td><span class="status wip">in progress</span></td></tr>
       <tr><td>AiPi Lite ESP32 handheld, push-to-talk</td><td><span class="status wip">in progress</span></td></tr>
       <tr><td>Raspberry Pi 5 agent, voice-run job</td><td><span class="status wip">in progress</span></td></tr>
     </table>
+    <p class="sub" style="margin-top:16px">Honest note: a 4B model is fast but can get facts wrong. It named the wrong peak in one test, so the demo will use a larger model on the medium tier. Speech-to-text was word-perfect in every test.</p>
   </section>
 
   <section id="try">
