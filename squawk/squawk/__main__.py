@@ -34,6 +34,7 @@ def main(argv=None):
     ap.add_argument("--bind", help="127.0.0.1 (this computer only) or 0.0.0.0 (let other devices on the network in)")
     ap.add_argument("--port", type=int)
     ap.add_argument("--scan", nargs="*", help="hosts or /24 prefixes to probe for Lemonade at start, e.g. 10.0.0")
+    ap.add_argument("--open", action="store_true", help="open the Squawk page in the browser once it is running")
     a = ap.parse_args(argv)
     cfg = load(Path(a.config))
     if a.bind:
@@ -47,6 +48,10 @@ def main(argv=None):
             if not any(x.get("url") == n.url for x in cfg["nodes"]):
                 cfg["nodes"].append({"name": n.name, "url": n.url})
         print(f"Scan found {len(f.nodes)} Lemonade server(s).")
+    if a.open:
+        import threading
+        import webbrowser
+        threading.Timer(1.5, lambda: webbrowser.open(f"http://localhost:{cfg.get('port', 8650)}/")).start()
     serve(cfg)
 
 

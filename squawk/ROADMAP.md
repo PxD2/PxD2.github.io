@@ -9,12 +9,13 @@ benchmark numbers from real hardware.
 - Agents: whitelisted jobs on any machine, spoken confirmation, advisory mode
 - Squawk Tags: signed, replay-proof Bluetooth job buttons
 - Handhelds: AiPi Lite and other xiaozhi-esp32 devices, push-to-talk and hands-free
+- One-click start on Windows, macOS, Linux and Raspberry Pi (.pxd2 installer)
+- `squawk bench`: speed and energy report across the fleet
 
 ## 0.2
 - Squawk-branded handheld firmware (PXD2 screen, LoRa status), built on the xiaozhi-esp32 board support
-- One-click installers for Windows, Linux and Raspberry Pi OS (no terminal)
 - Lemonade NPU path: always-on small model and speech on Ryzen AI
-- Published benchmark set: ROCm, Vulkan, NPU and CUDA nodes, speed and energy
+- Published benchmark results: ROCm, Vulkan, NPU and CUDA nodes, speed and energy
 
 ## 0.3
 - LoRa status channel for when Wi-Fi drops

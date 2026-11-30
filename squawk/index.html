@@ -85,6 +85,7 @@ footer{max-width:900px;margin:0 auto;padding:10px 22px 34px;color:var(--mute);fo
       <div class="card"><h3>Jobs on any machine</h3><p>A Squawk Agent on a Pi 5 runs only the jobs in its own local file. Say "run the backup on pi5". Risky jobs wait for a spoken "confirm".</p></div>
       <div class="card"><h3>Handhelds</h3><p>Turns the AiPi Lite and other xiaozhi-esp32 boards into Squawk handhelds: push-to-talk or hands-free, Opus audio both ways, no vendor cloud.</p></div>
       <div class="card"><h3>Bluetooth Tags</h3><p>Coin-cell buttons far below ESP32 level broadcast five bytes to run a job. Signed, replay-proof, and never allowed to run confirm-only jobs.</p></div>
+      <div class="card"><h3>Speed and energy bench</h3><p><code>python -m squawk.bench</code> runs the same prompts on every node and model and writes a publishable table: tokens per second and tokens per watt-hour from your own meter.</p></div>
       <div class="card"><h3>Advisory mode</h3><p>For drone and robot operators: Squawk advises only, never claims to control anything, and never runs jobs. The operator decides.</p></div>
     </div>
   </section>
@@ -92,10 +93,12 @@ footer{max-width:900px;margin:0 auto;padding:10px 22px 34px;color:var(--mute);fo
   <section>
     <h2>Run it in a minute</h2>
 <pre>1. Start Lemonade and load a chat model (for voice: Whisper-Base and kokoro-v1)
-2. Unzip squawk-0.1.0.zip, then in that folder:
-   python -m squawk
-3. Open http://localhost:8650 and hold SQUAWK</pre>
-    <p>Add more Lemonade machines in the page, or let Squawk look for them: <code>python -m squawk --scan 10.0.0</code>. Tested by 28 automated tests: <code>python -m unittest</code>.</p>
+2. Unzip squawk-0.1.0.zip and double-click:
+     Windows        Start Squawk.bat
+     macOS          Start Squawk.command
+     Linux / Pi     install-squawk.pxd2   (adds Squawk to your app menu)
+3. The page opens. Hold SQUAWK and talk.</pre>
+    <p>Add more Lemonade machines in the page, or let Squawk look for them: <code>python -m squawk --scan 10.0.0</code>. Tested by 29 automated tests: <code>python -m unittest</code>. First time on real hardware? Follow the <a href="https://github.com/PxD2/PxD2.github.io/blob/main/squawk/DEMO.md">real-run checklist</a>.</p>
   </section>
 
   <section>

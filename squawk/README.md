@@ -21,7 +21,11 @@ when the network is degraded or gone. Hold the button, talk, and the right machi
 
 Needs Python 3.10+ and nothing else. No packages to install.
 
-Download [squawk-0.1.0.zip](https://pxd2.github.io/squawk/squawk-0.1.0.zip), unzip it, and run the commands below from inside the folder.
+Download [squawk-0.1.0.zip](https://pxd2.github.io/squawk/squawk-0.1.0.zip) and unzip it.
+
+**One click:** Windows, double-click `Start Squawk.bat`. macOS, `Start Squawk.command`. Linux and Raspberry Pi,
+double-click `install-squawk.pxd2` once (it adds Squawk to your app menu and desktop; add `--autostart` to start it
+at login). Or from a terminal in the folder:
 
 1. Start [Lemonade](https://lemonade-server.ai/) on one or more machines and load a chat model.
    For voice, also load `Whisper-Base` and `kokoro-v1`.
@@ -116,6 +120,16 @@ Advertisement: manufacturer data `"SQ"`, version `1`, a press counter, a job cod
 HMAC-SHA256 signature. Only listed tags are heard, counters must move forward (no replays), keyed tags must sign
 every press, and Tags can never run jobs that need a spoken confirm. `squawk/ble.py` has the reference encoder for
 firmware authors.
+
+## Benchmark: speed and energy
+
+```
+python -m squawk.bench --watts "gpu box=310" "pi5=11" --out bench
+```
+
+Runs the same prompts on every live node and model after a warm-up and writes `bench.md` (a table ready to publish)
+and `bench.json`. Tokens per watt-hour uses the watts you read from your meter for each node. See
+[DEMO.md](DEMO.md) for the first real run and a demo video shot list.
 
 ## Modes
 

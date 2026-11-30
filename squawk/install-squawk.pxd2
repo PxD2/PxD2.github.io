@@ -1,0 +1,52 @@
+#!/bin/sh
+# Squawk installer for Linux and Raspberry Pi OS (.pxd2). Double-click it (choose "Run"), or run it once.
+# Installs into your home folder only, adds Squawk to the app menu and the desktop, and can start it at login.
+set -e
+SRC="$(cd "$(dirname "$0")" && pwd)"
+DEST="$HOME/.local/share/squawk"
+APPS="$HOME/.local/share/applications"
+say() { if command -v zenity >/dev/null 2>&1; then zenity --info --title="Squawk" --text="$1" 2>/dev/null || true; else echo "$1"; fi; }
+
+if ! command -v python3 >/dev/null 2>&1; then say "Squawk needs Python 3. Install it with your software center, then run this again."; exit 1; fi
+mkdir -p "$DEST" "$APPS"
+cp -r "$SRC/squawk" "$SRC/LICENSE" "$SRC/LICENSES" "$SRC/README.md" "$DEST/"
+cp "$SRC/squawk/web/pxd2-logo.webp" "$DEST/icon.webp"
+
+cat > "$DEST/start-squawk.sh" <<EOS
+#!/bin/sh
+cd "$DEST" && exec python3 -m squawk --open "\$@"
+EOS
+chmod +x "$DEST/start-squawk.sh"
+
+cat > "$APPS/squawk.desktop" <<EOS
+[Desktop Entry]
+Type=Application
+Name=Squawk
+Comment=Push-to-talk local AI for your fleet (Lemonade)
+Exec=$DEST/start-squawk.sh
+Icon=$DEST/icon.webp
+Terminal=false
+Categories=Utility;Network;
+EOS
+chmod +x "$APPS/squawk.desktop"
+for d in "$HOME/Desktop" "$(xdg-user-dir DESKTOP 2>/dev/null || true)"; do
+  [ -d "$d" ] && cp "$APPS/squawk.desktop" "$d/" && chmod +x "$d/squawk.desktop" && (gio set "$d/squawk.desktop" metadata::trusted true 2>/dev/null || true)
+done
+
+if [ "${1:-}" = "--autostart" ]; then
+  mkdir -p "$HOME/.config/systemd/user"
+  cat > "$HOME/.config/systemd/user/squawk.service" <<EOS
+[Unit]
+Description=Squawk hub
+After=network-online.target
+[Service]
+WorkingDirectory=$DEST
+ExecStart=/usr/bin/env python3 -m squawk
+Restart=on-failure
+[Install]
+WantedBy=default.target
+EOS
+  systemctl --user daemon-reload && systemctl --user enable --now squawk.service
+fi
+command -v opusenc >/dev/null 2>&1 || [ -e /usr/lib/*/libopus.so.0 ] || say "Tip: for AiPi Lite handhelds, install the Opus library (package libopus0)."
+say "Squawk is installed. Open it from your app menu or the desktop icon."
