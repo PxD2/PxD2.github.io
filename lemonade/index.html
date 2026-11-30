@@ -2,201 +2,197 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>PXD2 Studio on Lemonade — Off-grid local AI for game development</title>
-<meta name="description" content="PXD2 Studio on Lemonade: off-grid, solar-powered local AI for game development in Concho, Arizona. Open-source integration, Vulkan vs ROCm evaluation and setup guides for the Lemonade community.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Squawk on Lemonade · PXD2 · AMD Lemonade Developer Challenge</title>
+<meta name="description" content="Squawk: push-to-talk for local AI on AMD Lemonade. Talk from a browser, a $10 ESP32 handheld or a Bluetooth button. Whisper in, Kokoro out, no cloud. Open source by PXD2.">
 <meta name="theme-color" content="#000000">
 <link rel="canonical" href="https://pxd2.github.io/lemonade/">
-<meta property="og:title" content="PXD2 Studio on Lemonade">
-<meta property="og:description" content="Off-grid local AI for game development, built on AMD's open-source Lemonade server.">
+<meta property="og:type" content="website">
 <meta property="og:url" content="https://pxd2.github.io/lemonade/">
-<meta property="og:image" content="https://pxd2.github.io/pxd2com/og.jpg">
-<link rel="icon" href="/favicon.svg" type="image/svg+xml">
-<style>
-:root{--bg:#000000;--panel:#0b0b0d;--line:#2a2a2e;--fg:#f2f2f4;--mute:#9a9ca3;--red:#e10600;--lemon:#ff2b20}
-*{box-sizing:border-box}
-html,body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.6 'Space Grotesk',Inter,system-ui,sans-serif}
-a{color:var(--lemon)}
-header{display:flex;align-items:center;gap:16px;padding:14px 22px;border-bottom:1px solid var(--line)}
-header img{height:46px;width:auto;display:block}
-header nav{margin-left:auto;display:flex;gap:16px;flex-wrap:wrap}
-header nav a{color:var(--mute);text-decoration:none;font-size:14px}
-header nav a:hover{color:var(--fg)}
-main{max-width:880px;margin:0 auto;padding:40px 22px 20px}
-.kicker{font:600 12px/1 'JetBrains Mono',ui-monospace,Consolas,monospace;letter-spacing:.18em;text-transform:uppercase;color:var(--red)}
-h1{font-size:clamp(30px,5vw,46px);line-height:1.1;margin:12px 0 14px}
-h1 span{color:var(--lemon)}
-.lede{font-size:18px;color:#d7d7d8;margin:0 0 22px}
-.meta{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:34px}
-.meta span{border:1px solid var(--line);background:var(--panel);border-radius:999px;padding:5px 12px;font-size:13px;color:var(--mute)}
-section{border-top:1px solid var(--line);padding:28px 0}
-h2{font-size:22px;margin:0 0 14px}
-ol,ul{padding-left:22px;margin:0}
-li{margin:0 0 10px}
-li b{color:var(--fg)}
-.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px}
-.card{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:16px}
-.card h3{margin:0 0 6px;font-size:16px}
-.card p{margin:0;color:var(--mute);font-size:14px}
-.flow{font:14px/1.7 'JetBrains Mono',ui-monospace,Consolas,monospace;background:var(--panel);border:1px solid var(--line);border-left:3px solid var(--lemon);border-radius:8px;padding:14px 16px;overflow-x:auto;white-space:pre;color:#d7d7d8}
-.links a{display:inline-block;margin:0 14px 8px 0}
-footer{max-width:880px;margin:0 auto;padding:10px 22px 30px;color:var(--mute);font-size:13px}
-</style>
+<meta property="og:title" content="Squawk on Lemonade: talk to your local AI from anything">
+<meta property="og:description" content="Push-to-talk for local AI on AMD Lemonade, from a browser, a $10 handheld or a Bluetooth button. Open source.">
+<meta property="og:image" content="https://pxd2.github.io/certs/img/amd-rocm-certified-associate.png">
+<link rel="icon" type="image/svg+xml" href="/favicon.svg">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&family=Space+Grotesk:wght@500;600;700&display=swap">
-<style id="pxd2-scheme">
-/* pxd2.com scheme */
-body{font-family:Inter,system-ui,-apple-system,'Segoe UI',sans-serif}
-h1,h2,h3,h4{font-family:'Space Grotesk',Inter,system-ui,sans-serif}
-code,pre,kbd,samp{font-family:'JetBrains Mono',ui-monospace,Consolas,monospace}
-::selection{background:#e10600;color:#fff}
-.pxd2-topbar{display:flex;align-items:center;gap:14px;padding:10px 18px;background:#000;border-bottom:1px solid #2a2a2e;position:relative;z-index:50}
-.pxd2-topbar img{height:34px!important;width:auto!important;max-width:none!important;max-height:none!important;object-fit:contain!important;display:block;border:0!important;border-radius:0!important;margin:0!important}
-.pxd2-topbar a.home{margin-left:auto;color:#9a9ca3;text-decoration:none;font:600 12px/1 'JetBrains Mono',ui-monospace,Consolas,monospace;letter-spacing:.14em;text-transform:uppercase}
-.pxd2-topbar a.home:hover{color:#ff2b20}
+<style>
+:root{--bg:#0b0b0d;--panel:#111113;--panel2:#18181b;--line:#2a2a2e;--ink:#f2f2f4;--mute:#9a9ca3;--red:#e10600;--hi:#ff2b20}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--bg);color:var(--ink);font:400 16px/1.6 Inter,system-ui,-apple-system,'Segoe UI',sans-serif;-webkit-font-smoothing:antialiased}
+body::before{content:"";position:fixed;inset:0;pointer-events:none;z-index:0;background:radial-gradient(900px 500px at 85% -10%,rgba(255,43,32,.12),transparent 60%),radial-gradient(700px 500px at -10% 30%,rgba(225,6,0,.08),transparent 60%),repeating-linear-gradient(0deg,transparent 0 47px,rgba(255,255,255,.025) 47px 48px),repeating-linear-gradient(90deg,transparent 0 47px,rgba(255,255,255,.025) 47px 48px)}
+a{color:var(--hi)}
+.wrap{position:relative;z-index:1;max-width:1080px;margin:0 auto;padding:0 20px}
+.top{position:sticky;top:0;z-index:20;background:rgba(0,0,0,.85);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+.top .wrap{display:flex;align-items:center;gap:18px;height:62px}
+.top img{height:36px;width:auto;display:block}
+.top nav{margin-left:auto;display:flex;gap:20px;font:600 12px/1 'JetBrains Mono',ui-monospace,monospace;letter-spacing:.14em;text-transform:uppercase}
+.top nav a{color:var(--mute);text-decoration:none}.top nav a:hover{color:var(--hi)}
+h1,h2,h3{font-family:'Space Grotesk',Inter,system-ui,sans-serif;font-weight:700;line-height:1.08}
+.eyebrow{font:600 12px/1 'JetBrains Mono',ui-monospace,monospace;letter-spacing:.24em;text-transform:uppercase;color:var(--hi)}
+.hero{padding:70px 0 40px}
+.hero h1{font-size:clamp(40px,7vw,80px);margin:16px 0 18px;letter-spacing:-.01em}
+.hero h1 span{color:var(--hi)}
+.lede{color:#cfd0d4;font-size:19px;max-width:700px}
+.btns{display:flex;flex-wrap:wrap;gap:12px;margin-top:28px}
+.btn{display:inline-block;padding:14px 22px;border-radius:10px;background:var(--red);color:#fff;text-decoration:none;font:700 15px/1 Inter,system-ui,sans-serif}
+.btn.ghost{background:transparent;border:1px solid var(--line);color:var(--ink)}.btn:hover{filter:brightness(1.12)}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:26px}
+.chips span,.chips a{border:1px solid var(--line);background:var(--panel);border-radius:999px;padding:6px 12px;font-size:13px;color:var(--mute);text-decoration:none}
+.chips a:hover{border-color:var(--red);color:var(--ink)}
+section{padding:54px 0;border-top:1px solid var(--line)}
+h2{font-size:clamp(26px,3.6vw,38px);margin:10px 0 18px}
+p.sub{color:#cfd0d4;max-width:760px;margin-bottom:22px}
+.steps{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+.step{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:22px}
+.step b{display:block;font:700 34px/1 'Space Grotesk',Inter,sans-serif;color:var(--hi);margin-bottom:10px}
+.step h3{font-size:19px;margin-bottom:6px}.step p{color:var(--mute);font-size:15px}
+.flow{font:14px/1.8 'JetBrains Mono',ui-monospace,monospace;background:var(--panel);border:1px solid var(--line);border-left:3px solid var(--red);border-radius:10px;padding:18px 20px;overflow-x:auto;white-space:pre;color:#d7d7d8}
+table{width:100%;border-collapse:collapse;background:var(--panel);border:1px solid var(--line);border-radius:14px;overflow:hidden}
+th,td{text-align:left;padding:13px 16px;border-bottom:1px solid var(--line);font-size:15px;vertical-align:top}
+th{font:600 12px/1.2 'JetBrains Mono',ui-monospace,monospace;letter-spacing:.12em;text-transform:uppercase;color:var(--mute);background:var(--panel2)}
+td:first-child{color:var(--mute);width:34%}
+tr:last-child td{border-bottom:0}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:16px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:20px}
+.card h3{font-size:18px;margin-bottom:6px}.card p{color:var(--mute);font-size:15px}
+.card .tag{display:inline-block;margin-bottom:10px;font:600 11px/1 'JetBrains Mono',ui-monospace,monospace;letter-spacing:.14em;text-transform:uppercase;color:var(--hi)}
+.status{display:inline-block;padding:3px 9px;border-radius:999px;font:600 12px/1.4 'JetBrains Mono',ui-monospace,monospace}
+.ok{background:rgba(255,43,32,.12);color:var(--hi);border:1px solid rgba(255,43,32,.35)}
+.wip{background:var(--panel2);color:var(--mute);border:1px solid var(--line)}
+code{font:14px 'JetBrains Mono',ui-monospace,monospace;background:var(--panel2);border:1px solid var(--line);border-radius:6px;padding:1px 6px}
+ol.try{padding-left:22px}ol.try li{margin-bottom:10px;color:#cfd0d4}
+.ask{background:linear-gradient(135deg,rgba(225,6,0,.16),rgba(255,43,32,.04));border:1px solid rgba(255,43,32,.4);border-radius:16px;padding:28px}
+.ask h2{margin-top:0}
+footer{border-top:1px solid var(--line);padding:30px 0 70px;color:var(--mute);font-size:13px}
+footer .wrap{display:flex;flex-wrap:wrap;gap:16px;align-items:center}footer img{height:28px}
+@media(max-width:820px){.steps{grid-template-columns:1fr}.top nav{display:none}td:first-child{width:auto}}
 </style>
 </head>
 <body>
-<header>
-  <a href="https://pxd2.com/"><img src="/pxd2com/logo.webp" alt="PXD2 Studios" width="150" height="54"></a>
-  <nav>
-    <a href="https://pxd2.com/">pxd2.com</a>
-    <a href="/pxd2spaces/">Makerspace</a>
-    <a href="/mudforblood/">Mud for Blood</a>
-    <a href="https://www.twitch.tv/pxd2games">Twitch</a>
-  </nav>
-</header>
+<header class="top"><div class="wrap">
+  <a href="https://pxd2.com/" aria-label="PXD2 home"><img src="/assets/pxd2-logo.webp" alt="PXD2 Studios"></a>
+  <nav><a href="/squawk/">Squawk</a><a href="#run">Real run</a><a href="#try">Try it</a><a href="/certs/">Certs</a><a href="https://github.com/PxD2">GitHub</a></nav>
+</div></header>
 
-<main>
-  <div class="kicker">AMD Lemonade Developer Challenge</div>
-  <h1>PXD2 Studio on <span>Lemonade</span></h1>
-  <p class="lede">Off-grid, solar-powered local AI for game development. PXD2 is adopting Lemonade as the single local AI layer behind PXD2 Studio and our ASTRO COMS control system, and publishing what we learn back to the Lemonade community.</p>
-  <div class="meta">
-    <span>Chad Peters · PXD2 · Concho, Arizona</span>
-    <a href="/certs/" style="text-decoration:none;color:inherit"><span>AMD ROCm Certified Associate</span></a>
-    <span>AMD AI Developer Program · Advanced Contributor</span>
-    <span>16 AMD AI Academy courses</span>
-  </div>
-
-  <section>
-    <h2>Who we are</h2>
-    <p>PXD2 is a one-man AI game studio running 100% off grid on solar in rural Apache County, Arizona. Our main game-development workstation runs an AMD Ryzen 9850X3D. We build Unreal titles, <i>Global Theaters: Mud for Blood</i> and <i>Rouge Racer: Route 66</i>, and stream development live on Twitch at pxd2games.</p>
+<main class="wrap">
+  <section class="hero" style="border-top:0">
+    <div class="eyebrow">AMD Lemonade Developer Challenge · PXD2</div>
+    <h1>Talk to your local AI<br><span>from anything.</span></h1>
+    <p class="lede"><b>Squawk</b> is push-to-talk for <a href="https://lemonade-server.ai/">Lemonade</a>. Hold a button in a browser, on a $10 ESP32 handheld or on a Bluetooth tag. Lemonade hears you with Whisper, thinks with your local model and answers out loud with Kokoro. No cloud, no account, no monthly bill.</p>
+    <div class="btns">
+      <a class="btn" href="/squawk/squawk-0.1.0.zip">Download Squawk 0.1</a>
+      <a class="btn ghost" href="https://github.com/PxD2/PxD2.github.io/tree/main/squawk">Read the source</a>
+      <a class="btn ghost" href="#try">Set it up in 5 minutes</a>
+    </div>
+    <div class="chips">
+      <span>Open source · AGPL-3.0 hub, Apache-2.0 building blocks</span>
+      <span>Windows · macOS · Linux · Raspberry Pi · ESP32</span>
+      <span>Python, no packages to install</span>
+      <a href="/certs/">Built by an AMD ROCm™ Certified developer</a>
+    </div>
   </section>
 
   <section>
-    <h2>How we route compute</h2>
-    <p>One OpenAI-compatible API, the same code on every machine and every OS. Small jobs stay local. Large jobs go to AMD cloud.</p>
-    <div class="flow">PXD2 Studio / ASTRO COMS  (Windows · Linux · tablets · field devices)
-        │  WLAN: shop Wi-Fi / LAN  ·  PXD2 Link WAN (sealed)  ·  LoRa mesh (status)
-        │  OpenAI-compatible API
+    <div class="eyebrow">How it works</div>
+    <h2>Three seconds from button to answer</h2>
+    <div class="steps">
+      <div class="step"><b>1</b><h3>Hold and talk</h3><p>From the Squawk page, the space bar, an AiPi Lite handheld or a Bluetooth button. Let go when you're done.</p></div>
+      <div class="step"><b>2</b><h3>Lemonade does the AI</h3><p>Whisper turns speech into text, your chat model answers, Kokoro speaks it back. All through Lemonade's one local API.</p></div>
+      <div class="step"><b>3</b><h3>Hear it, or run it</h3><p>Get the answer out loud, or say "run the backup on the Pi" and Squawk runs a job you set up. Risky jobs wait for a spoken "confirm".</p></div>
+    </div>
+  </section>
+
+  <section>
+    <div class="eyebrow">Lemonade Omni, end to end</div>
+    <h2>One app, three Lemonade models, zero cloud</h2>
+    <p class="sub">Squawk uses Lemonade the way it's meant to be used: speech, language and voice from one local server, picked by job size and failed over between machines.</p>
+    <div class="flow">ESP32 handheld · browser · Bluetooth tag
+        │  push-to-talk audio (Opus or WAV)
         ▼
-  Lemonade Server  ── model aliases + failover
-        ├─ small model  → quick tasks, dispatch, captions
-        ├─ local GPU    → heavier chat, image, voice
-        └─ AMD Developer Cloud (MI300) → largest jobs</div>
+Squawk hub  ──►  Lemonade  /audio/transcriptions   Whisper      speech → text
+                  Lemonade  /chat/completions       local LLM    small, medium or large
+                  Lemonade  /audio/speech           Kokoro       text → voice
+        │  health checks, failover, tokens per second and per watt-hour
+        ▼
+Answer out loud, or a whitelisted job on a Pi 5 / PC</div>
   </section>
 
   <section>
-    <h2>ASTRO COMS over WLAN</h2>
-    <p>ASTRO COMS is PXD2's own multi-OS control system. It reaches Lemonade the same way from every device, on whatever network the device is on.</p>
-    <ul>
-      <li><b>Shop Wi-Fi and LAN.</b> Tablets, laptops and Pi 5 nodes on the off-grid shop network call the Lemonade servers on our workstations directly, with no internet needed.</li>
-      <li><b>PXD2 Link WAN.</b> In the field, on a hotspot or a client's Wi-Fi, ASTRO COMS sends jobs back to the base machines over our own sealed link, encrypted on the device before it leaves.</li>
-      <li><b>Mesh fallback.</b> A low-power LoRa mesh carries job status and wake signals when Wi-Fi and cellular are down, so field units know whether the bases are up.</li>
-      <li><b>One API at every hop.</b> Because Lemonade speaks the OpenAI-compatible API, the same ASTRO COMS client works on LAN, over the WAN link or against AMD cloud, with only the endpoint changing.</li>
-    </ul>
+    <div class="eyebrow">Why it's different</div>
+    <h2>What Squawk adds to Lemonade</h2>
+    <table>
+      <tr><th>Today</th><th>With Squawk</th></tr>
+      <tr><td>Local AI lives in a chat window on one PC</td><td>Talk to it from a phone browser, a $10 handheld or a button, anywhere on your network</td></tr>
+      <tr><td>Small devices can't run AI</td><td>An ESP32 handheld streams your voice to Lemonade and plays the answer. The device needs no model at all</td></tr>
+      <tr><td>One machine, one point of failure</td><td>Every Lemonade box on the network joins the fleet, with health checks and automatic failover</td></tr>
+      <tr><td>Speed numbers only</td><td>Tokens per second <i>and</i> tokens per watt-hour, from your own power meter</td></tr>
+      <tr><td>AI that only talks</td><td>Voice-run jobs you whitelist per machine, with spoken confirm for anything risky</td></tr>
+      <tr><td>Setup takes a terminal</td><td>Double-click to start on Windows and macOS, a one-click installer on Linux and Pi</td></tr>
+    </table>
+    <p class="sub" style="margin-top:18px">Squawk is the front door, not another cluster. It works alongside community fleets and clusters already on Lemonade. Any server that speaks Lemonade's API can join.</p>
   </section>
 
-  <section>
-    <h2>What Lemonade does for PXD2 Studio</h2>
-    <ol>
-      <li><b>One endpoint for every modality.</b> Chat, speech-to-text, text-to-speech and image generation run through one Lemonade server instead of separate tools.</li>
-      <li><b>Dispatch and failover.</b> Lemonade model aliases route each task to the right size of model. If a machine goes down, the alias fails over to a standby model.</li>
-      <li><b>Agent tooling over MCP.</b> Local agents drive our build, editing and documentation workflows offline, with no paid cloud APIs.</li>
-      <li><b>Studio production.</b> Live captions and voice for our Twitch streams, voice lines for game prototypes, and concept images for environments.</li>
-      <li><b>Study and training.</b> Free job-training instruction at the <a href="/pxd2spaces/">PXD2 Makerspace</a>, and our continued ROCm study, on local models.</li>
+  <section id="run">
+    <div class="eyebrow">Real hardware, honest numbers</div>
+    <h2>The real run</h2>
+    <p class="sub">We publish what we measured and how, and we mark what's still pending. Base station: AMD Ryzen 9 9850X3D with an RTX 5080 on Lemonade's CUDA backend. It runs on our off-grid solar battery bank, metered at the inverter.</p>
+    <table>
+      <tr><th>Check</th><th>Status</th></tr>
+      <tr><td>Automated tests (hub, jobs, handheld protocol, bench)</td><td><span class="status ok">28 / 28 pass</span> on Linux and on base1 (Windows host)</td></tr>
+      <tr><td>One-click start on Windows</td><td><span class="status ok">done</span> Start Squawk.bat brought the hub up on base1; it reports cleanly when no Lemonade node is up</td></tr>
+      <tr><td>Lemonade v2026.48.3 on the RTX 5080 (CUDA)</td><td><span class="status wip">in progress</span></td></tr>
+      <tr><td>Typed and spoken question through Squawk</td><td><span class="status wip">in progress</span></td></tr>
+      <tr><td>Tokens per second and per watt-hour (<code>squawk bench</code>)</td><td><span class="status wip">in progress</span></td></tr>
+      <tr><td>AiPi Lite ESP32 handheld, push-to-talk</td><td><span class="status wip">in progress</span></td></tr>
+      <tr><td>Raspberry Pi 5 agent, voice-run job</td><td><span class="status wip">in progress</span></td></tr>
+    </table>
+  </section>
+
+  <section id="try">
+    <div class="eyebrow">Try it</div>
+    <h2>Set it up in 5 minutes</h2>
+    <ol class="try">
+      <li>Install <a href="https://lemonade-server.ai/">Lemonade</a> and load a chat model. Add Whisper and Kokoro for voice.</li>
+      <li>Download <a href="/squawk/squawk-0.1.0.zip">squawk-0.1.0.zip</a> and unzip it. You need Python 3.10+ and nothing else.</li>
+      <li>Double-click <b>Start Squawk.bat</b> (Windows) or <b>Start Squawk.command</b> (macOS). On Linux or a Pi, run <b>install-squawk.pxd2</b> once.</li>
+      <li>Your browser opens Squawk. Hold the button, or the space bar, and talk.</li>
+      <li>Optional: flash an AiPi Lite with xiaozhi-esp32 firmware and point it at Squawk. See the <a href="/squawk/">guide</a>.</li>
     </ol>
   </section>
 
   <section>
-    <h2>Our AMD standing</h2>
-    <ul>
-      <li><b>AMD ROCm Certified Associate.</b> Core AMD ROCm Software Application Development. We move to the next phase, Professional and then Expert, in Q1 2027 when AMD releases it.</li>
-      <li><b>16 AMD AI Academy courses completed</b>, including AI on AMD, AI Agents 101, CUDA to HIP and HIP Programming Basics. <a href="/certs/">See the certificates</a>.</li>
-      <li><b>Advanced Contributor</b> in the AMD AI Developer Program.</li>
-    </ul>
-  </section>
-
-  <section>
-    <h2>PXD2 open works, and where Lemonade plugs in</h2>
-    <p>These are PXD2's public repositories. Each one gets a local AI or GPU path through Lemonade and ROCm, so the same work runs on any AMD machine and on any OS.</p>
-    <div class="grid">
-      <div class="card"><h3><a href="https://github.com/PxD2/cog">COG + Alexandria</a> · Apache-2.0 · <span style="color:var(--lemon)">live</span></h3><p>A permanent library of numbered meanings and an Encarta-style reader with read-aloud, quizzes and a 3D hall. Its tutor answers only from the library. <b>Lemonade:</b> the tutor, the Library Desk agent (with tool calls) and read-aloud (Kokoro voice) now run on Lemonade first, with Ollama and the browser voice as fallbacks.</p></div>
-      <div class="card"><h3><a href="https://github.com/PxD2/cad">PXD2 CAD / Helix CAD</a> · MIT · <span style="color:var(--lemon)">live</span></h3><p>Browser CAD for shop parts: gears, belts, motors, scan-to-STL, export to STL, DXF, OpenSCAD, FreeCAD and Blender. <b>Lemonade:</b> "Ask" now writes the part card on a local Lemonade model, straight from the browser, with the paid cloud model only on request.</p></div>
-      <div class="card"><h3><a href="https://github.com/PxD2/lex">PXD2 LEX</a> · Apache-2.0</h3><p>A shared symbol layer: 1, 2 or 4 bytes on the wire expand to agreed sentences from a versioned library. <b>Lemonade:</b> local models build and check the libraries; tiny payloads suit field radio links.</p></div>
-      <div class="card"><h3><a href="https://github.com/PxD2/encyc-lex">encyc-lex + Warble</a> · Apache-2.0</h3><p>Public phrase books, encyclopedia shards and the Warble tone format for LoRa, with round-trip tests. <b>Lemonade:</b> Lemonade speech-to-text and text-to-speech on each end of a Warble link.</p></div>
-      <div class="card"><h3><a href="https://github.com/PxD2/web-systems">PXD2 Web Systems</a> · MIT</h3><p>The control plane for the sites PXD2 designs, hosts and holds, plus VR Net sub-hubs and PXD2 Names. <b>Lemonade:</b> local generation of site copy, menus and alt text, with no per-call fees for small businesses.</p></div>
-      <div class="card"><h3><a href="https://github.com/PxD2/PxD2.github.io">pxd2.github.io</a></h3><p>The live hall: Makerspace, Civics, STEM, Reform College, Alexandria and this page. <b>Lemonade:</b> read-aloud and study helpers served from our own machines.</p></div>
+    <div class="ask">
+      <div class="eyebrow">Help us test</div>
+      <h2>Run it on your hardware and tell us</h2>
+      <p class="sub" style="margin-bottom:16px">We especially want results from Ryzen AI laptops, Strix Halo, Radeon cards and Raspberry Pi 5. Run <code>python -m squawk.bench</code> with your meter's watts and share the table in <b>#amddevchallenge</b> or as an issue on GitHub. Every result goes on this page with credit.</p>
+      <div class="btns" style="margin-top:0">
+        <a class="btn" href="https://github.com/PxD2/PxD2.github.io/issues/new?title=Squawk%20test%20result">Share a result</a>
+        <a class="btn ghost" href="/squawk/">Full guide</a>
+      </div>
     </div>
   </section>
 
   <section>
-    <h2>Cross-vendor GPU work (HIP)</h2>
-    <p>Our own GPU benchmarks and kernels start in CUDA. We are porting them with HIPIFY to HIP, so one source builds for AMD GPUs under ROCm and for the NVIDIA cards already in our shop. Ported code is published openly as it is cleaned up. Lemonade's own engines already cover ROCm, Vulkan and Metal, so our contribution there is fixing and testing ROCm paths for its experimental speech and audio backends.</p>
-  </section>
-
-  <section>
-    <h2>What we publish (open source)</h2>
+    <div class="eyebrow">Also running on Lemonade</div>
+    <h2>More open PXD2 tools on Lemonade</h2>
     <div class="grid">
-      <div class="card"><h3>Off-grid setup guide</h3><p>Running Lemonade on solar, with power-budget measurements from a 48V off-grid system.</p></div>
-      <div class="card"><h3>Vulkan vs ROCm evaluation</h3><p>Methodology, metrics, tokens per second and tokens per watt, with full results.</p></div>
-      <div class="card"><h3>Integration code + demos</h3><p>Open-source integration code with recorded demos on Twitch and YouTube.</p></div>
+      <div class="card"><span class="tag">Live · Apache-2.0</span><h3><a href="https://github.com/PxD2/cog">COG + Alexandria</a></h3><p>A free encyclopedia from public sources. Its tutor, read-aloud and Library Desk run on Lemonade. <a href="https://pxd2.github.io/cog/alexandria/">Open it</a>.</p></div>
+      <div class="card"><span class="tag">Live · MIT</span><h3><a href="https://github.com/PxD2/cad">PXD2 CAD</a></h3><p>Browser CAD for 3D printing. Describe a part and Lemonade drafts it. <a href="/cad/">Try it</a>.</p></div>
+      <div class="card"><span class="tag">Open · Apache-2.0</span><h3><a href="https://github.com/PxD2/encyc-lex">encyc-lex</a> + <a href="https://github.com/PxD2/lex">LEX</a></h3><p>Shared phrase books: send a short number instead of a whole paragraph, for slow or tiny links.</p></div>
     </div>
   </section>
 
   <section>
-    <h2><a href="/squawk/" style="color:inherit">Squawk</a>: one easy screen for local AI <small style="font-size:13px;color:var(--lemon);font-weight:600">· v0.1 live, open source</small></h2>
-    <p>Squawk is a simple open-source push-to-talk app for Lemonade: hold a button, say what you want, and the right machine answers out loud or runs a job you set up, on a home or classroom network with no internet. <a href="/squawk/">Download it, read the source and the guide</a>.</p>
-    <div class="flow">Today's local AI setup            Squawk on Lemonade
-One server, one desk              A fleet: ESP32 handhelds, Pi 5 nodes, GPU workstations, datacenter GPUs
-Needs the internet to reach it    Works on a local network with no internet
-If the box goes down, it's down   Live health checks and automatic failover to the next machine
-One model for every job           Routes each job by size: small on the edge, large on the big GPUs
-Keyboard and screen               Push-to-talk voice in and out, from a $10 handheld
-Speed numbers only                Speed and energy per job, from your own power meter
-Chat only                         Runs jobs you whitelist per machine, spoken confirm for risky ones</div>
-  </section>
-
-  <section>
-    <h2>What Lemonade is missing that PXD2 will contribute</h2>
-    <p>Lemonade already covers a lot: chat, images, speech, transcription and 3D behind one API, with ROCm, Vulkan, NPU, CUDA and Metal backends, MCP, a router and a public benchmark leaderboard. These are the gaps we can close from an off-grid AMD shop:</p>
-    <div class="grid">
-      <div class="card"><h3>Performance per watt</h3><p><code>lemonade bench</code> reports speed but not energy. We run on a metered solar battery bank, so we can publish tokens per second <i>and</i> tokens per watt-hour for ROCm, Vulkan and NPU, and submit them to the leaderboard.</p></div>
-      <div class="card"><h3>ARM edge nodes</h3><p>The Cross-Vendor roadmap still has ARM unchecked for llama.cpp and stable-diffusion.cpp on Vulkan. We have Raspberry Pi 5 nodes in daily use and will test, document and fix that path as small field clients.</p></div>
-      <div class="card"><h3>Remote use without the internet</h3><p>The Remote Use group wants inference on any device in any location. We will publish a reproducible demo of tablets and field units reaching a Lemonade base over shop Wi-Fi with no internet, plus low-bandwidth status messages for when Wi-Fi drops.</p></div>
-      <div class="card"><h3>Web apps that just work</h3><p>Browser apps need <code>LEMONADE_ALLOWED_ORIGINS</code> to reach a local server, and that trips people up. Our COG tutor and PXD2 CAD are working, open-source examples on GitHub Pages, written up in Lemonade's 10-minute demo format.</p></div>
-      <div class="card"><h3>ROCm speech and audio</h3><p>The OpenMOSS ROCm backend was removed after running about 40x slower than Vulkan. We will profile it, find where it falls back to the CPU, and send fixes or clear findings upstream.</p></div>
-      <div class="card"><h3>Strix Halo field testing</h3><p>New Strix Halo containers and the experimental HRX backend (gfx1151) need real-world testing. With a 128 GB Ryzen AI Max+ 395 we will run them on real workloads, off grid, and report results to the working groups.</p></div>
+    <div class="eyebrow">Who we are</div>
+    <h2>PXD2 Studios, Concho, Arizona</h2>
+    <p class="sub">PXD2 is a one-man AI game studio and web shop running 100% off grid on solar. We build Unreal games (<i>Global Theaters: Mud for Blood</i>, <i>Rouge Racer: Route 66</i>), websites for local businesses, and local AI tools we open-source. Founder Chad Peters is an <a href="/certs/">AMD ROCm™ Certified Associate</a> with 16 AMD AI Academy courses completed and is moving on to Professional and Expert in Q1 2027.</p>
+    <p class="sub">A Strix Halo machine would become our all-AMD reference node: ROCm, Vulkan and the NPU side by side with the CUDA base we have, measured on solar and published for the Lemonade community.</p>
+    <div class="chips">
+      <a href="https://pxd2.com/">pxd2.com</a><a href="https://github.com/PxD2">github.com/PxD2</a><a href="https://www.twitch.tv/pxd2games">twitch.tv/pxd2games</a><a href="/certs/">Certifications</a>
     </div>
-  </section>
-
-  <section>
-    <h2>Why a Strix Halo machine</h2>
-    <p>We have outgrown our 32 GB machines. A Ryzen AI Max+ 395 with 128 GB unified memory lets us run large models locally and test the full ROCm, Vulkan and NPU paths Lemonade is built for. It becomes our portable field node and a reference box for cross-OS testing. Every test we run on it becomes public documentation for the Lemonade community.</p>
-  </section>
-
-  <section class="links">
-    <h2>Links</h2>
-    <a href="https://pxd2.com/">pxd2.com</a>
-    <a href="/squawk/">Squawk</a>
-    <a href="https://github.com/PxD2">github.com/PxD2</a>
-    <a href="https://www.twitch.tv/pxd2games">twitch.tv/pxd2games</a>
-    <a href="https://www.youtube.com/@PXD2Games">YouTube · PXD2Games</a>
-    <a href="https://lemonade-server.ai/">Lemonade Server</a>
-    <a href="https://www.credly.com/badges/9ea9f057-b9c0-46b5-904d-3d4e2e06fd0a">ROCm credential</a>
   </section>
 </main>
 
-<footer>PXD2 · PO Box 514, Concho AZ 85924 · chad@pxd2.com · 928-457-6404</footer>
+<footer><div class="wrap"><img src="/assets/pxd2-logo.webp" alt="PXD2 Studios"><span>Squawk is open source by Chad Peters · PXD2. Lemonade is an open-source project by AMD.</span><span style="margin-left:auto">AMD, ROCm and the AMD Arrow logo are trademarks of Advanced Micro Devices, Inc.</span></div></footer>
 <script src="/assets/rocm-cert.js" data-pos="inline" defer></script>
 </body>
 </html>
