@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>PXD2 — Software as much as hardware</title>
+    <meta name="description" content="PXD2 in-house floor. Think tank. Alternative autonomous systems — first steel to mothball fleet refit. Walk the hall. Fund the stack." />
+    <meta name="theme-color" content="#000000" />
+    <link rel="canonical" href="https://pxd2.github.io/floor/" />
+    <meta property="og:type" content="website" />
+    <meta property="og:url" content="https://pxd2.github.io/" />
+    <meta property="og:title" content="PXD2 — The floor is open" />
+    <meta property="og:description" content="Software as much as hardware. First systems to mothball refit. Walk the hall." />
+    <meta property="og:image" content="https://pxd2.github.io/og.jpg" />
+    <script>
+      /* PXD2 Names: any case, trailing bits, or a name added to names.json before its folder is built */
+      (function () {
+        var seg = location.pathname.replace(/^\/+|\/+$/g, "").split("/")[0].toLowerCase();
+        if (!seg) return;
+        fetch("/names.json", { cache: "no-store" }).then(function (r) { return r.json(); }).then(function (reg) {
+          var e = reg.names && reg.names[seg];
+          if (e && e.to) location.replace(e.to + location.hash);
+        }).catch(function () {});
+      })();
+    </script>
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <script type="module" crossorigin src="/assets/index-D18w3Jts.js"></script>
+    <link rel="stylesheet" crossorigin href="/assets/index-BWL9SfPr.pxd2.css">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&family=Space+Grotesk:wght@500;600;700&display=swap">
+<style id="pxd2-scheme">
+/* pxd2.com scheme */
+body{font-family:Inter,system-ui,-apple-system,'Segoe UI',sans-serif}
+h1,h2,h3,h4{font-family:'Space Grotesk',Inter,system-ui,sans-serif}
+code,pre,kbd,samp{font-family:'JetBrains Mono',ui-monospace,Consolas,monospace}
+::selection{background:#e10600;color:#fff}
+.pxd2-topbar{display:flex;align-items:center;gap:14px;padding:10px 18px;background:#000;border-bottom:1px solid #2a2a2e;position:relative;z-index:50}
+.pxd2-topbar img{height:34px!important;width:auto!important;max-width:none!important;max-height:none!important;object-fit:contain!important;display:block;border:0!important;border-radius:0!important;margin:0!important}
+.pxd2-topbar a.home{margin-left:auto;color:#9a9ca3;text-decoration:none;font:600 12px/1 'JetBrains Mono',ui-monospace,Consolas,monospace;letter-spacing:.14em;text-transform:uppercase}
+.pxd2-topbar a.home:hover{color:#ff2b20}
+</style>
+</head>
+  <body><div class="pxd2-topbar"><a href="https://pxd2.com/" aria-label="PXD2 home"><img src="/assets/pxd2-logo.webp" alt="PXD2 Studios" height="34"></a><a class="home" href="https://pxd2.com/">pxd2.com</a></div>
+    <div id="app"></div>
+    <nav aria-label="PXD2 rooms" style="position:fixed;left:12px;bottom:12px;z-index:50;display:flex;gap:10px;flex-wrap:wrap;pointer-events:auto;font:600 11px/1 Inter,system-ui,-apple-system,'Segoe UI',sans-serif;letter-spacing:.22em;text-transform:uppercase">
+      <a href="/" style="color:#9a9ca3;text-decoration:none">Floor</a>
+      <a href="/company/" style="color:#9a9ca3;text-decoration:none">Company</a>
+      <a href="/sites/" style="color:#ff2b20;text-decoration:none">Sites</a>
+      <a href="/davidson/" style="color:#ff2b20;text-decoration:none">Davidson</a>
+      <a href="/hornet/" style="color:#e10600;text-decoration:none">Hornet</a>
+      <a href="/cad2/" style="color:#9a9ca3;text-decoration:none">Helix CAD</a>
+      <a href="/cad/" style="color:#9a9ca3;text-decoration:none">CAD v1</a>
+      <a href="/pxd2spaces/" style="color:#e10600;text-decoration:none">Makerspace</a>
+    </nav>
+  <script src="/assets/rocm-cert.js" data-pos="inline" defer></script>
+</body>
+</html>
