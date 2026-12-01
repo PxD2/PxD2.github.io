@@ -292,6 +292,15 @@ Answer out loud, or a whitelisted job on a Pi 5 / PC</div>
        Strix Halo laptops, Bizon AMD workstations and more AMD systems   <span style="color:var(--mute)">planned</span></div>
     <p class="sub" style="margin-top:14px"><b>Who does what:</b> TinyLlama on the Pi decides where each request goes, Qwen3 on Lemonade answers and builds, and Claude is the refiner at the top: when a job is too big for the local models, it takes their draft, fixes it and turns it into large work packages (&ldquo;big droplets&rdquo;) that the local layers then carry out. The everyday work stays local and free; the cloud only refines.</p>
     <p class="sub">If a layer can't finish a job, it hands it to the layer behind it, and the answer comes back to R6's handheld. Every layer speaks the same OpenAI-compatible API that Lemonade serves, so adding the next AMD machine is a join code, not a rewrite.</p>
+    <h3 style="margin:30px 0 12px;font-size:22px">Where R6 goes next</h3>
+    <table>
+      <tr><th>Step</th><th>What it does</th><th>Status</th></tr>
+      <tr><td>Wake on voice</td><td>The AiPi stays awake on a few milliwatts and wires to the Pi 5's power-wake line: say &ldquo;R6&rdquo; and the handheld wakes the brain</td><td><span class="status wip">wiring next</span></td></tr>
+      <tr><td>Power saving</td><td>The Pi sleeps until it's needed; the handheld keeps watch, so the droid runs longer on solar and battery</td><td><span class="status wip">next</span></td></tr>
+      <tr><td>Senses</td><td>Sensors and the equipment a machine needs (power, temperature, motion, battery and charge-controller readings) reported by voice and on the sit rep</td><td><span class="status ok">started</span> solar charge controller reads over Bluetooth</td></tr>
+      <tr><td>Reasoning droids</td><td>More droids built the same way: each one a prompter and a set of spare cores, so the fleet reasons in parallel and lends idle compute as sandboxes</td><td><span class="status wip">planned</span></td></tr>
+      <tr><td>LoRa fleet</td><td>A second ESP32 with LoRa in each droid and drone, linking the PXD2 fleet over miles with no internet</td><td><span class="status wip">planned</span></td></tr>
+    </table>
   </section>
 
   <section id="compat">
