@@ -85,7 +85,7 @@ footer .wrap{display:flex;flex-wrap:wrap;gap:16px;align-items:center}footer img{
       <a class="btn ghost" href="#demo">Watch the demo</a>
       <a class="btn ghost" href="#try">Set it up in 5 minutes</a>
     </div>
-    <p class="lede" style="margin-top:14px"><b>The Lemonade Stand</b> pools the machines you already own into <b>the Pitcher</b>: one shared pool of compute. Every PC, laptop or Pi running Lemonade double-clicks <b>Join Lemonade Stand</b>, types the hub's code and joins in seconds: no IP addresses, no port forwarding, no week of networking. Each answer is then voted across all of them, and when the votes disagree Squawk says so and can <b>look it up</b> in a locked-down reader before answering.</p>
+    <p class="lede" style="margin-top:14px"><b>The Lemonade Stand</b> pools the machines you already own into one shared pool of compute, and <b>Pitcher</b> (the new name for Squawk, the app on this page) is the task scheduler that pours the work out across it. Every PC, laptop or Pi running Lemonade double-clicks <b>Join Lemonade Stand</b>, types the hub's code and joins in seconds: no IP addresses, no port forwarding, no week of networking. Each answer is then voted across all of them, and when the votes disagree Squawk says so and can <b>look it up</b> in a locked-down reader before answering.</p>
     <p class="sub" style="margin-top:18px;margin-bottom:0">Squawk is the public, software-only edition of PXD2's ASTRO COMS. You don't need any PXD2 hardware, accounts or services: it runs entirely on your own computers and devices.</p>
     <div class="chips">
       <span>Open source · MIT License</span>
@@ -96,7 +96,7 @@ footer .wrap{display:flex;flex-wrap:wrap;gap:16px;align-items:center}footer img{
     <div class="stats">
       <div class="stat"><b>0.2&ndash;0.5 s</b><span>warm spoken answer, desktop GPU</span></div>
       <div class="stat"><b>103</b><span>automated tests, all passing</span></div>
-      <div class="stat"><b>4</b><span>machines poured into one Pitcher: 2 desktops, a Pi 5, a handheld</span></div>
+      <div class="stat"><b>4</b><span>machines in one Lemonade Stand: 2 desktops, a Pi 5, a handheld</span></div>
       <div class="stat"><b>$0</b><span>per question &mdash; models, voice and routing all local</span></div>
       <div class="stat"><b>100%</b><span>off-grid: built and run on solar in Concho, Arizona</span></div>
     </div>
@@ -268,13 +268,13 @@ Answer out loud, or a whitelisted job on a Pi 5 / PC</div>
     <div class="story">
       <div>
         <p class="sub"><b>R6-LIT</b> is the droid the whole system serves. His <b>brain is a Raspberry Pi 5</b>: always on, sipping solar power, running his own Squawk hub, his jobs and his small models, and watching over the house (machine health, network, solar and battery readings). <b>The AiPi Lite handheld is how we talk to him</b>: his voice, his ears and his face, with a screen that shows his answers as a paragraph and spins while he works.</p>
-        <p class="sub">You never talk to &ldquo;the Pi&rdquo; or &ldquo;the handheld.&rdquo; You say <b>&ldquo;R6, &hellip; over&rdquo;</b> and R6 answers, ending with &ldquo;Over.&rdquo; Behind him, the desktop GPUs in the Pitcher do the heavy thinking through Lemonade, so a $40 handheld and a Pi 5 act like one droid with a big brain behind it.</p>
+        <p class="sub">You never talk to &ldquo;the Pi&rdquo; or &ldquo;the handheld.&rdquo; You say <b>&ldquo;R6, &hellip; over&rdquo;</b> and R6 answers, ending with &ldquo;Over.&rdquo; Behind him, the desktop GPUs in the Lemonade Stand do the heavy thinking through Lemonade, so a $40 handheld and a Pi 5 act like one droid with a big brain behind it.</p>
       </div>
       <table>
         <tr><th>Part</th><th>Role</th></tr>
         <tr><td>Pi 5</td><td>The brain: hub, jobs, house watch, TinyLlama routing</td></tr>
         <tr><td>AiPi Lite</td><td>The voice and face: mic, speaker, screen</td></tr>
-        <tr><td>The Pitcher</td><td>The heavy thinking: desktop GPUs on Lemonade, cloud next</td></tr>
+        <tr><td>The Lemonade Stand</td><td>The heavy thinking: desktop GPUs on Lemonade, cloud next</td></tr>
         <tr><td>Link</td><td>USB and Wi-Fi today; Bluetooth to the Pi in test</td></tr>
       </table>
     </div>
@@ -292,15 +292,15 @@ Answer out loud, or a whitelisted job on a Pi 5 / PC</div>
        Strix Halo and more AMD systems   <span style="color:var(--mute)">planned</span></div>
     <p class="sub" style="margin-top:14px"><b>Who does what:</b> TinyLlama on the Pi decides where each request goes, Qwen3 on Lemonade answers and builds, and Claude is the refiner at the top: when a job is too big for the local models, it fixes their draft and plans the large runs we send to AMD Developer Cloud droplets. The everyday work stays local and free; the cloud only refines.</p>
     <p class="sub">If a layer can't finish a job, it hands it to the layer behind it, and the answer comes back to R6's handheld. Every layer speaks the same OpenAI-compatible API that Lemonade serves, so adding the next AMD machine is a join code, not a rewrite.</p>
-    <p class="sub" style="margin-top:18px"><b>The ambition:</b> a fleet of PXD2 droids and drones that think together. The AiPi's ESP32-S3 has light and deep sleep, so the handheld naps between words and wakes R6's Pi 5 brain on his name; both run longer on solar. Next come senses (power, temperature, motion, battery; the solar charge controller already reads over Bluetooth), then more reasoning droids that work as parallel prompters and lend their spare cores as sandboxes, linked over long-range radio where the internet doesn't reach, with AMD machines as the big brains behind them. Also on the way: an AI receptionist that answers and routes calls; a light AI over ham radio for licensed operators, sending COG number sentences in the clear from the published open codebook; and encrypted links from our AI systems on our own non-ham radios and networks, including flight-control links for our drones. Every one of them runs on the Pitcher, with more compute behind it in redundant layers: if one machine or link drops, the next layer picks up the work. The detailed roadmap is shared with AMD directly.</p>
+    <p class="sub" style="margin-top:18px"><b>The ambition:</b> a fleet of PXD2 droids and drones that think together. The AiPi's ESP32-S3 has light and deep sleep, so the handheld naps between words and wakes R6's Pi 5 brain on his name; both run longer on solar. Next come senses (power, temperature, motion, battery; the solar charge controller already reads over Bluetooth), then more reasoning droids that work as parallel prompters and lend their spare cores as sandboxes, linked over long-range radio where the internet doesn't reach, with AMD machines as the big brains behind them. Also on the way: an AI receptionist that answers and routes calls; a light AI over ham radio for licensed operators, sending COG number sentences in the clear from the published open codebook; and encrypted links from our AI systems on our own non-ham radios and networks, including flight-control links for our drones. Every one of them runs on the Lemonade Stand, scheduled by Pitcher, with more compute behind it in redundant layers: if one machine or link drops, the next layer picks up the work. The detailed roadmap is shared with AMD directly.</p>
   </section>
 
   <section id="compat">
     <div class="eyebrow">Compatibility is the point</div>
-    <h2>One Pitcher, every kind of machine</h2>
-    <p class="sub">Lemonade's promise is that the same app runs on whatever you own. The Pitcher proves it on a real mixed fleet today, and every machine we add next is AMD.</p>
+    <h2>One Lemonade Stand, every kind of machine</h2>
+    <p class="sub">Lemonade's promise is that the same app runs on whatever you own. The Lemonade Stand proves it on a real mixed fleet today, and every machine we add next is AMD.</p>
     <table>
-      <tr><th>Machine</th><th>Hardware</th><th>Its job in the Pitcher</th></tr>
+      <tr><th>Machine</th><th>Hardware</th><th>Its job in the Stand</th></tr>
       <tr><td>base1</td><td>AMD Ryzen 9850X3D &middot; RTX 5080 16 GB &middot; 32 GB DDR5-6000 &middot; Windows</td><td>Hub, routing, the big local models, firmware builds</td></tr>
       <tr><td>base2</td><td>Intel 270K, 24 cores &middot; RTX 5060 Ti 16 GB &middot; 32 GB DDR5-5600 &middot; Windows</td><td>Second voter in the stand, compiles and long jobs</td></tr>
       <tr><td>R6 edge</td><td>Raspberry Pi 5 (Arm) &middot; Linux</td><td>Always-on head: health checks, solar and battery readings, small models</td></tr>
@@ -309,7 +309,7 @@ Answer out loud, or a whitelisted job on a Pi 5 / PC</div>
       <tr><td><span class="status wip">next</span> AMD Developer Cloud</td><td>Instinct MI300X</td><td>The heavy lane and the published benchmarks, one command: <code>amd-run.sh</code></td></tr>
       <tr><td><span class="status wip">next</span> Radeon desktop</td><td>ROCm on Radeon</td><td>ROCm teaching station for the makerspace</td></tr>
     </table>
-    <p class="sub" style="margin-top:14px">AMD, Intel, Arm and ESP32 chips, two GPU makers, Windows and Linux, all in one Pitcher through Lemonade's OpenAI-compatible API, with no code changes between them.</p>
+    <p class="sub" style="margin-top:14px">AMD, Intel, Arm and ESP32 chips, two GPU makers, Windows and Linux, all in one Lemonade Stand through Lemonade's OpenAI-compatible API, with no code changes between them.</p>
   </section>
 
   <section id="measure">
