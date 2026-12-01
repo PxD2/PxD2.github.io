@@ -3,11 +3,11 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Squawk: one easy screen for local AI, on Lemonade</title>
-<meta name="description" content="Squawk is a simple push-to-talk app for Lemonade: talk to your local AI, computers and gadgets from one easy screen, with no internet. Open source.">
+<title>Pitcher: one easy screen for local AI, on Lemonade</title>
+<meta name="description" content="Pitcher is a simple push-to-talk app for Lemonade: talk to your local AI, computers and gadgets from one easy screen, with no internet. Open source.">
 <meta name="theme-color" content="#000000">
 <link rel="canonical" href="https://pxd2.github.io/squawk/">
-<meta property="og:title" content="Squawk: one easy screen for local AI">
+<meta property="og:title" content="Pitcher: one easy screen for local AI">
 <meta property="og:description" content="Hold a button, talk, and the right machine answers. Runs on Lemonade. Open source.">
 <meta property="og:url" content="https://pxd2.github.io/squawk/">
 <meta property="og:image" content="https://pxd2.github.io/pxd2com/og.jpg">
@@ -66,24 +66,24 @@ code,pre,kbd,samp{font-family:'JetBrains Mono',ui-monospace,Consolas,monospace}
   </nav>
 </header>
 <main>
-  <div class="kicker">Open source · v0.2.0 · runs on Lemonade · becoming <b>Pitcher</b>, the task scheduler for your Lemonade Stand</div>
-  <h1>SQUAWK</h1>
+  <div class="kicker">Open source · v0.2.0 · runs on Lemonade</div>
+  <h1>PITCHER</h1>
   <p class="lede">One easy screen for local AI and the machines and gadgets around you. Hold a button, talk, and the right machine answers out loud or runs the job you set up: a Pi 5, a PC or a big GPU, with no internet and no cloud.</p>
   <div class="btns">
-    <a class="btn primary" href="squawk-0.2.0.zip" download>Download squawk-0.2.0.zip</a>
+    <a class="btn primary" href="pitcher-0.2.0.zip" download>Download pitcher-0.2.0.zip</a>
     <a class="btn" href="https://github.com/PxD2/PxD2.github.io/tree/main/squawk">Read the source</a>
     <a class="btn" href="https://github.com/PxD2/PxD2.github.io/blob/main/squawk/README.md">Full guide</a>
   </div>
 
   <section>
     <h2>Built for R6-LIT, our droid</h2>
-    <p>Squawk was built to run R6-LIT. His <b>brain is a Raspberry Pi 5</b> (hub, jobs, house watch, small models) and the <b>AiPi Lite handheld is how we talk to him</b> (voice, ears and face). Say &ldquo;R6, &hellip; over&rdquo; and the two answer as one droid, with the desktop GPUs in the Lemonade Stand doing the heavy thinking on Lemonade. The same pieces work for your own droid, desk or house. <a href="/lemonade/#r6">More on R6-LIT</a>.</p>
+    <p>Pitcher was built to run R6-LIT. His <b>brain is a Raspberry Pi 5</b> (hub, jobs, house watch, small models) and the <b>AiPi Lite handheld is how we talk to him</b> (voice, ears and face). Say &ldquo;R6, &hellip; over&rdquo; and the two answer as one droid, with the desktop GPUs in the Lemonade Stand doing the heavy thinking on Lemonade. The same pieces work for your own droid, desk or house. <a href="/lemonade/#r6">More on R6-LIT</a>.</p>
   </section>
 
   <section>
     <h2>What it adds to Lemonade</h2>
     <table>
-      <tr><th>Today's local AI setup</th><th>Squawk on Lemonade</th></tr>
+      <tr><th>Today's local AI setup</th><th>Pitcher on Lemonade</th></tr>
       <tr><td>One server, one desk</td><td>A fleet: ESP32 handhelds, Pi 5 nodes, GPU workstations, datacenter GPUs</td></tr>
       <tr><td>Needs the internet</td><td>Works on a local network with no internet</td></tr>
       <tr><td>If the box goes down, it's down</td><td>Live health checks and automatic failover to the next machine</td></tr>
@@ -99,8 +99,8 @@ code,pre,kbd,samp{font-family:'JetBrains Mono',ui-monospace,Consolas,monospace}
     <div class="grid">
       <div class="card"><h3>Fleet hub</h3><p>Finds Lemonade servers, checks their health, routes each job to the best live machine and fails over when one drops. Python standard library only: Windows, Linux, macOS, Pi.</p></div>
       <div class="card"><h3>Push-to-talk UI</h3><p>Hold the button or the space bar. Lemonade Whisper hears you, Lemonade Kokoro answers. Fleet and power panels built in.</p></div>
-      <div class="card"><h3>Jobs on any machine</h3><p>A Squawk Agent on a Pi 5 runs only the jobs in its own local file. Say "run the backup on pi5". Risky jobs wait for a spoken "confirm".</p></div>
-      <div class="card"><h3>Handhelds</h3><p>Turns the AiPi Lite and other xiaozhi-esp32 boards into Squawk handhelds: push-to-talk or hands-free, Opus audio both ways, no vendor cloud.</p></div>
+      <div class="card"><h3>Jobs on any machine</h3><p>A Pitcher Agent on a Pi 5 runs only the jobs in its own local file. Say "run the backup on pi5". Risky jobs wait for a spoken "confirm".</p></div>
+      <div class="card"><h3>Handhelds</h3><p>Turns the AiPi Lite and other xiaozhi-esp32 boards into Pitcher handhelds: push-to-talk or hands-free, Opus audio both ways, no vendor cloud.</p></div>
       <div class="card"><h3>Bluetooth Tags</h3><p>Coin-cell buttons far below ESP32 level broadcast five bytes to run a job. Signed, replay-proof, and never allowed to run confirm-only jobs.</p></div>
       <div class="card"><h3>Speed and energy bench</h3><p><code>python -m squawk.bench</code> runs the same prompts on every node and model and writes a publishable table: tokens per second and tokens per watt-hour from your own meter.</p></div>
       <div class="card"><h3>Easy for anyone</h3><p>One click to start on Windows, macOS, Linux or a Raspberry Pi. No terminal, no accounts, no cloud. Big button, plain answers.</p></div>
@@ -110,12 +110,12 @@ code,pre,kbd,samp{font-family:'JetBrains Mono',ui-monospace,Consolas,monospace}
   <section>
     <h2>Run it in a minute</h2>
 <pre>1. Start Lemonade and load a chat model (for voice: Whisper-Base and kokoro-v1)
-2. Unzip squawk-0.2.0.zip and double-click:
-     Windows        Start Squawk.bat
-     macOS          Start Squawk.command
-     Linux / Pi     install-squawk.pxd2   (adds Squawk to your app menu)
-3. The page opens. Hold SQUAWK and talk.</pre>
-    <p>Add more Lemonade machines in the page, or let Squawk look for them: <code>python -m squawk --scan 192.168.1</code>. Tested by 78 automated tests: <code>python -m unittest</code>. Pool more machines with no setup: double-click <b>Join Lemonade Stand</b> on each one and type the code from the Squawk page. First time on real hardware? Follow the <a href="https://github.com/PxD2/PxD2.github.io/blob/main/squawk/DEMO.md">real-run checklist</a>.</p>
+2. Unzip pitcher-0.2.0.zip and double-click:
+     Windows        Start Pitcher.bat
+     macOS          Start Pitcher.command
+     Linux / Pi     install-pitcher.pxd2   (adds Pitcher to your app menu)
+3. The page opens. Hold PITCHER and talk.</pre>
+    <p>Add more Lemonade machines in the page, or let Pitcher look for them: <code>python -m squawk --scan 192.168.1</code>. Tested by 78 automated tests: <code>python -m unittest</code>. Pool more machines with no setup: double-click <b>Join Lemonade Stand</b> on each one and type the code from the Pitcher page. First time on real hardware? Follow the <a href="https://github.com/PxD2/PxD2.github.io/blob/main/squawk/DEMO.md">real-run checklist</a>.</p>
   </section>
 
   <section>
@@ -123,7 +123,7 @@ code,pre,kbd,samp{font-family:'JetBrains Mono',ui-monospace,Consolas,monospace}
     <p>Open source under the <b>MIT License</b>. Use it, change it and share it, including commercially. See <a href="https://github.com/PxD2/PxD2.github.io/blob/main/squawk/LICENSE">LICENSE</a> and the <a href="https://github.com/PxD2/PxD2.github.io/blob/main/squawk/ROADMAP.md">roadmap</a>.</p>
   </section>
 </main>
-<footer>Squawk · created by Chad Peters · PXD2 · built and run off grid on solar</footer>
+<footer>Pitcher · created by Chad Peters · PXD2 · built and run off grid on solar</footer>
 <script src="/assets/rocm-cert.js" data-pos="inline" defer></script>
 </body>
 </html>

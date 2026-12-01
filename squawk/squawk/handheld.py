@@ -146,7 +146,7 @@ def main(argv=None) -> int:
         ok, info = hub_reachable(ip, a.hub_port)
         print(f"Squawk at {ota_url(ip, a.hub_port)}: {'reachable' if ok else 'NOT reachable'} ({info})")
         if not ok:
-            print("Start Squawk with:  python -m squawk --bind 0.0.0.0   and allow TCP", a.hub_port, "on this network.")
+            print("Start Pitcher with:  python -m squawk --bind 0.0.0.0   and allow TCP", a.hub_port, "on this network.")
         return 0 if ok else 1
 
     port = a.port or find_port()

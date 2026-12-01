@@ -3,11 +3,11 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Flash an AiPi Lite for Squawk</title>
-<meta name="description" content="Squawk is a simple push-to-talk app for Lemonade: talk to your local AI, computers and gadgets from one easy screen, with no internet. Open source.">
+<title>Flash an AiPi Lite for Pitcher</title>
+<meta name="description" content="Pitcher is a simple push-to-talk app for Lemonade: talk to your local AI, computers and gadgets from one easy screen, with no internet. Open source.">
 <meta name="theme-color" content="#000000">
 <link rel="canonical" href="https://pxd2.github.io/squawk/flash/">
-<meta property="og:title" content="Squawk: one easy screen for local AI">
+<meta property="og:title" content="Pitcher: one easy screen for local AI">
 <meta property="og:description" content="Hold a button, talk, and the right machine answers. Runs on Lemonade. Open source.">
 <meta property="og:url" content="https://pxd2.github.io/squawk/">
 <meta property="og:image" content="https://pxd2.github.io/pxd2com/og.jpg">
@@ -69,9 +69,9 @@ code,pre,kbd,samp{font-family:'JetBrains Mono',ui-monospace,Consolas,monospace}
 </header>
 <main class="wrap">
   <section style="border-top:0">
-    <div class="kicker">Squawk · handheld</div>
-    <h1>Flash an AiPi Lite for Squawk</h1>
-    <p class="lede">Turn a $10 AiPi Lite (ESP32-S3) into a push-to-talk handheld for your own Lemonade. Plug it in, press the button, pick its port. Your Wi-Fi and your Squawk are set on the handheld afterwards, by you. This page never asks for them.</p>
+    <div class="kicker">Pitcher · handheld</div>
+    <h1>Flash an AiPi Lite for Pitcher</h1>
+    <p class="lede">Turn a $10 AiPi Lite (ESP32-S3) into a push-to-talk handheld for your own Lemonade. Plug it in, press the button, pick its port. Your Wi-Fi and your Pitcher are set on the handheld afterwards, by you. This page never asks for them.</p>
     <esp-web-install-button manifest="manifest.json">
       <button slot="activate" class="btn primary">Connect and flash</button>
       <span slot="unsupported">This browser can't reach USB devices. Use Chrome or Edge on a computer, or the <a href="#python">one-click tool</a>.</span>
@@ -86,19 +86,19 @@ code,pre,kbd,samp{font-family:'JetBrains Mono',ui-monospace,Consolas,monospace}
   <section>
     <h2>Then set it up (about a minute)</h2>
     <ol>
-      <li>Start Squawk so the network can reach it: <code>python -m squawk --bind 0.0.0.0</code>. On Windows, run <b>Allow Lemonade Stand.bat</b> once.</li>
+      <li>Start Pitcher so the network can reach it: <code>python -m squawk --bind 0.0.0.0</code>. On Windows, run <b>Allow Lemonade Stand.bat</b> once.</li>
       <li>The handheld shows a setup hotspot named like <b>Xiaozhi-XXXX</b>. Join it from your phone with mobile data off, and open <code>http://192.168.4.1</code>.</li>
-      <li><b>First</b> open the Advanced tab and set the OTA URL to your Squawk: <code>http://&lt;your-computer&gt;:8650/xiaozhi/ota/</code>. Without it the stock firmware calls its vendor's cloud.</li>
-      <li>Then pick <b>your</b> Wi-Fi and type <b>your</b> password. The handheld restarts and talks to Squawk.</li>
+      <li><b>First</b> open the Advanced tab and set the OTA URL to your Pitcher: <code>http://&lt;your-computer&gt;:8650/xiaozhi/ota/</code>. Without it the stock firmware calls its vendor's cloud.</li>
+      <li>Then pick <b>your</b> Wi-Fi and type <b>your</b> password. The handheld restarts and talks to Pitcher.</li>
     </ol>
     <p><code>python -m squawk.handheld hub</code> prints the exact OTA address for your computer and checks the handheld can reach it.</p>
   </section>
   <section id="python">
     <h2>One-click tool, with backup</h2>
-    <p>In the Squawk download: double-click <b>Flash AiPi Handheld.bat</b> (Windows) or <b>Flash AiPi Handheld.command</b> (macOS), or run <code>python -m squawk.handheld flash</code>. It finds the handheld, saves a full 16 MB backup, checks the firmware hash, writes it and prints your setup steps. Nothing from your computer is copied onto the handheld. Undo any time with <code>python -m squawk.handheld restore &lt;backup&gt;</code>.</p>
+    <p>In the Pitcher download: double-click <b>Flash AiPi Handheld.bat</b> (Windows) or <b>Flash AiPi Handheld.command</b> (macOS), or run <code>python -m squawk.handheld flash</code>. It finds the handheld, saves a full 16 MB backup, checks the firmware hash, writes it and prints your setup steps. Nothing from your computer is copied onto the handheld. Undo any time with <code>python -m squawk.handheld restore &lt;backup&gt;</code>.</p>
     <p class="mute">Not found on USB? Use a data USB-C cable (not charge-only), or hold the AiPi's button while plugging it in.</p>
   </section>
 </main>
-<footer>Squawk · created by Chad Peters · PXD2 · xiaozhi-esp32 © its authors, MIT</footer>
+<footer>Pitcher · created by Chad Peters · PXD2 · xiaozhi-esp32 © its authors, MIT</footer>
 </body>
 </html>

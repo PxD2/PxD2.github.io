@@ -1,16 +1,16 @@
 <p align="center"><img src="squawk/web/pxd2-logo.webp" alt="PXD2" height="56"></p>
 
-# Squawk · The Lemonade Stand
+# Pitcher · The Lemonade Stand
 
 **One easy screen for local AI and the machines and gadgets around you, on [Lemonade](https://lemonade-server.ai/).**
 
-Squawk is the public, software-only edition of PXD2's ASTRO COMS: no PXD2 hardware, accounts or services needed. It runs entirely on your own computers and devices.
+Pitcher is the public, software-only edition of PXD2's ASTRO COMS: no PXD2 hardware, accounts or services needed. It runs entirely on your own computers and devices.
 
-Squawk is a simple push-to-talk app. Hold the button (or a $10 handheld, or a Bluetooth button), say what you
+Pitcher is a simple push-to-talk app. Hold the button (or a $10 handheld, or a Bluetooth button), say what you
 want, and the right machine answers out loud or runs the job you set up. It works on a home or classroom
 network with no internet, and keeps working when one machine goes down.
 
-| Today's local AI setup | Squawk on Lemonade |
+| Today's local AI setup | Pitcher on Lemonade |
 |---|---|
 | One server, one desk | A fleet: ESP32 handhelds, Pi 5 nodes, GPU workstations, datacenter GPUs |
 | A week of networking to pool machines | **The Lemonade Stand:** each machine double-clicks Join and types a code. No addresses, no port forwarding |
@@ -26,10 +26,10 @@ network with no internet, and keeps working when one machine goes down.
 
 Needs Python 3.10+ and nothing else. No packages to install.
 
-Download [squawk-0.2.0.zip](https://pxd2.github.io/squawk/squawk-0.2.0.zip) and unzip it.
+Download [pitcher-0.2.0.zip](https://pxd2.github.io/squawk/pitcher-0.2.0.zip) and unzip it.
 
-**One click:** Windows, double-click `Start Squawk.bat`. macOS, `Start Squawk.command`. Linux and Raspberry Pi,
-double-click `install-squawk.pxd2` once (it adds Squawk to your app menu and desktop; add `--autostart` to start it
+**One click:** Windows, double-click `Start Pitcher.bat`. macOS, `Start Pitcher.command`. Linux and Raspberry Pi,
+double-click `install-pitcher.pxd2` once (it adds Pitcher to your app menu and desktop; add `--autostart` to start it
 at login). Or from a terminal in the folder:
 
 1. Start [Lemonade](https://lemonade-server.ai/) on one or more machines and load a chat model.
@@ -43,7 +43,7 @@ at login). Or from a terminal in the folder:
 3. Open `http://localhost:8650` and hold **SQUAWK** (or the space bar) to talk.
 
 The first run writes a starter config to `~/.squawk.json`. Add your Lemonade machines there, or use
-**Add node** in the page, or let Squawk look for them:
+**Add node** in the page, or let Pitcher look for them:
 
 ```
 python -m squawk --scan 192.168.1       # probes .1–.254 on port 13305
@@ -68,7 +68,7 @@ Devices send the key in an `X-Squawk-Key` header.
 
 No IP addresses, no port forwarding, no networking week.
 
-1. Start Squawk on the machine you'll talk to. The page shows a **stand code** like `K7QM-2RXT`.
+1. Start Pitcher on the machine you'll talk to. The page shows a **stand code** like `K7QM-2RXT`.
 2. On every other machine with a GPU or NPU: start Lemonade so the network can reach it
    (`lemonade-server serve --host 0.0.0.0`), then double-click **Join Lemonade Stand**
    (`Join Lemonade Stand.bat` on Windows, `.command` on macOS, "Join Lemonade Stand" in the Linux/Pi app menu)
@@ -93,15 +93,15 @@ home or a cloud GPU (for example an AMD Developer Cloud MI300X), open an SSH tun
 the tunnel's local address as a node; the traffic stays encrypted and nothing is exposed to the internet:
 
 ```
-ssh -N -L 13306:127.0.0.1:13305 you@your-cloud-box      # then, in Squawk: Add node -> http://127.0.0.1:13306/api/v1
+ssh -N -L 13306:127.0.0.1:13305 you@your-cloud-box      # then, in Pitcher: Add node -> http://127.0.0.1:13306/api/v1
 ```
 
 It then votes, fails over and reports like any other machine in the stand.
 
-## Look it up: the follow-up when Squawk isn't sure
+## Look it up: the follow-up when Pitcher isn't sure
 
-Each answer is asked three times, spread across your machines. If the three agree, Squawk answers. If not, it
-says it isn't sure and offers to check: say **"look it up"** (or ask **"look up ..."**). Squawk then reads a
+Each answer is asked three times, spread across your machines. If the three agree, Pitcher answers. If not, it
+says it isn't sure and offers to check: say **"look it up"** (or ask **"look up ..."**). Pitcher then reads a
 trusted source in a sandboxed reader and answers from it, naming the source.
 
 The reader only opens `https` pages on an allowlist (default: `en.wikipedia.org`, redirects included), resolves
@@ -116,7 +116,7 @@ file to forget, or set `"remember_facts": false`.
 
 ## Jobs: run your workflows by voice, from anywhere on the network
 
-Put a **Squawk Agent** on any machine (a Pi 5, a workstation, a server). It runs only the jobs written in its own
+Put a **Pitcher Agent** on any machine (a Pi 5, a workstation, a server). It runs only the jobs written in its own
 local file: the hub sends a job *name*, never a command.
 
 ```
@@ -135,15 +135,15 @@ python -m squawk.agent --jobs ~/.squawk-jobs.json --bind 0.0.0.0
 ```
 
 Add the agent to the hub config: `"agents": [{"name": "pi5", "url": "http://pi5.local:8651", "key": "a-long-random-key"}]`.
-Then say "run the backup on pi5". Squawk matches the job by its words, or asks a small model to pick from the list,
+Then say "run the backup on pi5". Pitcher matches the job by its words, or asks a small model to pick from the list,
 runs it, and reads back the result. Jobs marked `confirm` wait for a spoken "confirm" from the same device within
 60 seconds.
 
 ## Handhelds: AiPi Lite and other xiaozhi-esp32 devices
 
-Squawk speaks the device protocol of the open-source [xiaozhi-esp32](https://github.com/78/xiaozhi-esp32)
-firmware, so an AiPi Lite (or any of the dozens of ESP32-S3 boards that firmware supports) becomes a Squawk
-handheld: you talk, Lemonade transcribes, Squawk runs a job or answers, and the reply plays on the device. Push-to-talk
+Pitcher speaks the device protocol of the open-source [xiaozhi-esp32](https://github.com/78/xiaozhi-esp32)
+firmware, so an AiPi Lite (or any of the dozens of ESP32-S3 boards that firmware supports) becomes a Pitcher
+handheld: you talk, Lemonade transcribes, Pitcher runs a job or answers, and the reply plays on the device. Push-to-talk
 and hands-free both work. Nothing goes to a vendor cloud.
 
 **Flash it in one step.** Plug the AiPi into your computer with a data USB-C cable and double-click
@@ -154,7 +154,7 @@ official MIT-licensed xiaozhi-esp32 v2.6.0 build for `xorigin/aipi-lite`, and pr
 your computer is copied onto the handheld. Undo: `python -m squawk.handheld restore <backup>`. Or flash from Chrome
 or Edge with no install at **https://pxd2.github.io/squawk/flash/** (no backup there).
 
-1. Start Squawk on the network: `python -m squawk --bind 0.0.0.0` (Windows: run **Allow Lemonade Stand.bat** once).
+1. Start Pitcher on the network: `python -m squawk --bind 0.0.0.0` (Windows: run **Allow Lemonade Stand.bat** once).
    `python -m squawk.handheld hub` prints your OTA address and checks the handheld can reach it.
 2. Join the handheld's **Xiaozhi-XXXX** hotspot from a phone (mobile data off) and open `http://192.168.4.1`.
 3. **First** set Advanced → OTA URL to `http://<hub-host>:8650/xiaozhi/ota/`, **then** pick your own Wi-Fi and save.
@@ -168,7 +168,7 @@ or Edge with no install at **https://pxd2.github.io/squawk/flash/** (no backup t
 The hub needs `libopus` (Raspberry Pi OS and most Linux systems have it; elsewhere install `libopus0` or put the
 Opus library on the path; on Windows, put `opus.dll` or `libopus-0.x64.dll` in the `squawk` folder). The device's spoken "confirm" works for jobs, tied to that device.
 
-## Squawk Tags: Bluetooth buttons far below ESP32 level
+## Pitcher Tags: Bluetooth buttons far below ESP32 level
 
 A coin-cell BLE button or an nRF52 sensor only has to broadcast five bytes. A Pi running the relay hears it and
 runs the mapped job.
@@ -209,7 +209,7 @@ is scored right, flagged, couldn't-confirm, or **wrong and sure**. `truth.md` le
 best mode is at least 96% right with zero wrong-and-sure (change it with `--target`).
 
 It writes `truth.json` (every answer, so anyone can re-score it) and `truth-train.jsonl`: every answer a source
-confirmed, as chat pairs a local model can be fine-tuned on. Until the models know these facts on their own, Squawk
+confirmed, as chat pairs a local model can be fine-tuned on. Until the models know these facts on their own, Pitcher
 keeps them right by checking a source and remembering what it confirmed.
 
 ### On AMD hardware in one command
@@ -228,10 +228,10 @@ bench and the truth bench and leaves everything in one `results-<host>-<date>/` 
 ```
 python -m squawk.radio pack "battery at 40 percent"     # 14 bytes on air; far side hears "Battery at 40 percent."
 python -m squawk.radio send "on my way" --port COM5      # through any Meshtastic node on USB (pip install meshtastic)
-python -m squawk.radio listen --speak                   # say what arrives, in Squawk's Kokoro voice
+python -m squawk.radio listen --speak                   # say what arrives, in Pitcher's Kokoro voice
 ```
 
-LoRa carries about 237 bytes a packet, slowly, so Squawk sends **numbers, not words**. Both ends keep the same
+LoRa carries about 237 bytes a packet, slowly, so Pitcher sends **numbers, not words**. Both ends keep the same
 *book* of numbered sentences (with the phrasings that mean each one, and number slots for things like battery
 percent). A spoken line becomes an id plus its numbers, 13 to 16 bytes; the receiver expands it from its copy and
 speaks it. Each frame names its book by CRC-32 and is refused if the books differ. The frame format (WRB1) is the
@@ -239,9 +239,9 @@ open one from encyc-lex, so either side can read the other's frames. A general b
 
 ## Relay: hand a message to another assistant and hear its answer
 
-Say **"ask the assistant …"** (your own trigger words) and Squawk drops the message as a small JSON file in a folder
+Say **"ask the assistant …"** (your own trigger words) and Pitcher drops the message as a small JSON file in a folder
 another agent watches (a desktop assistant with a file-queue tool, a script, anything). When a reply file comes back
-addressed to Squawk, it is spoken on the handheld, right away if it is connected or the next time it wakes. Ask
+addressed to Pitcher, it is spoken on the handheld, right away if it is connected or the next time it wakes. Ask
 "any new messages?" any time. The files are the whole interface; nothing else is sent anywhere.
 
 ```json
@@ -249,12 +249,12 @@ addressed to Squawk, it is spoken on the handheld, right away if it is connected
           "triggers": ["ask the assistant", "tell the assistant"]}
 ```
 
-Settings that belong to one install only (relay folders, agents and keys) can go in `local.json` next to Squawk;
+Settings that belong to one install only (relay folders, agents and keys) can go in `local.json` next to Pitcher;
 it is read after your config and never shipped.
 
 ## Workshop: real work by the offline models, by voice
 
-Say **"workshop: write the patrol spec for the training map"** and the offline models do it: Squawk picks the project
+Say **"workshop: write the patrol spec for the training map"** and the offline models do it: Pitcher picks the project
 from your notes (`CUE - <project>.md` primers plus the library), picks a model by the kind of work (a coder for code,
 a bigger model for writing, the biggest for "think hard"), runs it on whichever machine is free **and has room on its
 GPU** (it never spills a model onto the CPU), and saves the finished work as a Markdown note. The handheld reads back a
@@ -278,7 +278,7 @@ spinner and it says "Working." when an answer takes more than a couple of second
 - **"help"**: what this hub can really do, out loud.
 - **"sit rep"** or **/sitrep**: every link (handheld USB or Wi-Fi, each model server with its GPU memory, workshop
   machines, jobs agents, the relay) with a green/amber/red light, what is running and waiting, and a live feed of
-  what was heard, what answered it and how many milliseconds it took. Every Squawk process on a computer writes to
+  what was heard, what answered it and how many milliseconds it took. Every Pitcher process on a computer writes to
   one feed, so the page shows the whole picture.
 
 ## Modes
@@ -288,7 +288,7 @@ spinner and it says "Working." when an answer takes more than a couple of second
 
 ## Job sizes
 
-Squawk reads model sizes from their names (`Qwen3-14B-GGUF` is 14B) and routes:
+Pitcher reads model sizes from their names (`Qwen3-14B-GGUF` is 14B) and routes:
 **small** under 4.5B, **medium** 4.5–16B, **large** 16B and up. If the best machine fails, the job moves to
 the next one and the failed machine is marked offline until it answers a health check again.
 
@@ -315,12 +315,12 @@ The tests run a mock fleet (an edge node, a workstation and a GPU server) and ch
 both formats, the hub key, the energy math, the agent's safety rules, spoken confirmation, the Tag wire format, Stand beacons, GPU telemetry, the
 look-it-up guards and the truth-bench scoring.
 
-See [ROADMAP.md](ROADMAP.md) for where Squawk is going.
+See [ROADMAP.md](ROADMAP.md) for where Pitcher is going.
 
 ## License
 
 MIT. See [LICENSE](LICENSE).
 
-"Squawk" and the PXD2 logo are trademarks; see [TRADEMARKS.md](TRADEMARKS.md). Contributions: [CONTRIBUTING.md](CONTRIBUTING.md).
+"Pitcher" and the PXD2 logo are trademarks; see [TRADEMARKS.md](TRADEMARKS.md). Contributions: [CONTRIBUTING.md](CONTRIBUTING.md).
 
 Created by Chad Peters · PXD2.

@@ -1,13 +1,13 @@
 #!/bin/sh
-# Squawk installer for Linux and Raspberry Pi OS (.pxd2). Double-click it (choose "Run"), or run it once.
-# Installs into your home folder only, adds Squawk to the app menu and the desktop, and can start it at login.
+# Pitcher installer for Linux and Raspberry Pi OS (.pxd2). Double-click it (choose "Run"), or run it once.
+# Installs into your home folder only, adds Pitcher to the app menu and the desktop, and can start it at login.
 set -e
 SRC="$(cd "$(dirname "$0")" && pwd)"
 DEST="$HOME/.local/share/squawk"
 APPS="$HOME/.local/share/applications"
-say() { if command -v zenity >/dev/null 2>&1; then zenity --info --title="Squawk" --text="$1" 2>/dev/null || true; else echo "$1"; fi; }
+say() { if command -v zenity >/dev/null 2>&1; then zenity --info --title="Pitcher" --text="$1" 2>/dev/null || true; else echo "$1"; fi; }
 
-if ! command -v python3 >/dev/null 2>&1; then say "Squawk needs Python 3. Install it with your software center, then run this again."; exit 1; fi
+if ! command -v python3 >/dev/null 2>&1; then say "Pitcher needs Python 3. Install it with your software center, then run this again."; exit 1; fi
 mkdir -p "$DEST" "$APPS"
 cp -r "$SRC/squawk" "$SRC/LICENSE" "$SRC/README.md" "$DEST/"
 cp "$SRC/squawk/web/pxd2-logo.webp" "$DEST/icon.webp"
@@ -18,11 +18,11 @@ cd "$DEST" && exec python3 -m squawk --open "\$@"
 EOS
 chmod +x "$DEST/start-squawk.sh"
 
-# The Lemonade Stand: a menu entry that lets this machine help another Squawk hub (asks for the stand code)
+# The Lemonade Stand: a menu entry that lets this machine help another Pitcher hub (asks for the stand code)
 cat > "$DEST/join-stand.sh" <<EOS
 #!/bin/sh
 cd "$DEST"
-CODE="\$(zenity --entry --title='Join Lemonade Stand' --text='Stand code from the Squawk page:' 2>/dev/null)"
+CODE="\$(zenity --entry --title='Join Lemonade Stand' --text='Stand code from the Pitcher page:' 2>/dev/null)"
 exec python3 -m squawk.stand join \${CODE:+--code "\$CODE"}
 EOS
 chmod +x "$DEST/join-stand.sh"
@@ -30,7 +30,7 @@ cat > "$APPS/join-lemonade-stand.desktop" <<EOS
 [Desktop Entry]
 Type=Application
 Name=Join Lemonade Stand
-Comment=Let this machine's Lemonade help a Squawk hub on your network
+Comment=Let this machine's Lemonade help a Pitcher hub on your network
 Exec=$DEST/join-stand.sh
 Icon=$DEST/icon.webp
 Terminal=true
@@ -40,7 +40,7 @@ EOS
 cat > "$APPS/squawk.desktop" <<EOS
 [Desktop Entry]
 Type=Application
-Name=Squawk
+Name=Pitcher
 Comment=Push-to-talk local AI for your fleet (Lemonade)
 Exec=$DEST/start-squawk.sh
 Icon=$DEST/icon.webp
@@ -56,7 +56,7 @@ if [ "${1:-}" = "--autostart" ]; then
   mkdir -p "$HOME/.config/systemd/user"
   cat > "$HOME/.config/systemd/user/squawk.service" <<EOS
 [Unit]
-Description=Squawk hub
+Description=Pitcher hub
 After=network-online.target
 [Service]
 WorkingDirectory=$DEST
@@ -68,4 +68,4 @@ EOS
   systemctl --user daemon-reload && systemctl --user enable --now squawk.service
 fi
 command -v opusenc >/dev/null 2>&1 || [ -e /usr/lib/*/libopus.so.0 ] || say "Tip: for AiPi Lite handhelds, install the Opus library (package libopus0)."
-say "Squawk is installed. Open it from your app menu or the desktop icon."
+say "Pitcher is installed. Open it from your app menu or the desktop icon."

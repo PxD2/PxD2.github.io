@@ -1,9 +1,9 @@
-# Contributing to Squawk
+# Contributing to Pitcher
 
 Thank you for helping. A few things keep the project healthy for the long run.
 
 ## License of contributions
-Squawk is MIT licensed. By opening a pull request you confirm you wrote the contribution or have the right
+Pitcher is MIT licensed. By opening a pull request you confirm you wrote the contribution or have the right
 to submit it, and you agree it is published under the MIT License.
 
 ## How to contribute

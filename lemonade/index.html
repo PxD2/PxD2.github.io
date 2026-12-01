@@ -3,13 +3,13 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>The Lemonade Stand · Squawk on Lemonade · PXD2 · AMD Lemonade Developer Challenge</title>
-<meta name="description" content="Squawk: push-to-talk for local AI on AMD Lemonade. Talk from a browser, a $10 ESP32 handheld or a Bluetooth button. Whisper in, Kokoro out, no cloud. Open source by PXD2.">
+<title>The Lemonade Stand · Pitcher on Lemonade · PXD2 · AMD Lemonade Developer Challenge</title>
+<meta name="description" content="Pitcher: the task scheduler and push-to-talk for local AI on AMD Lemonade. Talk from a browser, a $10 ESP32 handheld or a Bluetooth button. Whisper in, Kokoro out, no cloud. Open source by PXD2.">
 <meta name="theme-color" content="#000000">
 <link rel="canonical" href="https://pxd2.github.io/lemonade/">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://pxd2.github.io/lemonade/">
-<meta property="og:title" content="Squawk on Lemonade: talk to your local AI from anything">
+<meta property="og:title" content="Pitcher on Lemonade: talk to your local AI from anything">
 <meta property="og:description" content="Push-to-talk for local AI on AMD Lemonade, from a browser, a $10 handheld or a Bluetooth button. Open source.">
 <meta property="og:image" content="https://pxd2.github.io/certs/img/amd-rocm-certified-associate.png">
 <link rel="icon" type="image/svg+xml" href="/favicon.svg">
@@ -71,22 +71,22 @@ footer .wrap{display:flex;flex-wrap:wrap;gap:16px;align-items:center}footer img{
 <body>
 <header class="top"><div class="wrap">
   <a href="https://pxd2.com/" aria-label="PXD2 home"><img src="/assets/pxd2-logo.webp" alt="PXD2 Studios"></a>
-  <nav><a href="/squawk/">Squawk</a><a href="#r6">R6-LIT</a><a href="#fleet">How it fits</a><a href="#run">Real run</a><a href="#truth">Truth bench</a><a href="#next">Status</a><a href="#try">Try it</a><a href="/certs/">Certs</a><a href="https://github.com/PxD2">GitHub</a></nav>
+  <nav><a href="/squawk/">Pitcher</a><a href="#r6">R6-LIT</a><a href="#fleet">How it fits</a><a href="#run">Real run</a><a href="#truth">Truth bench</a><a href="#next">Status</a><a href="#try">Try it</a><a href="/certs/">Certs</a><a href="https://github.com/PxD2">GitHub</a></nav>
 </div></header>
 
 <main class="wrap">
   <section class="hero" style="border-top:0">
     <div class="eyebrow">The Lemonade Stand · AMD Lemonade Developer Challenge · PXD2</div>
     <h1>Talk to your local AI<br><span>from anything.</span></h1>
-    <p class="lede"><b>Squawk</b> is push-to-talk for <a href="https://lemonade-server.ai/">Lemonade</a>. Hold a button in a browser, on a $10 ESP32 handheld or on a Bluetooth tag. Lemonade hears you with Whisper, thinks with your local model and answers out loud with Kokoro. No cloud, no account, no monthly bill.</p>
+    <p class="lede"><b>Pitcher</b> is the task scheduler and push-to-talk for <a href="https://lemonade-server.ai/">Lemonade</a>. Hold a button in a browser, on a $10 ESP32 handheld or on a Bluetooth tag. Lemonade hears you with Whisper, thinks with your local model and answers out loud with Kokoro. No cloud, no account, no monthly bill.</p>
     <div class="btns">
-      <a class="btn" href="/squawk/squawk-0.2.0.zip">Download Squawk 0.2</a>
+      <a class="btn" href="/squawk/pitcher-0.2.0.zip">Download Pitcher 0.2</a>
       <a class="btn ghost" href="https://github.com/PxD2/PxD2.github.io/tree/main/squawk">Read the source</a>
       <a class="btn ghost" href="#demo">Watch the demo</a>
       <a class="btn ghost" href="#try">Set it up in 5 minutes</a>
     </div>
-    <p class="lede" style="margin-top:14px"><b>The Lemonade Stand</b> pools the machines you already own into one shared pool of compute, and <b>Pitcher</b> (the new name for Squawk, the app on this page) is the task scheduler that pours the work out across it. Every PC, laptop or Pi running Lemonade double-clicks <b>Join Lemonade Stand</b>, types the hub's code and joins in seconds: no IP addresses, no port forwarding, no week of networking. Each answer is then voted across all of them, and when the votes disagree Squawk says so and can <b>look it up</b> in a locked-down reader before answering.</p>
-    <p class="sub" style="margin-top:18px;margin-bottom:0">Squawk is the public, software-only edition of PXD2's ASTRO COMS. You don't need any PXD2 hardware, accounts or services: it runs entirely on your own computers and devices.</p>
+    <p class="lede" style="margin-top:14px"><b>The Lemonade Stand</b> pools the machines you already own into one shared pool of compute, and <b>Pitcher</b> pours the work out across it. Every PC, laptop or Pi running Lemonade double-clicks <b>Join Lemonade Stand</b>, types the hub's code and joins in seconds: no IP addresses, no port forwarding, no week of networking. Each answer is then voted across all of them, and when the votes disagree Pitcher says so and can <b>look it up</b> in a locked-down reader before answering.</p>
+    <p class="sub" style="margin-top:18px;margin-bottom:0">Pitcher is the public, software-only edition of PXD2's ASTRO COMS. You don't need any PXD2 hardware, accounts or services: it runs entirely on your own computers and devices.</p>
     <div class="chips">
       <span>Open source · MIT License</span>
       <span>Windows · macOS · Linux · Raspberry Pi · ESP32</span>
@@ -104,7 +104,7 @@ footer .wrap{display:flex;flex-wrap:wrap;gap:16px;align-items:center}footer img{
       <div class="eyebrow">For reviewers · 60 seconds</div>
       <table style="margin:6px 0 0">
         <tr><th>Criterion</th><th>Where to look</th></tr>
-        <tr><td>Community impact</td><td>Double-click setup on Windows and macOS, a one-click Linux/Pi installer, no packages. <a href="#stand">Join Lemonade Stand</a> pools any Lemonade box with a code, not IP addresses. Squawk speaks the open xiaozhi-esp32 protocol, so those handhelds can use Lemonade as their brain. MIT, 103 tests.</td></tr>
+        <tr><td>Community impact</td><td>Double-click setup on Windows and macOS, a one-click Linux/Pi installer, no packages. <a href="#stand">Join Lemonade Stand</a> pools any Lemonade box with a code, not IP addresses. Pitcher speaks the open xiaozhi-esp32 protocol, so those handhelds can use Lemonade as their brain. MIT, 103 tests.</td></tr>
         <tr><td>Technical depth</td><td>GPU-aware routing (nvidia-smi and amd-smi), parallel voting with a straggler cutoff, signed and time-stamped LAN beacons, a sandboxed look-up reader that can verify every answer, memory for checked facts, and a <a href="#truth">truth bench</a> that measures how often a local model is wrong <i>and sure</i>.</td></tr>
         <tr><td>Creativity</td><td>Your local AI says when it isn&rsquo;t sure, out loud, and can check a source before answering. Many machines vote on one answer, and you push a button to talk to all of them.</td></tr>
       </table>
@@ -118,7 +118,7 @@ footer .wrap{display:flex;flex-wrap:wrap;gap:16px;align-items:center}footer img{
     <div class="story">
       <div>
         <p class="sub">PXD2 is a one-person studio working fully off-grid in Concho, Arizona: solar, batteries, no power line. Games, tools and a voice assistant for the family are built on hardware already on the desk: an AMD Ryzen 9850X3D desktop, a Raspberry Pi 5 and a handheld that cost about $40.</p>
-        <p class="sub">Off-grid, the number that decides everything is useful work per watt and per dollar. Lemonade gives one open, local server for text, speech and voice, with no subscription. Squawk turns the machines on hand into one assistant, and the same code reaches a Strix Halo or an MI300X in AMD Developer Cloud when the work gets big.</p>
+        <p class="sub">Off-grid, the number that decides everything is useful work per watt and per dollar. Lemonade gives one open, local server for text, speech and voice, with no subscription. Pitcher turns the machines on hand into one assistant, and the same code reaches a Strix Halo or an MI300X in AMD Developer Cloud when the work gets big.</p>
       </div>
       <div class="quote">&ldquo;Give people like us one capable AMD machine and open tools, and we&rsquo;ll advance together. That&rsquo;s what the Lemonade Stand is for.&rdquo;<br><span style="color:var(--mute);font-size:14px">&mdash; Chad Peters, PXD2 &middot; AMD ROCm&trade; Certified Associate</span></div>
     </div>
@@ -131,14 +131,14 @@ footer .wrap{display:flex;flex-wrap:wrap;gap:16px;align-items:center}footer img{
     <video controls preload="metadata" playsinline poster="squawk-demo-poster.jpg" style="width:100%;max-width:1100px;border-radius:14px;border:1px solid #e21d25;background:#000;display:block">
       <source src="squawk-demo.mp4" type="video/mp4">
     </video>
-    <p class="sub" style="margin-top:12px">Every voice in this video is Kokoro running on Lemonade on our own GPU. The answers are real Squawk answers, including one where the samples disagreed and Squawk said it wasn&rsquo;t sure. (Later spot checks showed all three tries can share a mistake; the <a href="#stand">follow-up</a> shows the fix, look it up.) ASTRO COMS is shown with its sensitive cover on, so addresses stay hidden.</p>
+    <p class="sub" style="margin-top:12px">Every voice in this video is Kokoro running on Lemonade on our own GPU. The answers are real Pitcher answers, including one where the samples disagreed and Pitcher said it wasn&rsquo;t sure. (Later spot checks showed all three tries can share a mistake; the <a href="#stand">follow-up</a> shows the fix, look it up.) ASTRO COMS is shown with its sensitive cover on, so addresses stay hidden.</p>
   </section>
 
   <section id="stand">
     <div class="eyebrow">New in 0.2 · The Lemonade Stand</div>
     <h2>Pool your own machines in one minute</h2>
     <div class="steps">
-      <div class="step"><b>1</b><h3>Open the stand</h3><p>Start Squawk on the machine you talk to. Its page shows a stand code like <code>K7QM-2RXT</code>.</p></div>
+      <div class="step"><b>1</b><h3>Open the stand</h3><p>Start Pitcher on the machine you talk to. Its page shows a stand code like <code>K7QM-2RXT</code>.</p></div>
       <div class="step"><b>2</b><h3>Join from each box</h3><p>On every PC, laptop or Pi with Lemonade: double-click <strong>Join Lemonade Stand</strong> and type the code. It appears in the fleet within seconds.</p></div>
       <div class="step"><b>3</b><h3>Every GPU votes</h3><p>Each machine reports its GPU (nvidia-smi on NVIDIA, amd-smi or rocm-smi on AMD), and work goes to the least busy card with VRAM free. Each answer is sampled three times across them: agree, it answers; disagree, it says so and offers to look it up.</p></div>
     </div>
@@ -153,20 +153,20 @@ footer .wrap{display:flex;flex-wrap:wrap;gap:16px;align-items:center}footer img{
     <div class="eyebrow">How it works</div>
     <h2>Three seconds from button to answer</h2>
     <div class="steps">
-      <div class="step"><b>1</b><h3>Hold and talk</h3><p>From the Squawk page, the space bar, an AiPi Lite handheld or a Bluetooth button. Let go when you're done.</p></div>
+      <div class="step"><b>1</b><h3>Hold and talk</h3><p>From the Pitcher page, the space bar, an AiPi Lite handheld or a Bluetooth button. Let go when you're done.</p></div>
       <div class="step"><b>2</b><h3>Lemonade does the AI</h3><p>Whisper turns speech into text, your chat model answers, Kokoro speaks it back. All through Lemonade's one local API.</p></div>
-      <div class="step"><b>3</b><h3>Hear it, or run it</h3><p>Get the answer out loud, or say "run the backup on the Pi" and Squawk runs a job you set up. Risky jobs wait for a spoken "confirm".</p></div>
+      <div class="step"><b>3</b><h3>Hear it, or run it</h3><p>Get the answer out loud, or say "run the backup on the Pi" and Pitcher runs a job you set up. Risky jobs wait for a spoken "confirm".</p></div>
     </div>
   </section>
 
   <section>
     <div class="eyebrow">Lemonade Omni, end to end</div>
     <h2>One app, three Lemonade models, zero cloud</h2>
-    <p class="sub">Squawk uses Lemonade the way it's meant to be used: speech, language and voice from one local server, picked by job size and failed over between machines.</p>
+    <p class="sub">Pitcher uses Lemonade the way it's meant to be used: speech, language and voice from one local server, picked by job size and failed over between machines.</p>
     <div class="flow">ESP32 handheld · browser · Bluetooth tag
         │  push-to-talk audio (Opus or WAV)
         ▼
-Squawk hub  ──►  Lemonade  /audio/transcriptions   Whisper      speech → text
+Pitcher hub  ──►  Lemonade  /audio/transcriptions   Whisper      speech → text
                   Lemonade  /chat/completions       local LLM    small, medium or large
                   Lemonade  /audio/speech           Kokoro       text → voice
         │  health checks, failover, tokens per second and per watt-hour
@@ -176,9 +176,9 @@ Answer out loud, or a whitelisted job on a Pi 5 / PC</div>
 
   <section>
     <div class="eyebrow">Why it's different</div>
-    <h2>What Squawk adds to Lemonade</h2>
+    <h2>What Pitcher adds to Lemonade</h2>
     <table>
-      <tr><th>Today</th><th>With Squawk</th></tr>
+      <tr><th>Today</th><th>With Pitcher</th></tr>
       <tr><td>Local AI lives in a chat window on one PC</td><td>Talk to it from a phone browser, a $10 handheld or a button, anywhere on your network</td></tr>
       <tr><td>Small devices can't run AI</td><td>An ESP32 handheld streams your voice to Lemonade and plays the answer. The device needs no model at all</td></tr>
       <tr><td>One machine, one point of failure</td><td>Every Lemonade box on the network joins the fleet, with health checks and automatic failover</td></tr>
@@ -186,7 +186,7 @@ Answer out loud, or a whitelisted job on a Pi 5 / PC</div>
       <tr><td>AI that only talks</td><td>Voice-run jobs you whitelist per machine, with spoken confirm for anything risky</td></tr>
       <tr><td>Setup takes a terminal</td><td>Double-click to start on Windows and macOS, a one-click installer on Linux and Pi</td></tr>
     </table>
-    <p class="sub" style="margin-top:18px">Squawk is the front door, not another cluster. It works alongside community fleets and clusters already on Lemonade. Any server that speaks Lemonade's API can join.</p>
+    <p class="sub" style="margin-top:18px">Pitcher is the front door, not another cluster. It works alongside community fleets and clusters already on Lemonade. Any server that speaks Lemonade's API can join.</p>
   </section>
 
   <section id="run">
@@ -199,37 +199,37 @@ Answer out loud, or a whitelisted job on a Pi 5 / PC</div>
       <tr><td>Lemonade v2026.48.3 on Windows 11</td><td><span class="status ok">installed</span> llama.cpp on the <b>CUDA</b> backend, RTX 5080 (sm_120) detected and used</td></tr>
       <tr><td>Chat speed, Qwen3-4B-Instruct-2507 (Q4_K_M), RTX 5080</td><td><span class="status ok">122–169 tokens/s</span> generation, as reported by Lemonade across 6 requests</td></tr>
       <tr><td>Lemonade voice loop, warm: Whisper-Base → Qwen3-4B → kokoro-v1</td><td><span class="status ok">0.58–0.87 s</span> from spoken question to spoken answer (speech-to-text 28–50 ms, answer 72–93 ms, voice 0.45–0.75 s), 3 runs</td></tr>
-      <tr><td>Spoken question through the Squawk hub (<code>/api/voice</code>)</td><td><span class="status ok">works</span> Squawk heard "What is the tallest mountain in Arizona?" exactly, answered at 123 tokens/s and spoke it back: 2.8 s total, most of it voicing a two-sentence answer</td></tr>
-      <tr><td>Accuracy through Squawk, 16 fact questions (Arizona&rsquo;s tallest peak asked 4 times), two runs</td><td><span class="status ok">15/16 and 14/16</span>, and in those two runs every miss was flagged &ldquo;not sure&rdquo; because the three tries disagreed. <b>But the vote can&rsquo;t catch a mistake all three tries share</b>: in later spot checks, three tries on the same 8B agreed on a wrong peak (&ldquo;Mount Hayden&rdquo;, &ldquo;Mount Union&rdquo;). That is why 0.2 adds <b>look it up</b>: Squawk checks Wikipedia in a locked-down reader and answers from the source (live result: &ldquo;Humphreys Peak. Source: Humphreys Peak.&rdquo;). Warm voted answers with both GPUs: 2.0&ndash;2.8 s; a slow machine is now dropped after a short grace period</td></tr>
-      <tr><td>Typed question through Squawk (<code>/api/ask</code>)</td><td><span class="status ok">works</span> 0.22 s at 146 tokens/s on the small tier</td></tr>
+      <tr><td>Spoken question through the Pitcher hub (<code>/api/voice</code>)</td><td><span class="status ok">works</span> Pitcher heard "What is the tallest mountain in Arizona?" exactly, answered at 123 tokens/s and spoke it back: 2.8 s total, most of it voicing a two-sentence answer</td></tr>
+      <tr><td>Accuracy through Pitcher, 16 fact questions (Arizona&rsquo;s tallest peak asked 4 times), two runs</td><td><span class="status ok">15/16 and 14/16</span>, and in those two runs every miss was flagged &ldquo;not sure&rdquo; because the three tries disagreed. <b>But the vote can&rsquo;t catch a mistake all three tries share</b>: in later spot checks, three tries on the same 8B agreed on a wrong peak (&ldquo;Mount Hayden&rdquo;, &ldquo;Mount Union&rdquo;). That is why 0.2 adds <b>look it up</b>: Pitcher checks Wikipedia in a locked-down reader and answers from the source (live result: &ldquo;Humphreys Peak. Source: Humphreys Peak.&rdquo;). Warm voted answers with both GPUs: 2.0&ndash;2.8 s; a slow machine is now dropped after a short grace period</td></tr>
+      <tr><td>Typed question through Pitcher (<code>/api/ask</code>)</td><td><span class="status ok">works</span> 0.22 s at 146 tokens/s on the small tier</td></tr>
       <tr><td>Tokens per watt-hour (<code>squawk.bench</code>)</td><td><span class="status wip">next</span> needs per-device power metering; the bench already computes it from your meter's watts</td></tr>
       <tr><td>AiPi Lite ESP32 handheld, push-to-talk</td><td><span class="status ok">flashed</span> on Nov 30 with the official xiaozhi-esp32 v2.6.0 build by <code>python -m squawk.handheld</code> (full backup first, nothing of ours on the device), or from the browser at <a href="/squawk/flash/">/squawk/flash/</a>. On-device clip next</td></tr>
       <tr><td>Raspberry Pi 5 agent, voice-run job</td><td><span class="status wip">in progress</span></td></tr>
     </table>
-    <p class="sub" style="margin-top:16px">Correct beats fast: the 4B named the wrong peak, so Squawk now sends voice questions to the medium tier (Qwen3-8B) by default and tells the model to say &ldquo;I&rsquo;m not sure&rdquo; instead of guessing. Speech-to-text was word-perfect in every test.</p>
+    <p class="sub" style="margin-top:16px">Correct beats fast: the 4B named the wrong peak, so Pitcher now sends voice questions to the medium tier (Qwen3-8B) by default and tells the model to say &ldquo;I&rsquo;m not sure&rdquo; instead of guessing. Speech-to-text was word-perfect in every test.</p>
   </section>
 
   <section id="truth">
     <div class="eyebrow">New · the number we chase</div>
     <h2>Wrong and sure</h2>
-    <p class="sub">On a voice assistant you hear the answer; you don&rsquo;t read it. A wrong answer said with confidence is the worst thing it can do, so that is the number Squawk is built to drive down. <code>python -m squawk.truthbench</code> asks 135 public fact questions four ways on whatever machines you pool, and scores every answer right, flagged, couldn&rsquo;t-confirm, or <b>wrong and sure</b>:</p>
+    <p class="sub">On a voice assistant you hear the answer; you don&rsquo;t read it. A wrong answer said with confidence is the worst thing it can do, so that is the number Pitcher is built to drive down. <code>python -m squawk.truthbench</code> asks 135 public fact questions four ways on whatever machines you pool, and scores every answer right, flagged, couldn&rsquo;t-confirm, or <b>wrong and sure</b>:</p>
     <table>
       <tr><th>Mode</th><th>What it does</th></tr>
       <tr><td>Single</td><td>One model, one try: what most local assistants do</td></tr>
       <tr><td>Stand vote</td><td>Three tries spread over the pooled GPUs; any disagreement is said out loud</td></tr>
-      <tr><td>Vote + look it up</td><td>When the tries disagree, Squawk reads Wikipedia in the sandboxed reader and answers from the source, naming it</td></tr>
+      <tr><td>Vote + look it up</td><td>When the tries disagree, Pitcher reads Wikipedia in the sandboxed reader and answers from the source, naming it</td></tr>
       <tr><td>Vote + verify</td><td>Every answer is checked against a source, so even a mistake all three tries share gets caught</td></tr>
     </table>
-    <p class="sub" style="margin-top:14px">The bar we hold: <b>at least 96% right and zero wrong-and-sure</b>, and the report says PASS or NOT YET. Answers a source confirmed are remembered on your machine with their sources and reused instantly, and exported as training pairs (<code>truth-train.jsonl</code>), so the local models can learn them. Until they do, Squawk stays right by checking.</p>
+    <p class="sub" style="margin-top:14px">The bar we hold: <b>at least 96% right and zero wrong-and-sure</b>, and the report says PASS or NOT YET. Answers a source confirmed are remembered on your machine with their sources and reused instantly, and exported as training pairs (<code>truth-train.jsonl</code>), so the local models can learn them. Until they do, Pitcher stays right by checking.</p>
     <p class="sub" style="margin-top:14px">Every answer is saved to <code>truth.json</code> so anyone can re-score it, and the questions and accepted answers are in the source. On an AMD box, <code>bash amd-run.sh</code> records the hardware with amd-smi, then runs the speed bench and the truth bench into one folder. <span class="status wip">Results pending</span>: the studio run and the first AMD run (Developer Cloud MI300X) go in this table as soon as they finish, misses included.</p>
   </section>
 
   <section id="fleet">
     <div class="eyebrow">How it fits together</div>
     <h2>We pool compute, not cards: one studio, worked from anywhere</h2>
-    <p class="sub">PXD2 is a one-person studio. The goal of The Lemonade Stand is simple: every machine we have, at home, on the road or in the cloud, answers as one pool through one Lemonade API, so the work follows the compute and not the other way round. Squawk is the front door; the machines behind it are interchangeable.</p>
+    <p class="sub">PXD2 is a one-person studio. The goal of The Lemonade Stand is simple: every machine we have, at home, on the road or in the cloud, answers as one pool through one Lemonade API, so the work follows the compute and not the other way round. Pitcher is the front door; the machines behind it are interchangeable.</p>
     <div class="flow">Voice, buttons, handhelds        Apps
-   Squawk (push-to-talk)          COG + Alexandria tutor · PXD2 CAD "Ask"
+   Pitcher (push-to-talk)          COG + Alexandria tutor · PXD2 CAD "Ask"
           │                                   │
           └──────── The Lemonade Stand (one Lemonade API) ────────┘
         least-busy GPU with VRAM free · vote across machines · failover
@@ -240,8 +240,8 @@ Answer out loud, or a whitelisted job on a Pi 5 / PC</div>
  RTX 5080 16 GB    RTX 5060 Ti 16 GB     128 GB unified memory  Instinct MI300X
  voice + medium    overflow + failover   large tier + NPU       the biggest jobs</div>
     <div class="grid" style="margin-top:18px">
-      <div class="card"><span class="tag">Correct first</span><h3>Right model for the job</h3><p>Voice and handheld questions go to the medium tier by default. Each answer is sampled three times across the pooled machines; when the samples disagree, Squawk says it isn&rsquo;t sure instead of guessing, and &ldquo;look it up&rdquo; checks a source. In two 16-question runs that scored 15/16 and 14/16, every miss was flagged.</p></div>
-      <div class="card"><span class="tag">Compute, not cards</span><h3>Why AMD</h3><p>We don&rsquo;t care which card a job lands on, only that the pool is big enough. Lemonade runs the same API on CUDA, ROCm, Vulkan and the Ryzen AI NPU, and Squawk reads load from nvidia-smi or amd-smi alike, so AMD hardware joins the same stand as our NVIDIA bases with no code changes.</p></div>
+      <div class="card"><span class="tag">Correct first</span><h3>Right model for the job</h3><p>Voice and handheld questions go to the medium tier by default. Each answer is sampled three times across the pooled machines; when the samples disagree, Pitcher says it isn&rsquo;t sure instead of guessing, and &ldquo;look it up&rdquo; checks a source. In two 16-question runs that scored 15/16 and 14/16, every miss was flagged.</p></div>
+      <div class="card"><span class="tag">Compute, not cards</span><h3>Why AMD</h3><p>We don&rsquo;t care which card a job lands on, only that the pool is big enough. Lemonade runs the same API on CUDA, ROCm, Vulkan and the Ryzen AI NPU, and Pitcher reads load from nvidia-smi or amd-smi alike, so AMD hardware joins the same stand as our NVIDIA bases with no code changes.</p></div>
       <div class="card"><span class="tag">AMD next</span><h3>Halo, laptop, cloud</h3><p>A Strix Halo laptop (128 GB unified memory) carries the large tier on the road and keeps the studio reachable remotely; AMD Developer Cloud MI300X takes the jobs too big for any desk. Both join the same Lemonade Stand as the bases.</p></div>
     </div></section>
 
@@ -250,14 +250,14 @@ Answer out loud, or a whitelisted job on a Pi 5 / PC</div>
     <h2>Where it stands, and where it goes with AMD</h2>
     <table>
       <tr><th>Item</th><th>Status</th></tr>
-      <tr><td>Squawk 0.2: voice loop, Stand pooling, voting, look it up and verify, checked-fact memory, GPU routing, truth bench</td><td><span class="status ok">released</span> MIT, 103 tests, two real-run videos on this page</td></tr>
+      <tr><td>Pitcher 0.2: voice loop, Stand pooling, voting, look it up and verify, checked-fact memory, GPU routing, truth bench</td><td><span class="status ok">released</span> MIT, 103 tests, two real-run videos on this page</td></tr>
       <tr><td>Workshop: the handheld hands real work (code, plans, pages) to the offline models, GPU-only, and saves it to your notes; it routes itself (answer, job, workshop, schedule, look-up) in one model call; sit rep page; spoken schedules; working spinner on the handheld</td><td><span class="status ok">released</span> answers in 0.2-0.5 s warm on a desktop GPU</td></tr>
       <tr><td>Two-GPU studio stand (base1 + base2)</td><td><span class="status ok">ran live</span> base2 joined by code, both GPUs voted</td></tr>
       <tr><td>Truth bench on the studio stand</td><td><span class="status wip">next</span> kit is in the release</td></tr>
       <tr><td>AMD Developer Cloud MI300X: speed and truth, one command</td><td><span class="status wip">next</span> <code>amd-run.sh</code> is ready</td></tr>
       <tr><td>Strix Halo: large tier on the GPU, Whisper and the small tier on the NPU, in the same stand</td><td><span class="status wip">planned</span> the laptop we&rsquo;re entering for</td></tr>
       <tr><td>AiPi Lite handheld: one-click and in-browser flasher</td><td><span class="status ok">done</span> <a href="/squawk/flash/">/squawk/flash/</a>, owner sets their own Wi-Fi</td></tr>
-      <tr><td>Squawk listed as a Lemonade app</td><td><span class="status wip">next</span></td></tr>
+      <tr><td>Pitcher listed as a Lemonade app</td><td><span class="status wip">next</span></td></tr>
     </table>
     <p class="sub" style="margin-top:14px">The direction: one pool of compute for a one-person studio. The desk machines, a Strix Halo on the road and AMD Developer Cloud all answer as one Lemonade Stand, worked from one place. Everything we measure on AMD hardware is published here and in the repo, with the method, so the Lemonade community can check it and reuse it.</p>
   </section>
@@ -267,7 +267,7 @@ Answer out loud, or a whitelisted job on a Pi 5 / PC</div>
     <h2>One droid: a Pi 5 brain, a handheld to talk to him</h2>
     <div class="story">
       <div>
-        <p class="sub"><b>R6-LIT</b> is the droid the whole system serves. His <b>brain is a Raspberry Pi 5</b>: always on, sipping solar power, running his own Squawk hub, his jobs and his small models, and watching over the house (machine health, network, solar and battery readings). <b>The AiPi Lite handheld is how we talk to him</b>: his voice, his ears and his face, with a screen that shows his answers as a paragraph and spins while he works.</p>
+        <p class="sub"><b>R6-LIT</b> is the droid the whole system serves. His <b>brain is a Raspberry Pi 5</b>: always on, sipping solar power, running his own Pitcher hub, his jobs and his small models, and watching over the house (machine health, network, solar and battery readings). <b>The AiPi Lite handheld is how we talk to him</b>: his voice, his ears and his face, with a screen that shows his answers as a paragraph and spins while he works.</p>
         <p class="sub">You never talk to &ldquo;the Pi&rdquo; or &ldquo;the handheld.&rdquo; You say <b>&ldquo;R6, &hellip; over&rdquo;</b> and R6 answers, ending with &ldquo;Over.&rdquo; Behind him, the desktop GPUs in the Lemonade Stand do the heavy thinking through Lemonade, so a $40 handheld and a Pi 5 act like one droid with a big brain behind it.</p>
       </div>
       <table>
@@ -340,10 +340,10 @@ Answer out loud, or a whitelisted job on a Pi 5 / PC</div>
     <h2>The baselines other people get</h2>
     <table>
       <tr><th>Edition</th><th>What it is</th><th>Status</th></tr>
-      <tr><td>Squawk Desktop 0.2</td><td>Push-to-talk on any Windows, macOS or Linux PC running Lemonade; workshop, schedules, sit rep</td><td><span class="status ok">released</span> MIT</td></tr>
+      <tr><td>Pitcher Desktop 0.2</td><td>Push-to-talk on any Windows, macOS or Linux PC running Lemonade; workshop, schedules, sit rep</td><td><span class="status ok">released</span> MIT</td></tr>
       <tr><td>Lemonade Stand</td><td>Pool your own machines with a join code, no networking week</td><td><span class="status ok">released</span></td></tr>
       <tr><td>Handheld (AiPi Lite)</td><td>Voice handheld with a face and a paragraph answer screen, over USB or Wi-Fi; full backup and one-click restore before any flash</td><td><span class="status ok">released</span> Bluetooth link in test</td></tr>
-      <tr><td>Phone link</td><td>Your phone as a Squawk screen and remote, same as the tablet, through the browser</td><td><span class="status wip">next</span> 0.3</td></tr>
+      <tr><td>Phone link</td><td>Your phone as a Pitcher screen and remote, same as the tablet, through the browser</td><td><span class="status wip">next</span> 0.3</td></tr>
       <tr><td>Home Edition (Pi 5)</td><td>A Raspberry Pi 5 as the always-on head of the house: health checks, solar and battery readings, jobs by voice, wakes the bigger machines</td><td><span class="status wip">next</span> 0.3</td></tr>
       <tr><td>Droid Edition</td><td>Two ESP32s in a droid: one the voice and face, one the Pi's assistant</td><td><span class="status wip">planned</span> 0.4</td></tr>
     </table>
@@ -354,10 +354,10 @@ Answer out loud, or a whitelisted job on a Pi 5 / PC</div>
     <h2>Set it up in 5 minutes</h2>
     <ol class="try">
       <li>Install <a href="https://lemonade-server.ai/">Lemonade</a> and load a chat model. Add Whisper and Kokoro for voice.</li>
-      <li>Download <a href="/squawk/squawk-0.2.0.zip">squawk-0.2.0.zip</a> and unzip it. You need Python 3.10+ and nothing else.</li>
-      <li>Double-click <b>Start Squawk.bat</b> (Windows) or <b>Start Squawk.command</b> (macOS). On Linux or a Pi, run <b>install-squawk.pxd2</b> once.</li>
-      <li>Your browser opens Squawk. Hold the button, or the space bar, and talk.</li>
-      <li>Optional: flash an AiPi Lite with xiaozhi-esp32 firmware and point it at Squawk. See the <a href="/squawk/">guide</a>.</li>
+      <li>Download <a href="/squawk/pitcher-0.2.0.zip">pitcher-0.2.0.zip</a> and unzip it. You need Python 3.10+ and nothing else.</li>
+      <li>Double-click <b>Start Pitcher.bat</b> (Windows) or <b>Start Pitcher.command</b> (macOS). On Linux or a Pi, run <b>install-pitcher.pxd2</b> once.</li>
+      <li>Your browser opens Pitcher. Hold the button, or the space bar, and talk.</li>
+      <li>Optional: flash an AiPi Lite with xiaozhi-esp32 firmware and point it at Pitcher. See the <a href="/squawk/">guide</a>.</li>
     </ol>
   </section>
 
@@ -367,7 +367,7 @@ Answer out loud, or a whitelisted job on a Pi 5 / PC</div>
       <h2>Run it on your hardware and tell us</h2>
       <p class="sub" style="margin-bottom:16px">We especially want results from Ryzen AI laptops, Strix Halo, Radeon cards and Raspberry Pi 5. Run <code>python -m squawk.bench</code> (speed and energy) and <code>python -m squawk.truthbench</code> (wrong and sure), or <code>bash amd-run.sh</code> on Linux, and share the tables in <b>#amddevchallenge</b> or as an issue on GitHub. Every result goes on this page with credit.</p>
       <div class="btns" style="margin-top:0">
-        <a class="btn" href="https://github.com/PxD2/PxD2.github.io/issues/new?title=Squawk%20test%20result">Share a result</a>
+        <a class="btn" href="https://github.com/PxD2/PxD2.github.io/issues/new?title=Pitcher%20test%20result">Share a result</a>
         <a class="btn ghost" href="/squawk/">Full guide</a>
       </div>
     </div>
@@ -394,7 +394,7 @@ Answer out loud, or a whitelisted job on a Pi 5 / PC</div>
   </section>
 </main>
 
-<footer><div class="wrap"><img src="/assets/pxd2-logo.webp" alt="PXD2 Studios"><span>Squawk is open source by Chad Peters · PXD2. Lemonade is an open-source project by AMD.</span><span style="margin-left:auto">AMD, ROCm and the AMD Arrow logo are trademarks of Advanced Micro Devices, Inc.</span></div></footer>
+<footer><div class="wrap"><img src="/assets/pxd2-logo.webp" alt="PXD2 Studios"><span>Pitcher is open source by Chad Peters · PXD2. Lemonade is an open-source project by AMD.</span><span style="margin-left:auto">AMD, ROCm and the AMD Arrow logo are trademarks of Advanced Micro Devices, Inc.</span></div></footer>
 <script src="/assets/rocm-cert.js" data-pos="inline" defer></script>
 </body>
 </html>

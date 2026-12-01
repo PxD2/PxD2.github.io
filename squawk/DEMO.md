@@ -11,16 +11,16 @@ A checklist for the first run on real hardware, and a shot list for a three-minu
 3. Check it answers: open `http://localhost:13305` and chat once.
 
 ## 2. The hub
-- Windows: double-click **Start Squawk.bat**. macOS: **Start Squawk.command**. Linux or Pi: double-click **install-squawk.pxd2** once, then open Squawk from the app menu.
+- Windows: double-click **Start Pitcher.bat**. macOS: **Start Pitcher.command**. Linux or Pi: double-click **install-pitcher.pxd2** once, then open Pitcher from the app menu.
 - The page opens at `http://localhost:8650`. The Fleet panel should show your Lemonade machine in green.
 - Hold **SQUAWK** and ask "what is a solar charge controller?" You should hear the answer.
 
 ## 3. A Pi 5 as a job runner
-1. Copy the Squawk folder to the Pi. Make `~/.squawk-jobs.json` with a long random `key` and two jobs, one safe
+1. Copy the Pitcher folder to the Pi. Make `~/.squawk-jobs.json` with a long random `key` and two jobs, one safe
    (`uptime`) and one with `"confirm": true`.
 2. Start the agent: `python3 -m squawk.agent --bind 0.0.0.0`
 3. Add it to the hub config under `"agents"` with the same key, and restart the hub.
-4. Say "what's the system uptime on pi5". Then try the confirm job: Squawk asks; say "confirm".
+4. Say "what's the system uptime on pi5". Then try the confirm job: Pitcher asks; say "confirm".
 
 ## 4. The AiPi Lite handheld
 1. Back up the chip: `esptool.py --chip esp32s3 read_flash 0x0 0x1000000 aipi-lite-backup.bin` and keep the file.
@@ -36,7 +36,7 @@ Publish `bench.md` with the video and in the Lemonade challenge entry.
 
 ## Video shot list (about three minutes)
 1. **0:00 The problem** (15 s). One sentence: local AI is one box on one desk; this shop runs on solar with no internet.
-2. **0:15 The fleet** (20 s). The Squawk page: fleet panel with machines in green, power panel.
+2. **0:15 The fleet** (20 s). The Pitcher page: fleet panel with machines in green, power panel.
 3. **0:35 Voice on the desk** (30 s). Hold SQUAWK, ask a question, hear the answer. Show which machine answered.
 4. **1:05 The handheld** (30 s). The AiPi Lite: ask a question across the room, hear it answer.
 5. **1:35 Jobs** (30 s). "Run the backup on pi5", then the confirm flow on a risky job.

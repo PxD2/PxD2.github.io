@@ -1,13 +1,13 @@
-# Squawk roadmap
+# Pitcher roadmap
 
-Squawk is built to be maintained for years, not for one demo. Each release ships with tests, a changelog and
+Pitcher is built to be maintained for years, not for one demo. Each release ships with tests, a changelog and
 benchmark numbers from real hardware.
 
 ## 0.1 (now)
 - Hub: fleet discovery, health checks, routing by job size, automatic failover
 - Push-to-talk web UI, text fallback, power panel (tokens per second and per watt-hour)
 - Agents: whitelisted jobs on any machine, spoken confirmation
-- Squawk Tags: signed, replay-proof Bluetooth job buttons
+- Pitcher Tags: signed, replay-proof Bluetooth job buttons
 - Handhelds: AiPi Lite and other xiaozhi-esp32 devices, push-to-talk and hands-free
 - One-click start on Windows, macOS, Linux and Raspberry Pi (.pxd2 installer)
 - `squawk bench`: speed and energy report across the fleet
@@ -23,7 +23,7 @@ benchmark numbers from real hardware.
 - Classroom kit: Pi 5 + handheld + Lemonade, with lesson plans for makerspaces and workforce programs
 
 ## Working with Lemonade
-Squawk is a downstream user of [Lemonade](https://lemonade-server.ai/) and tries to give back where it overlaps
+Pitcher is a downstream user of [Lemonade](https://lemonade-server.ai/) and tries to give back where it overlaps
 Lemonade's working groups:
 - **Remote Use**: offline fleets, failover and small-device access patterns
 - **Cross-Vendor Support**: ARM (Raspberry Pi 5) and microcontroller clients

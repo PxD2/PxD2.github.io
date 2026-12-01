@@ -6,7 +6,7 @@
 # speed + truth benchmarks through Lemonade, packed into one folder you can publish.
 #
 #   1. Install and start Lemonade on the box (lemonade-server.ai, Linux instructions), on port 13305.
-#   2. Unzip Squawk, cd into it, then:   bash amd-run.sh
+#   2. Unzip Pitcher, cd into it, then:   bash amd-run.sh
 #
 # It pulls the same models the published NVIDIA runs used, records what AMD hardware answered (amd-smi / rocm-smi),
 # runs `squawk.bench` (tokens/s, first token) and `squawk.truthbench` (135 fact questions, 4 modes, 96% target), and writes

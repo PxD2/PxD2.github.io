@@ -4,7 +4,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Squawk · The Lemonade Stand</title>
+<title>Pitcher · The Lemonade Stand</title>
 <style>
 :root{--bg:#000;--panel:#111113;--panel2:#18181b;--line:#2a2a2e;--text:#f2f2f4;--muted:#9a9ca3;--accent:#e10600;--hi:#ff2b20;--ok:#2fbf71}
 *{box-sizing:border-box}
@@ -79,7 +79,7 @@ footer{text-align:center;color:var(--muted);font-size:12px;padding:18px}
     </section>
   </aside>
 </main>
-<footer>Squawk · created by Chad Peters · PXD2 · open source (MIT) · runs on <a href="https://lemonade-server.ai/" style="color:var(--hi)">Lemonade</a></footer>
+<footer>Pitcher · created by Chad Peters · PXD2 · open source (MIT) · runs on <a href="https://lemonade-server.ai/" style="color:var(--hi)">Lemonade</a></footer>
 <script>
 const $ = s => document.querySelector(s);
 const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
@@ -164,7 +164,7 @@ async function start() {
     proc = ctx.createScriptProcessor(4096, 1, 1);
     proc.onaudioprocess = e => chunks.push(new Float32Array(e.inputBuffer.getChannelData(0)));
     src.connect(proc); proc.connect(ctx.destination);
-  } catch (e) { talking = false; $("#ptt").classList.remove("on"); say("sq", "Microphone not available: " + e.message + ". Open Squawk at http://localhost on this computer, or use a Squawk handheld."); }
+  } catch (e) { talking = false; $("#ptt").classList.remove("on"); say("sq", "Microphone not available: " + e.message + ". Open Pitcher at http://localhost on this computer, or use a Pitcher handheld."); }
 }
 async function stop() {
   if (!talking) return; talking = false; $("#ptt").classList.remove("on");
