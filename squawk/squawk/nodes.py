@@ -148,6 +148,17 @@ class Fleet:
         out.sort(key=lambda x: x[0], reverse=True)
         return [(n, m) for _, n, m in out]
 
+    def spread(self, tier: str, k: int) -> list[tuple[Node, str]]:
+        """k (node, model) slots for parallel samples: one per live node that has a model inside the tier,
+        round-robin, so two GPUs each take a share. Falls back to the single best candidate."""
+        lo, hi = TIERS.get(tier, TIERS["medium"])
+        best: dict[str, tuple[Node, str]] = {}
+        for n, m in self.candidates(tier, "chat"):
+            if n.name not in best and lo <= model_size_b(m) < hi:
+                best[n.name] = (n, m)
+        pool = list(best.values()) or self.candidates(tier, "chat")[:1]
+        return [pool[i % len(pool)] for i in range(k)] if pool else []
+
     def run(self, need: str, fn, tier: str = "medium", tries: int = 3):
         """Call fn(node, model) on the best candidate, failing over to the next ones."""
         errors = []

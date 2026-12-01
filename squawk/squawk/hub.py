@@ -24,6 +24,8 @@ from urllib.parse import parse_qs, urlparse
 from . import __version__
 from .lemonade import LemonadeError
 from .jobs import Agent, Jobs
+from concurrent.futures import ThreadPoolExecutor
+
 from .nodes import Fleet, Node
 
 WEB = Path(__file__).parent / "web"
@@ -118,13 +120,30 @@ class Hub:
         # Correct before fast: on the medium and large tiers ask more than once and keep the answer the
         # samples agree on (self-consistency). If they disagree, say so instead of sounding sure.
         votes = 1 if tier == "small" else max(1, int(self.config.get("votes", 3)))
+        temp = 0.6 if votes > 1 else 0.3
+
+        def one(slot):
+            def call(n, m):
+                return n.client.chat(m, msgs, max_tokens=1024, temperature=temp)
+            if slot:                       # the planned node first; on error fail over through the fleet
+                n, m = slot
+                try:
+                    return n, m, call(n, m)
+                except LemonadeError as e:
+                    n.alive, n.last_error = False, str(e)[:200]
+            return self.fleet.run("chat", call, tier)
+        # samples run at the same time, spread over every node that holds a model in this tier
+        slots = self.fleet.spread(tier, votes) or [None] * votes
         samples = []
-        for _ in range(votes):
-            node, model, r = self.fleet.run(
-                "chat", lambda n, m: n.client.chat(m, msgs, max_tokens=1024, temperature=0.6 if votes > 1 else 0.3), tier)
-            self.stats.add(node.name, model, r)
-            if r["text"]:
-                samples.append((node, model, r))
+        with ThreadPoolExecutor(max_workers=len(slots)) as ex:
+            for fut in [ex.submit(one, sl) for sl in slots]:
+                try:
+                    node, model, r = fut.result()
+                except LemonadeError:
+                    continue
+                self.stats.add(node.name, model, r)
+                if r["text"]:
+                    samples.append((node, model, r))
         if not samples:
             raise LemonadeError("no answer came back")
         text, agree = pick_consensus([r["text"] for _, _, r in samples], text)
@@ -132,7 +151,8 @@ class Hub:
         if len(samples) > 1 and agree < 1.0:   # correct first: any disagreement is flagged
             text = "I'm not completely sure, but " + text[:1].lower() + text[1:]
         return {"answer": text, "node": node.name, "model": model,
-                "seconds": round(sum(x[2]["seconds"] for x in samples), 3),
+                "seconds": round(max(x[2]["seconds"] for x in samples), 3),
+                "nodes_used": sorted({x[0].name for x in samples}),
                 "tokens_per_second": r["tokens_per_second"], "votes": len(samples), "agreement": round(agree, 2)}
 
     def transcribe(self, wav: bytes) -> dict:

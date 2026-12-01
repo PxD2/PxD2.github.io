@@ -143,6 +143,15 @@ class SquawkTests(unittest.TestCase):
         text, agree = pick_consensus(["It is Graham.", "It is Lemmon.", "It is Humphreys."])
         self.assertLess(agree, 0.5)
 
+    def test_votes_spread_over_two_bases(self):
+        from squawk.nodes import Fleet, Node
+        a = Node("base1", "http://a/api/v1"); a.alive = True; a.models = ["Qwen3-8B-GGUF", "Whisper-Base"]
+        b = Node("base2", "http://b/api/v1"); b.alive = True; b.models = ["Qwen3-8B-GGUF", "Qwen3-4B-Instruct-2507-GGUF"]
+        c = Node("pi", "http://c/api/v1"); c.alive = True; c.models = ["Qwen3-0.6B-GGUF"]
+        slots = Fleet([a, b, c]).spread("medium", 3)
+        self.assertEqual(sorted({n.name for n, _ in slots}), ["base1", "base2"])   # the Pi's tiny model is not mixed in
+        self.assertTrue(all(m == "Qwen3-8B-GGUF" for _, m in slots))
+
     def test_short_answers_agree(self):
         from squawk.hub import pick_consensus
         _, agree = pick_consensus(["The chemical symbol for gold is Au.", "Gold's symbol is Au.", "Au."],
