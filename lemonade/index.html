@@ -262,6 +262,23 @@ Answer out loud, or a whitelisted job on a Pi 5 / PC</div>
     <p class="sub" style="margin-top:14px">The direction: one pool of compute for a one-person studio. The desk machines, a Strix Halo on the road and AMD Developer Cloud all answer as one Lemonade Stand, worked from one place. Everything we measure on AMD hardware is published here and in the repo, with the method, so the Lemonade community can check it and reuse it.</p>
   </section>
 
+  <section id="compat">
+    <div class="eyebrow">Compatibility is the point</div>
+    <h2>One Pitcher, every kind of machine</h2>
+    <p class="sub">Lemonade's promise is that the same app runs on whatever you own. The Pitcher proves it on a real mixed fleet today, and every machine we add next is AMD.</p>
+    <table>
+      <tr><th>Machine</th><th>Hardware</th><th>Its job in the Pitcher</th></tr>
+      <tr><td>base1</td><td>AMD Ryzen 9850X3D &middot; RTX 5080 16 GB &middot; 32 GB DDR5-6000 &middot; Windows</td><td>Hub, routing, the big local models, firmware builds</td></tr>
+      <tr><td>base2</td><td>Intel 270K, 24 cores &middot; RTX 5060 Ti 16 GB &middot; 32 GB DDR5-5600 &middot; Windows</td><td>Second voter in the stand, compiles and long jobs</td></tr>
+      <tr><td>R6 edge</td><td>Raspberry Pi 5 (Arm) &middot; Linux</td><td>Always-on head: health checks, solar and battery readings, small models</td></tr>
+      <tr><td>Handheld</td><td>AiPi Lite, ESP32-S3 &middot; ~$40</td><td>Mic, speaker and screen, over USB or Wi-Fi</td></tr>
+      <tr><td><span class="status wip">next</span> Strix Halo</td><td>Ryzen AI Max+ 395 &middot; 128 GB unified &middot; GPU + NPU</td><td>The large tier on one machine on solar; Whisper and the small tier on the NPU</td></tr>
+      <tr><td><span class="status wip">next</span> AMD Developer Cloud</td><td>Instinct MI300X</td><td>The heavy lane and the published benchmarks, one command: <code>amd-run.sh</code></td></tr>
+      <tr><td><span class="status wip">next</span> Radeon desktop</td><td>ROCm on Radeon</td><td>ROCm teaching station for the makerspace</td></tr>
+    </table>
+    <p class="sub" style="margin-top:14px">AMD, Intel, Arm and ESP32 chips, two GPU makers, Windows and Linux, all in one Pitcher through Lemonade's OpenAI-compatible API, with no code changes between them.</p>
+  </section>
+
   <section id="measure">
     <div class="eyebrow">How it measures up</div>
     <h2>What most Lemonade projects are, and what this one is</h2>
