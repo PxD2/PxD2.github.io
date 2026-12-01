@@ -152,3 +152,47 @@ def wikipedia(queries, n: int = 3, allow=DEFAULT_ALLOW, opener=None) -> list[dic
 ASK_FOR_LOOKUP = re.compile(r"(?i)^\s*(please\s+)?(look\s+(it|that)\s+up|check\s+(it|that)|show\s+(me\s+)?(the\s+)?results"
                             r"|search\s+(it|that))\s*[.!?]*\s*$")
 LOOKUP_PREFIX = re.compile(r"(?i)^\s*(please\s+)?(look\s+up|search\s+for|search)\s+(?P<q>.+)$")
+
+
+ABSTAIN = re.compile(r"(?i)couldn.?t confirm|didn.?t find a source|couldn.?t reach a source|couldn.?t read them")
+
+
+class FactMemory:
+    """Answers a source confirmed, kept in one JSON file on this machine: {question key: {answer, sources, when}}.
+
+    Only confirmed look-ups go in (never a model's own guess), and every entry keeps the sources it came from.
+    Delete the file to forget everything; `max_items` keeps it small."""
+
+    def __init__(self, path: str, max_items: int = 5000):
+        import threading
+        from pathlib import Path
+        self.path, self.max_items, self._lock = Path(path), max_items, threading.Lock()
+        try:
+            self.items = json.loads(self.path.read_text(encoding="utf-8"))
+        except (OSError, ValueError):
+            self.items = {}
+
+    @staticmethod
+    def key(question: str) -> str:
+        return " ".join(re.sub(r"[^a-z0-9 ]+", " ", question.lower()).split())
+
+    def get(self, question: str):
+        e = self.items.get(self.key(question))
+        return {"answer": e["answer"], "sources": e.get("sources", [])} if e else None
+
+    def put(self, question: str, answer: str, sources: list) -> None:
+        import time
+        k = self.key(question)
+        if not k or not sources:
+            return
+        with self._lock:
+            self.items[k] = {"q": question, "answer": answer, "sources": sources, "when": int(time.time())}
+            if len(self.items) > self.max_items:
+                for old in sorted(self.items, key=lambda x: self.items[x]["when"])[: len(self.items) - self.max_items]:
+                    del self.items[old]
+            try:
+                tmp = self.path.with_suffix(".tmp")
+                tmp.write_text(json.dumps(self.items, indent=1), encoding="utf-8")
+                tmp.replace(self.path)
+            except OSError:
+                pass

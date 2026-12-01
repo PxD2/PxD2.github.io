@@ -106,8 +106,13 @@ trusted source in a sandboxed reader and answers from it, naming the source.
 
 The reader only opens `https` pages on an allowlist (default: `en.wikipedia.org`, redirects included), resolves
 them to public addresses only, sends no cookies, runs no scripts and reads at most 1 MB in 8 seconds.
-Set `"lookup": "auto"` to follow up on its own whenever the samples disagree, `"off"` to turn it off, and
+Set `"lookup": "auto"` to follow up on its own whenever the samples disagree, `"verify"` to check every answer
+against a source (slower, and it catches the mistakes all three tries share), `"off"` to turn it off, and
 `"lookup_allow"` to change the allowlist.
+
+**Checked facts are remembered.** An answer a source confirmed is kept in `~/.squawk_facts.json` with its sources and
+reused next time, instantly and without a model. Only confirmed look-ups go in, never a model's guess. Delete the
+file to forget, or set `"remember_facts": false`.
 
 ## Jobs: run your workflows by voice, from anywhere on the network
 
@@ -184,15 +189,21 @@ and `bench.json`. Tokens per watt-hour uses the watts you read from your meter f
 ## Truth bench: how often is it wrong *and sure*?
 
 ```
-python -m squawk.truthbench --out truth            # 40 public fact questions, about 10-15 minutes warm
+python -m squawk.truthbench --out truth                 # 135 public fact questions, four modes
+python -m squawk.truthbench --modes verify --limit 20   # quick look
+python -m squawk.truthbench --questions mine.json       # your own: [["question", ["accepted", "answers"]], ...]
 ```
 
 A voice assistant is heard, not read, so a confident wrong answer is the worst thing it can do. The truth bench asks
-40 public fact questions in three modes on whatever machines your config or Stand lists: **single** (one try, what
-most local assistants do), **vote** (three tries spread over the pooled GPUs; any disagreement is said out loud) and
-**auto** (vote, then look it up in the sandboxed reader when the tries disagree). Each answer is scored right,
-flagged, couldn't-confirm, or **wrong and sure**, and `truth.md` leads with that last number. Every answer goes into
-`truth.json` so anyone can re-score it. The questions and accepted answers are in `squawk/truthbench.py`.
+every question in four modes on whatever machines your config or Stand lists: **single** (one try, what most local
+assistants do), **vote** (three tries spread over the pooled GPUs; any disagreement is said out loud), **auto** (vote,
+then look it up when the tries disagree) and **verify** (vote, then check every answer against a source). Each answer
+is scored right, flagged, couldn't-confirm, or **wrong and sure**. `truth.md` leads with a verdict: **PASS** when the
+best mode is at least 96% right with zero wrong-and-sure (change it with `--target`).
+
+It writes `truth.json` (every answer, so anyone can re-score it) and `truth-train.jsonl`: every answer a source
+confirmed, as chat pairs a local model can be fine-tuned on. Until the models know these facts on their own, Squawk
+keeps them right by checking a source and remembering what it confirmed.
 
 ### On AMD hardware in one command
 

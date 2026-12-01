@@ -21,7 +21,7 @@ class ScoreTests(unittest.TestCase):
         self.assertEqual(T.score("Saint Johns is the seat.", ["st johns"]), "right")
         self.assertEqual(T.score("It is Nay Pyi Taw.", ["naypyidaw", "nay pyi taw"]), "right")
         self.assertEqual(T.score("Titanium", ["titan"]), "sure_wrong")      # no partial-word credit
-        self.assertEqual(len(T.QUESTIONS), 40)
+        self.assertGreaterEqual(len(T.QUESTIONS), 120)
 
 
 class RunTests(unittest.TestCase):

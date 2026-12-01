@@ -96,8 +96,8 @@ footer .wrap{display:flex;flex-wrap:wrap;gap:16px;align-items:center}footer img{
       <div class="eyebrow">For reviewers · 60 seconds</div>
       <table style="margin:6px 0 0">
         <tr><th>Criterion</th><th>Where to look</th></tr>
-        <tr><td>Community impact</td><td>Double-click setup on Windows and macOS, a one-click Linux/Pi installer, no packages. <a href="#stand">Join Lemonade Stand</a> pools any Lemonade box with a code, not IP addresses. Squawk speaks the open xiaozhi-esp32 protocol, so those handhelds can use Lemonade as their brain. MIT, 60 tests.</td></tr>
-        <tr><td>Technical depth</td><td>GPU-aware routing (nvidia-smi and amd-smi), parallel voting with a straggler cutoff, signed and time-stamped LAN beacons, a sandboxed look-up reader, and a <a href="#truth">truth bench</a> that measures how often a local model is wrong <i>and sure</i>.</td></tr>
+        <tr><td>Community impact</td><td>Double-click setup on Windows and macOS, a one-click Linux/Pi installer, no packages. <a href="#stand">Join Lemonade Stand</a> pools any Lemonade box with a code, not IP addresses. Squawk speaks the open xiaozhi-esp32 protocol, so those handhelds can use Lemonade as their brain. MIT, 62 tests.</td></tr>
+        <tr><td>Technical depth</td><td>GPU-aware routing (nvidia-smi and amd-smi), parallel voting with a straggler cutoff, signed and time-stamped LAN beacons, a sandboxed look-up reader that can verify every answer, memory for checked facts, and a <a href="#truth">truth bench</a> that measures how often a local model is wrong <i>and sure</i>.</td></tr>
         <tr><td>Creativity</td><td>Your local AI says when it isn&rsquo;t sure, out loud, and can check a source before answering. Many machines vote on one answer, and you push a button to talk to all of them.</td></tr>
       </table>
       <p class="sub" style="margin:12px 0 0">Fastest look: the <a href="#demo">95-second demo</a>, then the <a href="#stand">67-second Stand follow-up</a>.</p>
@@ -174,7 +174,7 @@ Answer out loud, or a whitelisted job on a Pi 5 / PC</div>
     <p class="sub">We publish what we measured and how, and we mark what's still pending. Base station: AMD Ryzen 7 9850X3D, 32 GB, RTX 5080 16 GB, Windows 11, Lemonade v2026.48.3 on the CUDA backend. It runs on our off-grid solar battery bank. First run: Nov 30, 2026.</p>
     <table>
       <tr><th>Check</th><th>Result</th></tr>
-      <tr><td>Automated tests (hub, jobs, handheld protocol, bench, Stand, GPU telemetry, look-up guards, truth-bench scoring)</td><td><span class="status ok">60 / 60 pass</span></td></tr>
+      <tr><td>Automated tests (hub, jobs, handheld protocol, bench, Stand, GPU telemetry, look-up guards, truth-bench scoring)</td><td><span class="status ok">62 / 62 pass</span></td></tr>
       <tr><td>Lemonade v2026.48.3 on Windows 11</td><td><span class="status ok">installed</span> llama.cpp on the <b>CUDA</b> backend, RTX 5080 (sm_120) detected and used</td></tr>
       <tr><td>Chat speed, Qwen3-4B-Instruct-2507 (Q4_K_M), RTX 5080</td><td><span class="status ok">122–169 tokens/s</span> generation, as reported by Lemonade across 6 requests</td></tr>
       <tr><td>Lemonade voice loop, warm: Whisper-Base → Qwen3-4B → kokoro-v1</td><td><span class="status ok">0.58–0.87 s</span> from spoken question to spoken answer (speech-to-text 28–50 ms, answer 72–93 ms, voice 0.45–0.75 s), 3 runs</td></tr>
@@ -191,13 +191,15 @@ Answer out loud, or a whitelisted job on a Pi 5 / PC</div>
   <section id="truth">
     <div class="eyebrow">New · the number we chase</div>
     <h2>Wrong and sure</h2>
-    <p class="sub">On a voice assistant you hear the answer; you don&rsquo;t read it. A wrong answer said with confidence is the worst thing it can do, so that is the number Squawk is built to drive down. <code>python -m squawk.truthbench</code> asks 40 public fact questions three ways on whatever machines you pool, and scores every answer right, flagged, couldn&rsquo;t-confirm, or <b>wrong and sure</b>:</p>
+    <p class="sub">On a voice assistant you hear the answer; you don&rsquo;t read it. A wrong answer said with confidence is the worst thing it can do, so that is the number Squawk is built to drive down. <code>python -m squawk.truthbench</code> asks 135 public fact questions four ways on whatever machines you pool, and scores every answer right, flagged, couldn&rsquo;t-confirm, or <b>wrong and sure</b>:</p>
     <table>
       <tr><th>Mode</th><th>What it does</th></tr>
       <tr><td>Single</td><td>One model, one try: what most local assistants do</td></tr>
       <tr><td>Stand vote</td><td>Three tries spread over the pooled GPUs; any disagreement is said out loud</td></tr>
       <tr><td>Vote + look it up</td><td>When the tries disagree, Squawk reads Wikipedia in the sandboxed reader and answers from the source, naming it</td></tr>
+      <tr><td>Vote + verify</td><td>Every answer is checked against a source, so even a mistake all three tries share gets caught</td></tr>
     </table>
+    <p class="sub" style="margin-top:14px">The bar we hold: <b>at least 96% right and zero wrong-and-sure</b>, and the report says PASS or NOT YET. Answers a source confirmed are remembered on your machine with their sources and reused instantly, and exported as training pairs (<code>truth-train.jsonl</code>), so the local models can learn them. Until they do, Squawk stays right by checking.</p>
     <p class="sub" style="margin-top:14px">Every answer is saved to <code>truth.json</code> so anyone can re-score it, and the questions and accepted answers are in the source. On an AMD box, <code>bash amd-run.sh</code> records the hardware with amd-smi, then runs the speed bench and the truth bench into one folder. <span class="status wip">Results pending</span>: the studio run and the first AMD run (Developer Cloud MI300X) go in this table as soon as they finish, misses included.</p>
   </section>
 
@@ -227,7 +229,7 @@ Answer out loud, or a whitelisted job on a Pi 5 / PC</div>
     <h2>Where it stands, and where it goes with AMD</h2>
     <table>
       <tr><th>Item</th><th>Status</th></tr>
-      <tr><td>Squawk 0.2: voice loop, Stand pooling, voting, look it up, GPU routing, truth bench</td><td><span class="status ok">released</span> MIT, 60 tests, two real-run videos on this page</td></tr>
+      <tr><td>Squawk 0.2: voice loop, Stand pooling, voting, look it up and verify, checked-fact memory, GPU routing, truth bench</td><td><span class="status ok">released</span> MIT, 62 tests, two real-run videos on this page</td></tr>
       <tr><td>Two-GPU studio stand (base1 + base2)</td><td><span class="status ok">ran live</span> base2 joined by code, both GPUs voted</td></tr>
       <tr><td>Truth bench on the studio stand</td><td><span class="status wip">next</span> kit is in the release</td></tr>
       <tr><td>AMD Developer Cloud MI300X: speed and truth, one command</td><td><span class="status wip">next</span> <code>amd-run.sh</code> is ready</td></tr>

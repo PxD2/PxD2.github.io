@@ -14,6 +14,7 @@ DEFAULT = {
     "bind": "127.0.0.1",
     "port": 8650,
     "refresh_seconds": 30,
+    "remember_facts": True,     # keep answers a source confirmed (~/.squawk_facts.json) and reuse them
     "nodes": [{"name": "this computer", "url": "http://127.0.0.1:13305/api/v1"}],
 }
 

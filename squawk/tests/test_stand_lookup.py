@@ -182,6 +182,33 @@ class LookupTests(unittest.TestCase):
             out = h.ask("look up the tallest mountain in Arizona")
         self.assertIn("couldn't reach a source", out["answer"])
 
+    def test_verify_checks_even_a_unanimous_answer_and_remembers_it(self):
+        import tempfile, os
+        from squawk.lookup import FactMemory
+        h = self._hub("verify")
+        path = os.path.join(tempfile.mkdtemp(), "facts.json")
+        h.facts = FactMemory(path)
+        with mock.patch("squawk.lemonade.Lemonade.chat", _chat_returning(
+                ["Mount Hayden."] * 3 + ["highest point Arizona", "Humphreys Peak (source: Humphreys Peak)."])), \
+             mock.patch("squawk.lookup.wikipedia", return_value=SOURCES):
+            out = h.ask("What is the tallest mountain in Arizona?")
+        self.assertTrue(out["confirmed"])            # a shared mistake is caught by the source
+        self.assertIn("Humphreys", out["answer"])
+        again = FactMemory(path).get("what is the TALLEST mountain in Arizona")   # saved to disk, key ignores case
+        self.assertIn("Humphreys", again["answer"])
+        with mock.patch("squawk.lemonade.Lemonade.chat", side_effect=AssertionError("no model needed")):
+            out2 = h.ask("What is the tallest mountain in Arizona?")
+        self.assertTrue(out2["remembered"])
+        self.assertEqual(out2["sources"][0]["title"], "Humphreys Peak")
+
+    def test_verify_falls_back_to_the_vote_when_no_source_settles_it(self):
+        h = self._hub("verify")
+        with mock.patch("squawk.lemonade.Lemonade.chat", _chat_returning(
+                ["Canberra."] * 3 + ["capital Australia", "I couldn't confirm that from my sources."])), \
+             mock.patch("squawk.lookup.wikipedia", return_value=SOURCES):
+            out = h.ask("What is the capital of Australia?")
+        self.assertEqual(out["answer"], "Canberra.")
+
 
 if __name__ == "__main__":
     unittest.main()

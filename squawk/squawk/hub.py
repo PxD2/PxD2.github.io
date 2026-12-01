@@ -29,6 +29,7 @@ from concurrent.futures import wait as cf_wait
 
 from .nodes import Fleet, Node
 from . import lookup as LK
+from .lookup import ABSTAIN, FactMemory
 
 WEB = Path(__file__).parent / "web"
 
@@ -106,7 +107,11 @@ class Hub:
         self.voice_name = config.get("voice", DEFAULT_VOICE)
         self.voice_speed = float(config.get("voice_speed", DEFAULT_SPEED))
         self.xz = {"token": "", "devices": [], "tier": "medium", "mode": "assist", **config.get("xiaozhi", {})}
-        self.lookup_mode = config.get("lookup", "ask")          # ask | auto | off
+        self.lookup_mode = config.get("lookup", "ask")          # ask | auto | verify | off
+        # Checked facts: answers that a source confirmed are kept on this machine and reused, so the stand gets
+        # faster and stays right on what it has already checked (until a model knows it on its own).
+        self.facts = None if not config.get("remember_facts") else \
+            FactMemory(config.get("facts_file") or str(Path.home() / ".squawk_facts.json"))
         self.lookup_allow = tuple(config.get("lookup_allow", LK.DEFAULT_ALLOW))
         self.last_question: dict[str, str] = {}                 # per client, for "look it up"
         self.last_samples: dict[str, list[str]] = {}            # the tries behind the last answer, per client
@@ -131,6 +136,10 @@ class Hub:
                 self.last_samples[client] = []
                 return self.look_up(m.group("q"), tier, mode)
         self.last_question[client] = text
+        known = self.facts.get(text) if self.facts else None
+        if known:
+            return {**known, "node": "facts", "model": "", "seconds": 0, "tokens_per_second": 0, "remembered": True,
+                    "votes": 0, "agreement": 1.0}
         system = MODES.get(mode, MODES["assist"])
         msgs = [{"role": "system", "content": system}] + (history or [])[-6:] + [{"role": "user", "content": text}]
         # Correct before fast: on the medium and large tiers ask more than once and keep the answer the
@@ -180,13 +189,14 @@ class Hub:
         text, agree = pick_consensus([r["text"] for _, _, r in samples], text)
         node, model, r = next(x for x in samples if x[2]["text"] == text)
         unsure = len(samples) > 1 and agree < 1.0
-        if unsure and self.lookup_mode == "auto":   # follow up on its own: check a source instead of guessing
+        if self.lookup_mode == "verify" or (unsure and self.lookup_mode == "auto"):   # check a source, don't guess
             try:
                 out = self.look_up(self.last_question.get(client, ""), tier, mode, self.last_samples.get(client, []))
-                out["followed_up"] = True
-                return out
+                if out.get("confirmed"):
+                    out["followed_up"] = True
+                    return out
             except (LK.LookupError_, OSError, LemonadeError):
-                pass
+                pass   # no source settled it: fall back to the vote, flagged if the tries disagreed
         if unsure:   # correct first: any disagreement is flagged
             text = "I'm not completely sure, but " + text[:1].lower() + text[1:]
             if self.lookup_mode == "ask":
@@ -238,7 +248,11 @@ class Hub:
                     "seconds": round(time.time() - t0, 3), "tokens_per_second": 0, "error": str(e)[:200],
                     "sources": [{"title": s["title"], "url": s["url"]} for s in sources]}
         self.stats.add(node.name, model, r)
+        confirmed = bool(r["text"]) and not ABSTAIN.search(r["text"])
+        if confirmed and self.facts is not None:
+            self.facts.put(question, r["text"], [{"title": s["title"], "url": s["url"]} for s in sources])
         return {"answer": r["text"] or "I couldn't confirm that from my sources.", "node": node.name, "model": model,
+                "confirmed": confirmed,
                 "seconds": round(time.time() - t0, 3),
                 "tokens_per_second": r["tokens_per_second"], "looked_up": True, "queries": queries,
                 "sources": [{"title": s["title"], "url": s["url"]} for s in sources]}

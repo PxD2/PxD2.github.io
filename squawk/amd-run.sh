@@ -9,7 +9,7 @@
 #   2. Unzip Squawk, cd into it, then:   bash amd-run.sh
 #
 # It pulls the same models the published NVIDIA runs used, records what AMD hardware answered (amd-smi / rocm-smi),
-# runs `squawk.bench` (tokens/s, first token) and `squawk.truthbench` (40 fact questions, 3 modes), and writes
+# runs `squawk.bench` (tokens/s, first token) and `squawk.truthbench` (135 fact questions, 4 modes, 96% target), and writes
 # results-<host>-<date>/ with bench.md, truth.md, the raw .json files and gpu.txt. Nothing is uploaded anywhere.
 set -euo pipefail
 LEMONADE="${LEMONADE:-http://127.0.0.1:13305/api/v1}"
@@ -36,7 +36,7 @@ printf '{"nodes":[{"name":"%s","url":"%s"}],"lookup":"ask"}\n' "$(hostname -s)" 
 
 echo "== Speed bench"
 python3 -m squawk.bench --config "$CFG" --models $MODELS --out "$OUT/bench"
-echo "== Truth bench (about 10-15 minutes)"
+echo "== Truth bench (135 questions x 4 modes; about 30-45 minutes)"
 python3 -m squawk.truthbench --config "$CFG" --out "$OUT/truth"
 
 echo
