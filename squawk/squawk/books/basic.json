@@ -1,0 +1,23 @@
+{
+  "name": "squawk-basic",
+  "version": 1,
+  "source": "Squawk (MIT). General field phrases; replace or extend with your own book.",
+  "sentences": [
+    {"id": 1, "sentence": "Status check. Everyone report in.", "keys": ["status", "status check", "sitrep", "whats up", "how is it going", "report in", "check in"]},
+    {"id": 2, "sentence": "All good here.", "keys": ["all good", "im good", "were good", "all clear", "fine here", "doing good", "copy all good"]},
+    {"id": 3, "sentence": "Copy that.", "keys": ["copy", "copy that", "roger", "got it", "understood", "ok", "okay"]},
+    {"id": 4, "sentence": "On my way.", "keys": ["on my way", "heading over", "coming to you", "be right there", "headed your way"]},
+    {"id": 5, "sentence": "Need help here, come now.", "keys": ["need help", "help", "come now", "i need you", "emergency", "mayday"]},
+    {"id": 6, "sentence": "Battery at {pct} percent.", "keys": ["battery", "battery at", "battery level", "power at", "charge at"], "slots": ["pct"]},
+    {"id": 7, "sentence": "Back at base.", "keys": ["back at base", "home", "at home", "back home", "made it back", "at base"]},
+    {"id": 8, "sentence": "Stand by.", "keys": ["stand by", "standby", "wait", "hold on", "one minute", "give me a minute"]},
+    {"id": 9, "sentence": "Checking in. Signal is good.", "keys": ["radio check", "signal check", "can you hear me", "do you copy", "test test"]},
+    {"id": 10, "sentence": "{n} minutes out.", "keys": ["minutes out", "minutes away", "be there in"], "slots": ["n"]},
+    {"id": 11, "sentence": "Stop what you are doing.", "keys": ["stop", "halt", "cease", "abort"]},
+    {"id": 12, "sentence": "Start the job now.", "keys": ["start", "go", "begin", "start the job", "execute", "run it"]},
+    {"id": 13, "sentence": "Low on water.", "keys": ["low on water", "need water", "water low", "out of water"]},
+    {"id": 14, "sentence": "Weather is turning. Head in.", "keys": ["weather", "storm coming", "weather turning", "head in", "lightning"]},
+    {"id": 15, "sentence": "Signing off.", "keys": ["signing off", "out", "over and out", "going offline", "goodnight", "talk later"]},
+    {"id": 16, "sentence": "Location {n} sent.", "keys": ["location", "waypoint", "my position", "position"], "slots": ["n"]}
+  ]
+}

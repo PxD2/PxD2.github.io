@@ -82,17 +82,35 @@ def to_wav(pcm16: bytes, rate: int) -> bytes:
 
 
 def wav_to_pcm(wav_bytes: bytes, rate: int) -> bytes:
-    """Any 16-bit WAV (mono or stereo) to mono 16-bit PCM at `rate`."""
-    with wave.open(io.BytesIO(wav_bytes)) as w:
-        ch, width, src = w.getnchannels(), w.getsampwidth(), w.getframerate()
-        frames = w.readframes(w.getnframes())
-    if width != 2:
-        raise ValueError("only 16-bit WAV is supported")
-    if ch == 2:
+    """Any WAV Lemonade or a browser makes (16-bit PCM or 32-bit float, mono or stereo, including streamed files
+    whose length field is 0xFFFFFFFF) to mono 16-bit PCM at `rate`. Kokoro on Lemonade sends 32-bit float."""
+    if wav_bytes[:4] != b"RIFF" or wav_bytes[8:12] != b"WAVE":
+        raise ValueError("not a WAV file")
+    i, fmt, ch, src, bits, data = 12, None, 1, rate, 16, b""
+    while i + 8 <= len(wav_bytes):
+        cid, size = wav_bytes[i:i + 4], struct.unpack("<I", wav_bytes[i + 4:i + 8])[0]
+        body = wav_bytes[i + 8:] if size == 0xFFFFFFFF else wav_bytes[i + 8:i + 8 + size]
+        if cid == b"fmt ":
+            fmt, ch, src = struct.unpack("<HHI", body[:8])
+            bits = struct.unpack("<H", body[14:16])[0]
+            if fmt == 0xFFFE and len(body) >= 26:          # WAVE_FORMAT_EXTENSIBLE: real format in the GUID
+                fmt = struct.unpack("<H", body[24:26])[0]
+        elif cid == b"data":
+            data = body
+            break
+        i += 8 + size + (size & 1)
+    if fmt == 1 and bits == 16:
         a = array.array("h")
-        a.frombytes(frames)
-        frames = array.array("h", ((a[i] + a[i + 1]) // 2 for i in range(0, len(a) - 1, 2))).tobytes()
-    return opus.resample(frames, src, rate)
+        a.frombytes(data[: len(data) // 2 * 2])
+    elif fmt == 3 and bits == 32:
+        f = array.array("f")
+        f.frombytes(data[: len(data) // 4 * 4])
+        a = array.array("h", (max(-32768, min(32767, int(x * 32767))) for x in f))
+    else:
+        raise ValueError(f"unsupported WAV (format {fmt}, {bits}-bit)")
+    if ch == 2:
+        a = array.array("h", ((a[i] + a[i + 1]) // 2 for i in range(0, len(a) - 1, 2)))
+    return opus.resample(a.tobytes(), src, rate)
 
 
 class Vad:
@@ -207,7 +225,10 @@ class Session:
             self.send({"type": "tts", "state": "start"})
             self.send({"type": "tts", "state": "sentence_start", "text": out.get("answer", "")})
             if speech:
-                self.stream(wav_to_pcm(speech, DOWN_RATE))
+                try:
+                    self.stream(wav_to_pcm(speech, DOWN_RATE))
+                except (ValueError, RuntimeError) as e:   # bad audio must not leave the device waiting
+                    self.hub_error = f"voice: {e}"
             self.send({"type": "tts", "state": "stop"})
         except Closed:
             pass

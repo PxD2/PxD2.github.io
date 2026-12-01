@@ -130,6 +130,7 @@ class XiaozhiTests(unittest.TestCase):
 
     def test_push_to_talk(self):
         dev = Device(self.port)
+        self.assertTrue(dev.status.startswith("HTTP/1.1 101"), dev.status)   # devices reject HTTP/1.0
         try:
             self.check_reply(*self.talk(dev, "manual", tone(900)))
         finally:
@@ -159,6 +160,20 @@ class XiaozhiTests(unittest.TestCase):
     def test_framing_round_trip(self):
         for v in (1, 2, 3):
             self.assertEqual(xiaozhi.unpack_audio(xiaozhi.pack_audio(b"abc", v, 120), v), b"abc")
+
+
+class FloatWavTests(unittest.TestCase):
+    def test_kokoro_float_wav_with_streamed_length(self):
+        import array as _a
+        from squawk.xiaozhi import wav_to_pcm
+        f = _a.array("f", [0.0, 0.5, -0.5, 1.0] * 600)            # 2,400 samples at 24 kHz
+        data = f.tobytes()
+        fmt = struct.pack("<HHIIHH", 3, 1, 24000, 96000, 4, 32)
+        wav = b"RIFF" + struct.pack("<I", 0xFFFFFFFF) + b"WAVE" + b"fmt " + struct.pack("<I", 16) + fmt \
+            + b"data" + struct.pack("<I", 0xFFFFFFFF) + data
+        pcm = wav_to_pcm(wav, 24000)
+        self.assertEqual(len(pcm), 2400 * 2)
+        self.assertEqual(struct.unpack("<4h", pcm[:8]), (0, 16383, -16383, 32767))
 
 
 if __name__ == "__main__":

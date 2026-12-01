@@ -33,6 +33,7 @@ class WebSocket:
         key = handler.headers.get("Sec-WebSocket-Key", "")
         if handler.headers.get("Upgrade", "").lower() != "websocket" or not key:
             raise ValueError("not a websocket upgrade")
+        handler.protocol_version = "HTTP/1.1"    # devices (xiaozhi-esp32 and others) expect "HTTP/1.1 101"
         handler.send_response(101, "Switching Protocols")
         handler.send_header("Upgrade", "websocket")
         handler.send_header("Connection", "Upgrade")

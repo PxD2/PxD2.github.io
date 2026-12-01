@@ -223,6 +223,20 @@ bash amd-run.sh
 It records the AMD hardware (amd-smi / rocm-smi), pulls the same models as the published runs, then runs the speed
 bench and the truth bench and leaves everything in one `results-<host>-<date>/` folder. Nothing is uploaded.
 
+## Over LoRa: say it, send a few bytes, hear it on the far side
+
+```
+python -m squawk.radio pack "battery at 40 percent"     # 14 bytes on air; far side hears "Battery at 40 percent."
+python -m squawk.radio send "on my way" --port COM5      # through any Meshtastic node on USB (pip install meshtastic)
+python -m squawk.radio listen --speak                   # say what arrives, in Squawk's Kokoro voice
+```
+
+LoRa carries about 237 bytes a packet, slowly, so Squawk sends **numbers, not words**. Both ends keep the same
+*book* of numbered sentences (with the phrasings that mean each one, and number slots for things like battery
+percent). A spoken line becomes an id plus its numbers, 13 to 16 bytes; the receiver expands it from its copy and
+speaks it. Each frame names its book by CRC-32 and is refused if the books differ. The frame format (WRB1) is the
+open one from encyc-lex, so either side can read the other's frames. A general book ships in `squawk/books/basic.json`.
+
 ## Modes
 
 - **Assist**: short spoken answers.
