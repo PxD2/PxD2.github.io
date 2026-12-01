@@ -113,6 +113,19 @@ def wav_to_pcm(wav_bytes: bytes, rate: int) -> bytes:
     return opus.resample(a.tobytes(), src, rate)
 
 
+def loud(pcm: bytes, peak: float = 0.95) -> bytes:
+    """Raise quiet speech so its loudest sample reaches `peak` of full scale (never lowers, never clips)."""
+    a = array.array("h")
+    a.frombytes(pcm[: len(pcm) // 2 * 2])
+    top = max((abs(x) for x in a), default=0)
+    if top == 0:
+        return pcm
+    g = min(8.0, peak * 32767 / top)
+    if g <= 1.0:
+        return pcm
+    return array.array("h", (max(-32768, min(32767, int(x * g))) for x in a)).tobytes()
+
+
 class Vad:
     """Energy endpointing for hands-free mode: speech starts above the noise floor, ends after a pause."""
 
@@ -175,6 +188,10 @@ class Session:
             self.version = int(m.get("version", 1) or 1)
             self.send({"type": "hello", "transport": "websocket",
                        "audio_params": {"format": "opus", "sample_rate": DOWN_RATE, "channels": 1, "frame_duration": FRAME_MS}})
+            vol = self.hub.xz.get("volume")
+            if vol is not None and (m.get("features") or {}).get("mcp"):   # the firmware's own speaker volume, 0-100
+                self.send({"type": "mcp", "payload": {"jsonrpc": "2.0", "id": 1, "method": "tools/call", "params": {
+                    "name": "self.audio_speaker.set_volume", "arguments": {"volume": max(0, min(100, int(vol)))}}}})
         elif t == "listen":
             st = m.get("state")
             if st == "start":
@@ -236,6 +253,7 @@ class Session:
             self.busy.release()
 
     def stream(self, pcm: bytes):
+        pcm = loud(pcm, float(self.hub.xz.get("gain_peak", 0.95)))
         frames = self.enc.encode_frames(pcm)
         t0 = time.monotonic()
         for i, f in enumerate(frames):

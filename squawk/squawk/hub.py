@@ -127,6 +127,8 @@ class Hub:
         self.persona = load_persona(config.get("persona_file") or str(Path(__file__).resolve().parent.parent / "persona.json"))
         if self.persona and "mode" not in config.get("xiaozhi", {}):
             self.xz["mode"] = "persona"
+        if self.persona and "volume" in self.persona and "volume" not in config.get("xiaozhi", {}):
+            self.xz["volume"] = self.persona["volume"]
         self.lookup_mode = config.get("lookup", "ask")          # ask | auto | verify | off
         # Checked facts: answers that a source confirmed are kept on this machine and reused, so the stand gets
         # faster and stays right on what it has already checked (until a model knows it on its own).

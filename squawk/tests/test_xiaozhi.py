@@ -176,5 +176,15 @@ class FloatWavTests(unittest.TestCase):
         self.assertEqual(struct.unpack("<4h", pcm[:8]), (0, 16383, -16383, 32767))
 
 
+class LoudTests(unittest.TestCase):
+    def test_quiet_speech_is_raised_not_clipped(self):
+        from squawk.xiaozhi import loud
+        q = struct.pack("<4h", 0, 5000, -10000, 2500)
+        out = struct.unpack("<4h", loud(q, 0.95))
+        self.assertEqual(max(abs(x) for x in out), int(10000 * (0.95 * 32767 / 10000)))
+        full = struct.pack("<2h", 32000, -32000)
+        self.assertEqual(loud(full), full)                      # already loud: untouched
+
+
 if __name__ == "__main__":
     unittest.main()
