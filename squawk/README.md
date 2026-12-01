@@ -73,7 +73,9 @@ No IP addresses, no port forwarding, no networking week.
    (`lemonade-server serve --host 0.0.0.0`), then double-click **Join Lemonade Stand**
    (`Join Lemonade Stand.bat` on Windows, `.command` on macOS, "Join Lemonade Stand" in the Linux/Pi app menu)
    and type the code.
-3. It appears in the hub's fleet within seconds. Answers are now voted across every joined GPU, and if one
+3. It appears in the hub's fleet within seconds. (Windows hub: the first time, double-click
+   **Allow Lemonade Stand** once and approve it. It adds a single firewall rule: UDP 8651, local subnet only.)
+4. That's it. Answers are now voted across every joined GPU, and if one
    machine drops, the others carry on.
 
 How it stays safe: joining machines announce themselves on your local network only (UDP 8651), each

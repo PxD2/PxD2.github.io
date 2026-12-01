@@ -399,7 +399,8 @@ def serve(config: dict):
         try:
             hub.stand = Listener(hub, config["stand_code"], int(config.get("stand_port", 8651))).start()
             print(f"The Lemonade Stand is open. Stand code: {config['stand_code']}  "
-                  "(on each machine that should help: double-click 'Join Lemonade Stand')")
+                  "(on each machine that should help: double-click 'Join Lemonade Stand'. Windows hub, first time only: "
+                  "double-click 'Allow Lemonade Stand' so the firewall lets them in)")
         except OSError as e:
             print(f"Lemonade Stand listener couldn't start: {e}")
     live = sum(n.alive for n in hub.fleet.nodes)
