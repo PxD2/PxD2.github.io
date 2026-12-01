@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>The Lemonade Stand · Pitcher on Lemonade · PXD2 · AMD Lemonade Developer Challenge</title>
 <meta name="description" content="Pitcher: the task scheduler and push-to-talk for local AI on AMD Lemonade. Talk from a browser, a $10 ESP32 handheld or a Bluetooth button. Whisper in, Kokoro out, no cloud. Open source by PXD2.">
-<meta name="theme-color" content="#000000">
+<meta name="theme-color" content="#ffe75a">
 <link rel="canonical" href="https://pxd2.github.io/lemonade/">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://pxd2.github.io/lemonade/">
@@ -15,40 +15,40 @@
 <link rel="icon" type="image/svg+xml" href="/favicon.svg">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&family=Space+Grotesk:wght@500;600;700&display=swap">
 <style>
-:root{--bg:#0b0b0d;--panel:#111113;--panel2:#18181b;--line:#2a2a2e;--ink:#f2f2f4;--mute:#9a9ca3;--red:#e10600;--hi:#ff2b20}
+:root{--bg:#ffe75a;--panel:#fff8c4;--panel2:#fff0a0;--line:#e3c22c;--ink:#1c1600;--mute:#5e4f00;--red:#d10a00;--hi:#c40000;--soft:#2e2600}
 *{box-sizing:border-box;margin:0;padding:0}
 body{background:var(--bg);color:var(--ink);font:400 16px/1.6 Inter,system-ui,-apple-system,'Segoe UI',sans-serif;-webkit-font-smoothing:antialiased}
-body::before{content:"";position:fixed;inset:0;pointer-events:none;z-index:0;background:radial-gradient(900px 500px at 85% -10%,rgba(255,43,32,.12),transparent 60%),radial-gradient(700px 500px at -10% 30%,rgba(225,6,0,.08),transparent 60%),repeating-linear-gradient(0deg,transparent 0 47px,rgba(255,255,255,.025) 47px 48px),repeating-linear-gradient(90deg,transparent 0 47px,rgba(255,255,255,.025) 47px 48px)}
+body::before{content:"";position:fixed;inset:0;pointer-events:none;z-index:0;background:radial-gradient(900px 500px at 85% -10%,rgba(255,255,255,.55),transparent 60%),radial-gradient(700px 500px at -10% 30%,rgba(225,6,0,.08),transparent 60%),repeating-linear-gradient(0deg,transparent 0 47px,rgba(120,90,0,.06) 47px 48px),repeating-linear-gradient(90deg,transparent 0 47px,rgba(120,90,0,.06) 47px 48px)}
 a{color:var(--hi)}
 .wrap{position:relative;z-index:1;max-width:1080px;margin:0 auto;padding:0 20px}
-.top{position:sticky;top:0;z-index:20;background:rgba(0,0,0,.85);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+.top{position:sticky;top:0;z-index:20;background:rgba(10,8,0,.92);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
 .top .wrap{display:flex;align-items:center;gap:18px;height:62px}
 .top img{height:36px;width:auto;display:block}
 .top nav{margin-left:auto;display:flex;gap:20px;font:600 12px/1 'JetBrains Mono',ui-monospace,monospace;letter-spacing:.14em;text-transform:uppercase}
-.top nav a{color:var(--mute);text-decoration:none}.top nav a:hover{color:var(--hi)}
+.top nav a{color:#f3e48a;text-decoration:none}.top nav a:hover{color:var(--hi)}
 h1,h2,h3{font-family:'Space Grotesk',Inter,system-ui,sans-serif;font-weight:700;line-height:1.08}
 .eyebrow{font:600 12px/1 'JetBrains Mono',ui-monospace,monospace;letter-spacing:.24em;text-transform:uppercase;color:var(--hi)}
 .hero{padding:70px 0 40px}
 .hero h1{font-size:clamp(40px,7vw,80px);margin:16px 0 18px;letter-spacing:-.01em}
 .hero h1 span{color:var(--hi)}
-.lede{color:#cfd0d4;font-size:19px;max-width:700px}
+.lede{color:var(--soft);font-size:19px;max-width:700px}
 .btns{display:flex;flex-wrap:wrap;gap:12px;margin-top:28px}
 .btn{display:inline-block;padding:14px 22px;border-radius:10px;background:var(--red);color:#fff;text-decoration:none;font:700 15px/1 Inter,system-ui,sans-serif}
-.btn.ghost{background:transparent;border:1px solid var(--line);color:var(--ink)}.btn:hover{filter:brightness(1.12)}
+.btn.ghost{background:#fff8c4;border:1px solid var(--line);color:var(--ink)}.btn:hover{filter:brightness(1.12)}
 .chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:26px}
 .chips span,.chips a{border:1px solid var(--line);background:var(--panel);border-radius:999px;padding:6px 12px;font-size:13px;color:var(--mute);text-decoration:none}
 .chips a:hover{border-color:var(--red);color:var(--ink)}
 section{padding:54px 0;border-top:1px solid var(--line)}
 h2{font-size:clamp(26px,3.6vw,38px);margin:10px 0 18px}
-p.sub{color:#cfd0d4;max-width:760px;margin-bottom:22px}
+p.sub{color:var(--soft);max-width:760px;margin-bottom:22px}
 .steps{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
 .step{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:22px}
 .step b{display:block;font:700 34px/1 'Space Grotesk',Inter,sans-serif;color:var(--hi);margin-bottom:10px}
 .step h3{font-size:19px;margin-bottom:6px}.step p{color:var(--mute);font-size:15px}
-.flow{font:14px/1.8 'JetBrains Mono',ui-monospace,monospace;background:var(--panel);border:1px solid var(--line);border-left:3px solid var(--red);border-radius:10px;padding:18px 20px;overflow-x:auto;white-space:pre;color:#d7d7d8}
+.flow{font:14px/1.8 'JetBrains Mono',ui-monospace,monospace;background:var(--panel);border:1px solid var(--line);border-left:3px solid var(--red);border-radius:10px;padding:18px 20px;overflow-x:auto;white-space:pre;color:var(--soft)}
 table{width:100%;border-collapse:collapse;background:var(--panel);border:1px solid var(--line);border-radius:14px;overflow:hidden}
 th,td{text-align:left;padding:13px 16px;border-bottom:1px solid var(--line);font-size:15px;vertical-align:top}
-th{font:600 12px/1.2 'JetBrains Mono',ui-monospace,monospace;letter-spacing:.12em;text-transform:uppercase;color:var(--mute);background:var(--panel2)}
+th{color:#fff8c4!important;background:#1c1600!important;font:600 12px/1.2 'JetBrains Mono',ui-monospace,monospace;letter-spacing:.12em;text-transform:uppercase;}
 td:first-child{color:var(--mute);width:34%}
 tr:last-child td{border-bottom:0}
 .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:16px}
@@ -59,25 +59,32 @@ tr:last-child td{border-bottom:0}
 .ok{background:rgba(255,43,32,.12);color:var(--hi);border:1px solid rgba(255,43,32,.35)}
 .wip{background:var(--panel2);color:var(--mute);border:1px solid var(--line)}
 code{font:14px 'JetBrains Mono',ui-monospace,monospace;background:var(--panel2);border:1px solid var(--line);border-radius:6px;padding:1px 6px}
-ol.try{padding-left:22px}ol.try li{margin-bottom:10px;color:#cfd0d4}
+ol.try{padding-left:22px}ol.try li{margin-bottom:10px;color:var(--soft)}
 .ask{background:linear-gradient(135deg,rgba(225,6,0,.16),rgba(255,43,32,.04));border:1px solid rgba(255,43,32,.4);border-radius:16px;padding:28px}
 .ask h2{margin-top:0}
 footer{border-top:1px solid var(--line);padding:30px 0 70px;color:var(--mute);font-size:13px}
 footer .wrap{display:flex;flex-wrap:wrap;gap:16px;align-items:center}footer img{height:28px}
-.stats{display:grid;grid-template-columns:repeat(5,1fr);gap:12px;margin-top:26px}.stat{background:var(--panel);border:1px solid var(--line);border-top:3px solid var(--red);border-radius:12px;padding:16px}.stat b{display:block;font:700 28px/1.05 'Space Grotesk',Inter,sans-serif;color:var(--ink)}.stat span{display:block;margin-top:6px;color:var(--mute);font-size:13px;line-height:1.35}.story{display:grid;grid-template-columns:1.3fr 1fr;gap:22px;align-items:start}.quote{border-left:3px solid var(--red);padding:4px 0 4px 18px;color:#e6e6e8;font-size:18px;line-height:1.55}
-.promo{position:relative;overflow:hidden;margin-top:30px;border:1px solid rgba(255,43,32,.45);border-radius:20px;padding:34px 34px 28px;background:radial-gradient(700px 300px at 100% 0%,rgba(255,43,32,.28),transparent 60%),linear-gradient(135deg,#140606,#0b0b0d 60%)}
+.stats{display:grid;grid-template-columns:repeat(5,1fr);gap:12px;margin-top:26px}.stat{background:var(--panel);border:1px solid var(--line);border-top:3px solid var(--red);border-radius:12px;padding:16px}.stat b{display:block;font:700 28px/1.05 'Space Grotesk',Inter,sans-serif;color:var(--ink)}.stat span{display:block;margin-top:6px;color:var(--mute);font-size:13px;line-height:1.35}.story{display:grid;grid-template-columns:1.3fr 1fr;gap:22px;align-items:start}.quote{border-left:3px solid var(--red);padding:4px 0 4px 18px;color:var(--soft);font-size:18px;line-height:1.55}
+.promo{position:relative;overflow:hidden;margin-top:30px;border:1px solid rgba(255,43,32,.45);border-radius:20px;padding:34px 34px 28px;background:radial-gradient(700px 300px at 100% 0%,rgba(255,255,255,.7),transparent 60%),linear-gradient(135deg,#fff3a0,#ffe14a 70%)}
 .promo .lockup{font:700 clamp(28px,4.6vw,52px)/1.02 'Space Grotesk',Inter,sans-serif;letter-spacing:-.01em}
 .promo .lockup em{font-style:normal;color:var(--hi)}.promo .lockup .x{color:var(--mute);font-weight:500;margin:0 .18em}
-.promo .tag2{margin-top:12px;font-size:18px;color:#e4e4e7;max-width:720px}
+.promo .tag2{margin-top:12px;font-size:18px;color:var(--soft);max-width:720px}
 .promo .row{display:grid;grid-template-columns:auto 1fr;gap:26px;align-items:center;margin-top:24px}
 .promo .badge{width:132px;height:132px;border-radius:14px;box-shadow:0 0 0 1px rgba(255,255,255,.08),0 10px 40px rgba(225,6,0,.35)}
 .promo .pillars{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
-.promo .pillar{background:rgba(0,0,0,.45);border:1px solid var(--line);border-radius:12px;padding:14px}
+.promo .pillar{background:rgba(255,255,255,.55);border:1px solid var(--line);border-radius:12px;padding:14px}
 .promo .pillar b{display:block;font:700 17px/1.2 'Space Grotesk',Inter,sans-serif;color:var(--ink)}.promo .pillar span{display:block;margin-top:4px;font-size:13px;color:var(--mute);line-height:1.4}
 .courses{display:flex;flex-wrap:wrap;gap:8px;margin-top:20px;align-items:center}
 .courses img{height:46px;width:auto;border-radius:6px;border:1px solid var(--line);background:#111}
 .courses .lbl{font:600 11px/1 'JetBrains Mono',ui-monospace,monospace;letter-spacing:.16em;text-transform:uppercase;color:var(--mute);margin-right:6px}
 @media(max-width:820px){.promo{padding:24px}.promo .row{grid-template-columns:1fr}.promo .pillars{grid-template-columns:1fr}}
+.vidcard{position:relative;border-radius:18px;overflow:hidden;border:1px solid var(--line);background:#0b0b0d;box-shadow:0 30px 80px rgba(120,80,0,.35),0 0 0 6px #fff8c4}
+.vidcard video{display:block;width:100%;height:auto;aspect-ratio:864/496;background:#000}
+.vidcard .tag{position:absolute;left:12px;top:12px;font:700 11px/1 'JetBrains Mono',ui-monospace,monospace;letter-spacing:.14em;text-transform:uppercase;background:#d10a00;color:#fff;padding:7px 10px;border-radius:999px}
+.vidnote{margin-top:10px;font-size:13px;color:var(--mute)}
+.herogrid{display:grid;grid-template-columns:1.15fr .85fr;gap:28px;align-items:center}
+.lemon,.hero h1 span.lemon{color:#1c1600;background:#fff8c4;padding:0 .12em;border-radius:.12em;box-shadow:0 4px 0 #e3c22c}
+@media(max-width:820px){.herogrid{grid-template-columns:1fr}}
 @media(max-width:820px){.stats{grid-template-columns:repeat(2,1fr)}.story{grid-template-columns:1fr}.steps{grid-template-columns:1fr}.top nav{display:none}td:first-child{width:auto}}
 </style>
 </head>
@@ -89,9 +96,20 @@ footer .wrap{display:flex;flex-wrap:wrap;gap:16px;align-items:center}footer img{
 
 <main class="wrap">
   <section class="hero" style="border-top:0">
+    <div class="herogrid"><div>
     <div class="eyebrow">The Lemonade Stand · AMD Lemonade Developer Challenge · PXD2</div>
-    <h1>Talk to your local AI<br><span>from anything.</span></h1>
+    <h1>Open the <span class="lemon">Lemonade</span> Stand.<br><span>Pour the work.</span></h1>
     <p class="lede"><b>Pitcher</b> is the task scheduler and push-to-talk for <a href="https://lemonade-server.ai/">Lemonade</a>. Hold a button in a browser, on a $10 ESP32 handheld or on a Bluetooth tag. Lemonade hears you with Whisper, thinks with your local model and answers out loud with Kokoro. No cloud, no account, no monthly bill.</p>
+    </div>
+    <div>
+      <div class="vidcard"><span class="tag">Watch · 17 s</span>
+        <video controls playsinline preload="metadata" poster="/lemonade/media/pxd2-lemonade-stand-poster.jpg" aria-label="PXD2 The Lemonade Stand video">
+          <source src="/lemonade/media/pxd2-lemonade-stand.mp4" type="video/mp4">
+        </video>
+      </div>
+      <p class="vidnote">Lemonade runs AI on your own machines. The Lemonade Stand pools them. Pitcher pours the work. Built on AMD.</p>
+    </div>
+    </div>
     <div class="btns">
       <a class="btn" href="/squawk/pitcher-0.2.0.zip">Download Pitcher 0.2</a>
       <a class="btn ghost" href="https://github.com/PxD2/PxD2.github.io/tree/main/squawk">Read the source</a>
