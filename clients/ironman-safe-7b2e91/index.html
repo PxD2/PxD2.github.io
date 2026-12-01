@@ -96,7 +96,7 @@ footer h3{font-size:16px;color:var(--text)}
 @media (prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
 </style></head>
 <body>
-<div class="concept">Website proposal for Ironman Safe Company, prepared by PXD2 · preview, not yet live · current site: <a href="https://www.ironmansafe.com/">ironmansafe.com</a></div>
+<div class="concept" id="proposal">Website proposal for Ironman Safe Company, prepared by PXD2 · preview, not yet live · current site: <a href="https://www.ironmansafe.com/">ironmansafe.com</a></div>
 <header><div class="wrap">
  <a class="brand" href="#top" aria-label="Ironman Safe Company home"><img src="ironman-logo.png" alt="Ironman Safe Co." style="height:46px;width:auto"></a>
  <nav aria-label="Main"><a href="#watch">Watch</a><a href="#safes">Gun safes</a><a href="#vaults">Vault doors</a><a href="#pricing">Pricing</a><a href="#options">Options</a><a href="#privacy">Privacy</a><a href="#faq">FAQ</a></nav>
@@ -262,4 +262,5 @@ function find(){const h=+$("#h").value,w=+$("#w").value,b=+$("#b").value;$("#hv"
 ["h","w","b"].forEach(i=>$("#"+i).oninput=find);find();
 $("#qf").onsubmit=e=>{e.preventDefault();const f=new FormData(e.target),body=[...f].map(([k,v])=>k+": "+v).join("\n");location.href="mailto:chad@pxd2.com?subject="+encodeURIComponent("Quote request — "+f.get("model"))+"&body="+encodeURIComponent(body)};
 </script>
+<script>if(/(^|\.)pxd2\.com$/.test(location.hostname)){const b=document.getElementById("proposal");if(b)b.remove()}</script>
 </body></html>
