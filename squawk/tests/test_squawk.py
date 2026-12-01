@@ -264,6 +264,7 @@ class WakeTests(unittest.TestCase):
         self.assertIsNone(addressed("what time is it", w))
         self.assertIsNone(addressed("let me think about it", w))
         self.assertEqual(addressed("Are six, run a report", ["r6"]), "run a report")
+        self.assertEqual(addressed("what's the GPU at, Rex?", w), "whats the gpu at")
 
 if __name__ == "__main__":
     unittest.main()

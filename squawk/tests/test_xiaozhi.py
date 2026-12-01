@@ -5,6 +5,7 @@ from __future__ import annotations
 
 import base64
 import json
+import time
 import math
 import os
 import socket
@@ -184,6 +185,41 @@ class LoudTests(unittest.TestCase):
         self.assertEqual(max(abs(x) for x in out), int(10000 * (0.95 * 32767 / 10000)))
         full = struct.pack("<2h", 32000, -32000)
         self.assertEqual(loud(full), full)                      # already loud: untouched
+
+
+class RadioStyleTests(unittest.TestCase):
+    def test_name_then_over_then_answer_ending_over_then_close(self):
+        from squawk.xiaozhi import Session
+        sent, closed = [], []
+
+        class WS:
+            def send_text(self, s): sent.append(json.loads(s))
+            def send_binary(self, b): pass
+            def close(self): closed.append(1)
+
+        class Hub:
+            persona = {"prompt": "x", "wake_words": ["k9"], "over_word": "over", "sign_off": "Over.", "over_timeout": 5}
+            xz = {}
+            heard = iter(["what time is it", "K9, check the disk", "and the GPU, over"])
+            def transcribe(self, wav): return {"transcript": next(self.heard)}
+            def ask(self, text, tier, mode, client=""): self.asked = text; return {"answer": "Both look fine."}
+            def speak(self, text): return None
+
+        h = Hub()
+        sess = Session(h, WS(), "dev", "small", "persona")
+        sess.respond_radio(b"", h.persona)                 # not addressed: ignored
+        self.assertEqual(sess.radio_text, [])
+        sess.respond_radio(b"", h.persona)                 # "K9, ..." starts a message, no answer yet
+        self.assertEqual(sess.radio_text, ["check the disk"])
+        sess.respond_radio(b"", h.persona)                 # "..., over" -> answer
+        for _ in range(50):
+            if closed:
+                break
+            time.sleep(0.05)
+        self.assertEqual(h.asked, "check the disk and the GPU")
+        said = [m["text"] for m in sent if m.get("state") == "sentence_start"]
+        self.assertEqual(said, ["Both look fine. Over."])
+        self.assertEqual(closed, [1])                       # back to waiting for the wake word
 
 
 if __name__ == "__main__":

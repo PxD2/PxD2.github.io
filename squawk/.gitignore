@@ -6,3 +6,4 @@ firmware/**/.pio/
 firmware/**/include/secrets.h
 persona.json
 local.json
+squawk/astro_usb.py

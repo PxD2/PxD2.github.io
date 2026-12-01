@@ -58,7 +58,7 @@ PERSONA_RULES = ("Answer in one to three short spoken sentences, no markdown. Be
 def addressed(text: str, names: list) -> str | None:
     """If the speaker called one of `names` near the start ("K9, what's the time"), the rest of what they said;
     else None. Spoken forms Whisper writes for a letter-number name are covered ("K9", "K-9", "R6", "are six")."""
-    t = " " + re.sub(r"[^a-z0-9 ]+", " ", text.lower()).strip() + " "
+    t = " " + re.sub(r"[^a-z0-9 ]+", " ", text.lower().replace("'", "").replace("’", "")).strip() + " "
     t = re.sub(r" (r|are|our|art|ar) ?-? ?(6|six) ", " r6 ", t)
     t = re.sub(r" ([a-z]) ?-? ?(\d) ", r" \1\2 ", t)          # "K-9", "K 9" -> "k9"
     words = t.split()
@@ -67,6 +67,9 @@ def addressed(text: str, names: list) -> str | None:
         for k in keys:
             if k and words[i:i + len(k)] == k:
                 return " ".join(words[i + len(k):]).strip()
+    for k in keys:                                      # or the name last: "what's the GPU at, LIT?"
+        if k and len(words) > len(k) and words[-len(k):] == k:
+            return " ".join(words[:-len(k)]).strip()
     return None
 
 
@@ -156,6 +159,7 @@ class Hub:
         from .relay import Relay
         self.relay = Relay(config["relay"]) if config.get("relay") else None
         self.relay_waiting: list[str] = []                     # replies not yet spoken
+        self.relay_offer: dict[str, str] = {}                  # question we offered to pass on, per client
 
     def relay_news(self) -> str:
         """Replies that came back through the relay, as one spoken line (and forget them)."""
@@ -182,14 +186,26 @@ class Hub:
             self._lib, self._lib_m = LB.Library.load(path), m
         return self._lib
 
-    def _small_chat(self, msgs: list[dict]) -> str:
-        _, _, r = self.fleet.run("chat", lambda n, m: n.client.chat(m, msgs, max_tokens=20, temperature=0), "small")
+    def _small_chat(self, msgs: list[dict], max_tokens: int = 20) -> str:
+        _, _, r = self.fleet.run("chat", lambda n, m: n.client.chat(m, msgs, max_tokens=max_tokens, temperature=0), "small")
         return r["text"]
 
     # ---- jobs
     def ask(self, text: str, tier: str = "medium", mode: str = "assist", history: list | None = None,
             client: str = "local") -> dict:
         job = self.jobs.handle(text, client, self._small_chat)
+        if job and job.get("ran") and (job.get("output") or "").strip():
+            try:                                       # say what the report means, not its last raw line
+                said = self._small_chat([
+                    {"role": "system", "content": "Turn this job report into one or two short spoken sentences with the "
+                                                  "numbers that matter. Plain words, no markdown, no lists."},
+                    {"role": "user", "content": f"Job: {job['answer'].split(':')[0]}\n\n{job['output'][-1500:]} /no_think"}], max_tokens=120)
+                ow = {w for w in re.findall(r"[a-z0-9.]+", job["output"].lower()) if len(w) > 1}
+                sw = set(re.findall(r"[a-z0-9.]+", said.lower()))
+                if said.strip() and len(ow & sw) >= 2:    # it must actually talk about the report
+                    job = {**job, "answer": said.strip()}
+            except Exception:  # noqa: BLE001 - the raw line is still a fine answer
+                pass
         if job:
             return {**job, "node": "jobs", "model": "", "seconds": job.get("seconds") or 0, "tokens_per_second": 0}
         if self.lookup_mode != "off":
@@ -200,6 +216,12 @@ class Hub:
                 self.last_question[client] = m.group("q")
                 self.last_samples[client] = []
                 return self.look_up(m.group("q"), tier, mode)
+        if self.relay and self.relay_offer.get(client) and re.match(
+                r"^\W*(yes|yeah|yep|sure|ok|okay|do it|please|ask (him|her|them|it)|send it|go ahead)\b", text.lower()):
+            q = self.relay_offer.pop(client)
+            self.relay.send(q, client)
+            return {"answer": f"Sent to {self.relay.agent}. I'll tell you when the answer comes back.", "node": "relay",
+                    "model": "", "seconds": 0, "tokens_per_second": 0, "relayed": True}
         if self.relay:
             msg = self.relay.match(text)
             if msg is not None:
@@ -221,6 +243,11 @@ class Hub:
         system = MODES.get(mode, MODES["assist"])
         if mode == "persona" and self.persona:
             system = self.persona["prompt"].strip() + " " + PERSONA_RULES
+            if self.relay:
+                system += (f" You can reach {self.relay.agent}, a stronger AI, through the family relay. When a question "
+                           f"needs coding, deep research, planning or real work you can't do well yourself, or you are not "
+                           f"sure, answer what you can and end with exactly: \"Want me to ask {self.relay.agent}?\" If they "
+                           f"say \"ask {self.relay.agent} ...\", it goes straight to {self.relay.agent}.")
             notes = LB.context(self._library(), text)
             if notes:
                 system += "\n\n" + notes
@@ -284,6 +311,8 @@ class Hub:
             text = "I'm not completely sure, but " + text[:1].lower() + text[1:]
             if self.lookup_mode == "ask":
                 text += " Say \"look it up\" and I'll check a source."
+        if self.relay and re.search(r"want me to ask", text, re.I) and self.last_question.get(client):
+            self.relay_offer[client] = self.last_question[client]      # a "yes" next sends it on
         return {"answer": text, "node": node.name, "model": model,
                 "seconds": round(max(x[2]["seconds"] for x in samples), 3),
                 "nodes_used": sorted({x[0].name for x in samples}),

@@ -126,6 +126,37 @@ def loud(pcm: bytes, peak: float = 0.95) -> bytes:
     return array.array("h", (max(-32768, min(32767, int(x * g))) for x in a)).tobytes()
 
 
+def sentences(text: str, short: int = 40) -> list[str]:
+    """Split for speaking; tiny pieces ride along with the next so the voice doesn't stutter."""
+    import re as _re
+    raw = [p.strip() for p in _re.split(r"(?<=[.!?])\s+", (text or "").strip()) if p.strip()]
+    out = []
+    for p in raw:
+        if out and len(out[-1]) < short:
+            out[-1] = f"{out[-1]} {p}"
+        else:
+            out.append(p)
+    return out
+
+
+def addressed_or_none(text: str, names):
+    if not names:
+        return text
+    from .hub import addressed
+    return addressed(text, names)
+
+
+def ends_with_over(text: str, word: str = "over") -> tuple[bool, str]:
+    """("..., over." -> True, "...") ; also "over and out"."""
+    t = text.strip().rstrip(".!?, ")
+    for w in (f"{word} and out", word):
+        if t.lower() == w:
+            return True, ""
+        if t.lower().endswith(" " + w) or t.lower().endswith("," + w):
+            return True, t[: -len(w)].rstrip(" ,.")
+    return False, text.strip()
+
+
 class Vad:
     """Energy endpointing for hands-free mode: speech starts above the noise floor, ends after a pause."""
 
@@ -165,6 +196,8 @@ class Session:
         self.abort = threading.Event()
         self.busy = threading.Lock()
         self.last_addressed = time.monotonic()
+        self.radio_text: list[str] = []
+        self.radio_timer = None
 
     def send(self, obj: dict):
         self.ws.send_text(json.dumps({"session_id": self.session_id, **obj}))
@@ -231,36 +264,114 @@ class Session:
         threading.Thread(target=self.respond, args=(to_wav(audio, UP_RATE),), daemon=True).start()
 
     def respond(self, wav: bytes):
+        persona = (self.hub.persona or {}) if self.mode == "persona" else {}
+        if persona.get("over_word"):
+            return self.respond_radio(wav, persona)
         if not self.busy.acquire(blocking=False):
             return
         try:
             self.abort.clear()
             try:
-                wake = (self.hub.persona or {}).get("wake_words") if self.mode == "persona" else None
-                out, speech = self.hub.voice(wav, self.tier, self.mode, speak=True, client=self.device, wake=wake)
+                wake = persona.get("wake_words")
+                out, speech = self.hub.voice(wav, self.tier, self.mode, speak=False, client=self.device, wake=wake)
             except Exception as e:  # noqa: BLE001 - a dropped fleet must not kill the device session
                 out, speech = {"transcript": "", "answer": "Squawk can't reach a model right now."}, None
                 self.hub_error = str(e)
             if out.get("ignored"):                       # not addressed: stay quiet, and sleep after a while
-                if time.monotonic() - self.last_addressed > float((self.hub.persona or {}).get("sleep_after", 45)):
+                if time.monotonic() - self.last_addressed > float(persona.get("sleep_after", 45)):
                     self.ws.close()                      # the handheld goes back to waiting for its wake word
                 return
             self.last_addressed = time.monotonic()
-            if out.get("transcript"):
-                self.send({"type": "stt", "text": out["transcript"]})
-            self.send({"type": "llm", "emotion": "neutral", "text": "🙂"})
-            self.send({"type": "tts", "state": "start"})
-            self.send({"type": "tts", "state": "sentence_start", "text": out.get("answer", "")})
-            if speech:
-                try:
-                    self.stream(wav_to_pcm(speech, DOWN_RATE))
-                except (ValueError, RuntimeError) as e:   # bad audio must not leave the device waiting
-                    self.hub_error = f"voice: {e}"
-            self.send({"type": "tts", "state": "stop"})
+            self.reply(out, speech)
         except Closed:
             pass
         finally:
             self.busy.release()
+
+    def reply(self, out: dict, speech: bytes | None = None):
+        if out.get("transcript"):
+            self.send({"type": "stt", "text": out["transcript"]})
+        self.send({"type": "llm", "emotion": "neutral", "text": "🙂"})
+        self.send({"type": "tts", "state": "start"})
+        text = out.get("answer", "")
+        if speech is not None:
+            self.send({"type": "tts", "state": "sentence_start", "text": text})
+            try:
+                self.stream(wav_to_pcm(speech, DOWN_RATE))
+            except (ValueError, RuntimeError) as e:       # bad audio must not leave the device waiting
+                self.hub_error = f"voice: {e}"
+        else:
+            self.speak_pipelined(text)
+        self.send({"type": "tts", "state": "stop"})
+
+    def speak_pipelined(self, text: str):
+        """Voice the next sentence while the current one plays: the first words come out sooner."""
+        parts = sentences(text)
+        if not parts:
+            return
+        from concurrent.futures import ThreadPoolExecutor
+        with ThreadPoolExecutor(max_workers=2) as ex:
+            futs = [ex.submit(self.hub.speak, p) for p in parts[:2]]
+            for i, part in enumerate(parts):
+                if i + 2 < len(parts):
+                    futs.append(ex.submit(self.hub.speak, parts[i + 2]))
+                if self.abort.is_set():
+                    return
+                self.send({"type": "tts", "state": "sentence_start", "text": part})
+                try:
+                    audio = futs[i].result()
+                    if audio:
+                        self.stream(wav_to_pcm(audio, DOWN_RATE))
+                except (ValueError, RuntimeError) as e:
+                    self.hub_error = f"voice: {e}"
+
+    # ---- radio style: call by name, talk until "over", hear the answer ending "Over.", back to the wake word
+    def respond_radio(self, wav: bytes, persona: dict):
+        try:
+            heard = self.hub.transcribe(wav)["transcript"].strip()
+        except Exception:  # noqa: BLE001
+            return
+        if not heard:
+            return
+        with self.busy:
+            if not self.radio_text:                      # a new message must start with the name
+                rest = addressed_or_none(heard, persona.get("wake_words"))
+                if rest is None:
+                    if time.monotonic() - self.last_addressed > float(persona.get("sleep_after", 45)):
+                        self.ws.close()
+                    return
+                heard = rest
+            self.last_addressed = time.monotonic()
+            done, heard = ends_with_over(heard, persona["over_word"])
+            if heard:
+                self.radio_text.append(heard)
+            if self.radio_timer:
+                self.radio_timer.cancel()
+            if done:
+                threading.Thread(target=self.answer_radio, args=(persona,), daemon=True).start()
+            else:                                        # forgot "over": answer after a quiet spell anyway
+                self.radio_timer = threading.Timer(float(persona.get("over_timeout", 12)), self.answer_radio, (persona,))
+                self.radio_timer.daemon = True
+                self.radio_timer.start()
+
+    def answer_radio(self, persona: dict):
+        with self.busy:
+            text, self.radio_text = " ".join(self.radio_text).strip(), []
+            self.radio_timer = None
+        try:
+            out = self.hub.ask(text or "Yes?", self.tier, self.mode, client=self.device)
+            ans = (out.get("answer") or "").rstrip()
+            sign = persona.get("sign_off", "Over.")
+            if sign and not ans.lower().rstrip(".!").endswith(sign.lower().rstrip(".!")):
+                ans = f"{ans} {sign}".strip()
+            out = {**out, "answer": ans, "transcript": text}
+            self.reply(out)
+            time.sleep(0.3)
+            self.ws.close()                              # message done: back to listening for the wake word
+        except Closed:
+            pass
+        except Exception as e:  # noqa: BLE001
+            self.hub_error = str(e)
 
     def say(self, text: str):
         """Speak a line the device didn't ask for (relay replies)."""
