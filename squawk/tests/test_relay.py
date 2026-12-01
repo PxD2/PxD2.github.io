@@ -52,5 +52,31 @@ class RelayTests(unittest.TestCase):
         self.assertEqual(m["text"], "write me a game server in rust")
 
 
+    def test_work_order_carries_goal_notes_machines_and_rules(self):
+        import time as T
+        from unittest import mock
+        d = Path(tempfile.mkdtemp())
+        (d / "Brain").mkdir()
+        (d / "Brain" / "CUE - Training Map.md").write_text("Patrols use Guard_BP.")
+        h = Hub({"nodes": [], "lookup": "off", "relay": {"name": "unit1", "agent": "Helper",
+                 "outbox": str(d / "out"), "inbox": str(d / "in")},
+                 "workshop": {"benches": [], "profiles": {}, "cue_dir": str(d / "Brain"), "out_dir": str(d / "W")},
+                 "orders": {"dir": str(d / "W" / "Orders"), "machines": ["pc9: big GPU"], "rules": ["GPU only"]}})
+        clean = "GOAL: Add night patrols to the training map\nSTEPS:\n- Edit Guard_BP\nDONE WHEN: guards patrol at night"
+        with mock.patch.object(Hub, "_small_chat", lambda self, msgs, max_tokens=20: clean):
+            r = h.ask("ask helper add uh night patrols to the training map so the guards walk after dark")
+            self.assertTrue(r.get("relayed"))
+            for _ in range(100):                           # the order is written in the background
+                files = list((d / "out").glob("*.json"))
+                if files:
+                    break
+                T.sleep(0.02)
+        text = json.loads(files[0].read_text())["text"]
+        for want in ("add uh night patrols", "GOAL: Add night patrols", "Training Map", "CUE - Training Map.md",
+                     "pc9: big GPU", "GPU only", "Report back"):
+            self.assertIn(want, text)
+        self.assertEqual(len(list((d / "W" / "Orders").glob("*.md"))), 1)   # any AI can pick the order up
+
+
 if __name__ == "__main__":
     unittest.main()

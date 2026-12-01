@@ -27,6 +27,11 @@ def words(s: str) -> set[str]:
     return {w for w in WORD.findall(s.lower()) if w not in STOP}
 
 
+
+# "run the backup", "check disk space", "can you start the truth bench" -- not "how do I fix a tire"
+COMMAND = re.compile(r"^\W*(?:(?:hey|ok|okay|please|can you|could you|would you|go|now)\W+)*"
+                     r"(run|start|check|launch|kick off|execute|do the|do a)\b")
+
 class Agent:
     def __init__(self, name: str, url: str, key: str = ""):
         self.name, self.url, self.key = name, url.rstrip("/"), key
@@ -128,7 +133,7 @@ class Jobs:
         if not self.catalog():
             return None
         jid = self.match_words(text)
-        if not jid and re.search(r"\b(run|start|do|check|launch|kick off|execute)\b", low):
+        if not jid and COMMAND.match(low):        # only command-shaped asks pay for the model check
             jid = self.match_model(text, chat)
         if not jid:
             return None

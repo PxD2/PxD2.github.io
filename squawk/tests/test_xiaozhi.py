@@ -222,5 +222,39 @@ class RadioStyleTests(unittest.TestCase):
         self.assertEqual(closed, [1])                       # back to waiting for the wake word
 
 
+    def test_long_message_is_not_cut_while_still_talking(self):
+        from squawk.xiaozhi import Session
+        sent, closed = [], []
+
+        class WS:
+            def send_text(self, s): sent.append(json.loads(s))
+            def send_binary(self, b): pass
+            def close(self): closed.append(1)
+
+        class Hub:
+            persona = {"prompt": "x", "wake_words": ["k9"], "over_word": "over", "sign_off": "Over.", "over_timeout": 0.2}
+            xz = {}
+            heard = iter(["K9, I need a plan for the map", "with three patrol routes, over"])
+            asked = None
+            def transcribe(self, wav): return {"transcript": next(self.heard)}
+            def ask(self, text, tier, mode, client=""): self.asked = text; return {"answer": "Got it."}
+            def speak(self, text): return None
+
+        h = Hub()
+        sess = Session(h, WS(), "dev", "small", "persona")
+        sess.respond_radio(b"", h.persona)                 # first piece, then a long pause while still talking
+        sess.vad.speaking = True
+        sess.radio_hold = True                             # what on_audio does when speech starts again
+        time.sleep(0.4)                                    # the quiet-spell clock runs out mid-sentence
+        self.assertIsNone(h.asked)                         # ...and must not answer half a message
+        sess.vad.speaking = False
+        sess.respond_radio(b"", h.persona)                 # the rest, ending in "over"
+        for _ in range(50):
+            if closed:
+                break
+            time.sleep(0.05)
+        self.assertEqual(h.asked.lower(), "i need a plan for the map with three patrol routes")
+
+
 if __name__ == "__main__":
     unittest.main()

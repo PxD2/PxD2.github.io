@@ -31,6 +31,7 @@ from .nodes import Fleet, Node
 from . import lookup as LK
 from .lookup import ABSTAIN, FactMemory
 from . import library as LB
+from . import sitrep as SR
 
 WEB = Path(__file__).parent / "web"
 
@@ -49,6 +50,13 @@ MODES = {
 }
 
 
+# real work products go to the workshop without a model guess; knowledge questions never set off a job by keyword
+WORK = re.compile(r"^\W*(?:please\W+)?(?:can you\W+|could you\W+)?(?:write|make|build|create|code|design|draft|plan|program)"
+                  r"\b.{0,80}\b(script|code|program|page|site|website|document|doc|plan|brief|spec|app|tool|gui|function|"
+                  r"report|lesson plan|outline|essay|story|letter|level|map|blueprint|shader|class|bot)s?\b", re.I)
+KNOWLEDGE = re.compile(r"^\W*(explain|teach|tell me about|what (is|are|does|do)|how (does|do|is|are)|why|define|describe)\b",
+                       re.I)
+ROUTE = re.compile(r"\[\[\s*([A-Za-z]+)\s*(?::\s*([^\]]*))?\]\]")
 PERSONA_RULES = ("Answer in one to three short spoken sentences, no markdown. Be correct before you are quick: if you "
                  "are not sure, say so. You are an AI on this family's own computers; never ask anyone to keep secrets "
                  "from their family, and if someone may be hurt or in danger, tell them to get a trusted adult or call "
@@ -129,6 +137,57 @@ class Stats:
         return out
 
 
+def _md_html(md: str) -> str:
+    """Just enough Markdown for reading on a phone: headings, code blocks, lists, bold, paragraphs."""
+    import html as H
+    out, code = [], False
+    for line in md.splitlines():
+        if line.strip().startswith("```"):
+            out.append("</pre>" if code else "<pre>")
+            code = not code
+            continue
+        if code:
+            out.append(H.escape(line))
+            continue
+        e = re.sub(r"\*\*(.+?)\*\*", r"<b>\1</b>", H.escape(line))
+        e = re.sub(r"\[\[(.+?)\]\]", r"\1", e)
+        m = re.match(r"^(#{1,4})\s+(.*)", e)
+        if m:
+            out.append(f"<h{len(m.group(1)) + 1}>{m.group(2)}</h{len(m.group(1)) + 1}>")
+        elif re.match(r"^\s*[-*+]\s+", e):
+            out.append("<li>" + re.sub(r"^\s*[-*+]\s+", "", e) + "</li>")
+        elif e.strip() in ("---", ""):
+            out.append("<br>")
+        else:
+            out.append(f"<p>{e}</p>")
+    return "\n".join(out + (["</pre>"] if code else []))
+
+
+def workshop_page(hub, q: dict) -> str:
+    import html as H
+    css = ("body{font:17px/1.5 system-ui,sans-serif;max-width:760px;margin:0 auto;padding:14px;background:#0d1117;color:#e6edf3}"
+           "a{color:#f0c040}pre{white-space:pre-wrap;background:#161b22;padding:10px;border-radius:8px;font-size:14px}"
+           "li{margin:6px 0}.m{color:#8b949e;font-size:14px}h1,h2,h3{color:#f0c040}")
+    head = f"<!doctype html><meta name=viewport content='width=device-width,initial-scale=1'><title>Workshop</title><style>{css}</style>"
+    key = q.get("key", [""])[0]
+    k = f"&key={H.escape(key)}" if key else ""
+    ws = hub.workshop
+    if not ws:
+        return head + "<h1>Workshop</h1><p>The workshop is not set up on this hub.</p>"
+    f = q.get("f", [""])[0]
+    if f:
+        p = (ws.out_dir / Path(f).name)
+        if p.suffix == ".md" and p.exists():
+            return head + f"<p><a href='/workshop?{k[1:]}'>&larr; all</a></p>" + _md_html(p.read_text(encoding="utf-8", errors="replace"))
+        return head + "<p>Not found.</p>"
+    files = sorted(ws.out_dir.glob("*.md"), key=lambda p: p.stat().st_mtime, reverse=True)[:60] if ws.out_dir.exists() else []
+    rows = "".join(f"<li><a href='/workshop?f={H.escape(p.name)}{k}'>{H.escape(p.stem)}</a></li>" for p in files)
+    return (head + "<h1>Workshop</h1>" + f"<p class=m>{H.escape(ws.status())}</p>"
+            + (f"<ul>{rows}</ul>" if rows else "<p>No results yet. Say: workshop, then the task.</p>")
+            + "<h2>What I can do</h2>" + f"<p>{H.escape(hub.help_text())}</p>"
+            + (f"<h2>Schedules</h2><p>{H.escape(hub.schedule.list_spoken())}</p>" if hub.schedule else ""))
+
+
 class Hub:
     def __init__(self, config: dict):
         self.config = config
@@ -160,17 +219,98 @@ class Hub:
         self.relay = Relay(config["relay"]) if config.get("relay") else None
         self.relay_waiting: list[str] = []                     # replies not yet spoken
         self.relay_offer: dict[str, str] = {}                  # question we offered to pass on, per client
+        self.names = [str(n) for n in (self.persona or {}).get("wake_words", [])] + \
+            ([self.persona["name"]] if (self.persona or {}).get("name") else [])
+        # The workshop: real work (code, docs, plans) by the offline models, primed with your notes.
+        self.workshop = None
+        if config.get("workshop"):
+            from .workshop import Workshop
+            self.workshop = Workshop(config["workshop"], library=self._library, gpu_free_gb=self._gpu_free_gb,
+                                     names=self.names)
+            self.workshop.offer = self.relay_offer             # "needs help" drafts go to the relay on "yes"
+        # Work orders: what goes to the stronger AI is a complete order (goal, notes, draft, machines, rules).
+        self.orders = None
+        if self.relay and config.get("orders"):
+            from .orders import Orders
+            self.orders = Orders(config.get("orders") if isinstance(config.get("orders"), dict) else {}, self)
+        # Spoken schedules, run one at a time and said back as news.
+        self.schedule = None
+        if config.get("schedule", True) is not False:
+            from .schedule import Scheduler
+            sc = config.get("schedule") if isinstance(config.get("schedule"), dict) else {}
+            self.schedule = Scheduler(sc.get("file") or str(Path.home() / ".squawk_schedule.json"),
+                                      run=lambda t: self.ask(t, self.xz.get("tier", "medium"), self.xz.get("mode", "assist"),
+                                                             client="schedule").get("answer", ""),
+                                      quiet=tuple(sc.get("quiet_hours", (22, 6))) if sc.get("quiet_hours", True) else None)
+
+    def send_order(self, text: str, client: str = "") -> None:
+        """Turn a spoken request into a work order and hand it to the relay (in the background: no waiting)."""
+        if not self.orders:
+            self.relay.send(text, client)
+            return
+
+        def go():
+            try:
+                order = self.orders.build(text, client)
+                mid = self.relay.send(order["text"], client)
+                if order.get("path"):
+                    p = Path(order["path"])
+                    p.write_text(p.read_text(encoding="utf-8").replace("status: open\n", f"status: open\nmsg_id: {mid}\n", 1),
+                                 encoding="utf-8")
+                SR.event("order", f"sent to {self.relay.agent}: {text[:100]}", file=Path(order.get("path") or "x").name)
+            except Exception:  # noqa: BLE001 - never lose the request: send the words as they were
+                self.relay.send(text, client)
+        threading.Thread(target=go, daemon=True).start()
+
+    def _gpu_free_gb(self):
+        g = next((n.gpu for n in self.fleet.nodes if n.gpu and ("127.0.0.1" in n.url or "localhost" in n.url)), None)
+        if g and g.get("vram_free_mb") is not None:
+            return g["vram_free_mb"] / 1024
+        from . import gpu as G
+        s = G.summary(G.read())
+        return (s["vram_free_mb"] / 1024) if s and s.get("vram_free_mb") is not None else None
+
+    def help_text(self) -> str:
+        """What this hub can do right now, short enough to say out loud."""
+        said = ["Talk to me any time: start with my name and end with over."]
+        if self.persona and self.persona.get("library"):
+            said.append("I teach and answer from our own notes.")
+        cat = self.jobs.catalog() if self.jobs else {}
+        if cat:
+            names = ", ".join(j["say"].lower() for j in list(cat.values())[:4])
+            said.append(f"I can run {len(cat)} jobs on the computers, like {names}.")
+        if self.workshop:
+            said.append("Say workshop and a task, and the offline models do the real work, code, plans or pages, "
+                        "and save it to the notes. Say open and a model name to load it, or workshop status.")
+        if self.schedule:
+            said.append("I can schedule anything: every morning at 7, workshop, and the task. Say list schedules "
+                        "or clear schedules.")
+        if self.relay:
+            said.append(f"Say ask {self.relay.agent} to send a message to {self.relay.agent}, "
+                        f"and any new messages to hear replies.")
+        if self.lookup_mode != "off":
+            said.append("Say look it up and I'll check a source.")
+        return " ".join(said)
 
     def relay_news(self) -> str:
         """Replies that came back through the relay, as one spoken line (and forget them)."""
-        if not self.relay:
-            return ""
-        for m in self.relay.replies():
-            self.relay_waiting.append(str(m.get("text", "")).strip())
-        said, self.relay_waiting = [t for t in self.relay_waiting if t], []
-        if not said:
-            return ""
-        return f"{self.relay.agent} says: " + " Next: ".join(said)
+        out = []
+        if self.relay:
+            for m in self.relay.replies():
+                self.relay_waiting.append(str(m.get("text", "")).strip())
+                SR.event("reply", f"{self.relay.agent}: {str(m.get('text', ''))[:160]}")
+                if self.orders and m.get("reply_to") and self.orders.dir.is_dir():
+                    for p in self.orders.dir.glob("*.md"):
+                        t = p.read_text(encoding="utf-8", errors="replace")
+                        if f"msg_id: {m['reply_to']}" in t:
+                            p.write_text(t.replace("status: open", "status: answered", 1), encoding="utf-8")
+            said, self.relay_waiting = [t for t in self.relay_waiting if t], []
+            if said:
+                out.append(f"{self.relay.agent} says: " + " Next: ".join(said))
+        for part in (self.workshop, self.schedule):
+            if part:
+                out += part.take_news()
+        return " ".join(out)
 
     def _library(self):
         """The handheld's own notes (persona "library": true or an index path), reloaded when rebuilt."""
@@ -187,25 +327,150 @@ class Hub:
         return self._lib
 
     def _small_chat(self, msgs: list[dict], max_tokens: int = 20) -> str:
-        _, _, r = self.fleet.run("chat", lambda n, m: n.client.chat(m, msgs, max_tokens=max_tokens, temperature=0), "small")
+        # "helper_tier": the size used for quick helper calls (routing, summaries). On a GPU that holds one model
+        # at a time, use the same tier as the answers so the helper never forces a model swap.
+        tier = self.config.get("helper_tier", "small")
+        _, _, r = self.fleet.run("chat", lambda n, m: n.client.chat(m, msgs, max_tokens=max_tokens, temperature=0), tier)
         return r["text"]
 
-    # ---- jobs
-    def ask(self, text: str, tier: str = "medium", mode: str = "assist", history: list | None = None,
-            client: str = "local") -> dict:
-        job = self.jobs.handle(text, client, self._small_chat)
-        if job and job.get("ran") and (job.get("output") or "").strip():
-            try:                                       # say what the report means, not its last raw line
+    # ---- the router: the handheld decides for itself where a request goes, in the same model call as the answer
+    def route_prompt(self) -> str:
+        if not (self.persona and self.persona.get("route", True)):
+            return ""
+        lines = []
+        cat = self.jobs.catalog() if self.jobs else {}
+        if cat:
+            lines.append("[[JOB:<id>]] run one of these jobs on the computers (only when asked to do or check something "
+                         "on them): " + "; ".join(f"{jid} = {j['say']}" for jid, j in list(cat.items())[:16]))
+        if self.workshop:
+            lines.append("[[WORKSHOP]] real work products: code, scripts, design documents, plans, web pages, long writing")
+        if self.schedule:
+            lines.append("[[SCHEDULE]] they want something done later, at a time, or every day")
+        if self.lookup_mode != "off":
+            lines.append("[[LOOKUP]] current facts you cannot know yourself: news, prices, weather, today's events")
+        if self.relay:
+            lines.append(f"[[{self.relay.agent.upper()}]] only when they ask for {self.relay.agent} by name")
+        if not lines:
+            return ""
+        return ("\n\nYou route your own work. If the request needs one of these, reply with ONLY that tag and nothing "
+                "else:\n" + "\n".join("- " + x for x in lines) +
+                "\nExamples: \"write me a script that ...\" -> [[WORKSHOP]]. \"how much disk space is left\" -> the disk "
+                "job tag. \"remind me every morning\" -> [[SCHEDULE]]. \"explain what a GPU does\" -> answer it yourself."
+                "\nNever pretend to do work you didn't do. Otherwise answer it yourself.")
+
+    def dispatch(self, tag: str, arg: str, text: str, tier: str, mode: str, client: str) -> dict | None:
+        """Carry out a route the model picked. None: not possible here (the caller answers normally)."""
+        from .workshop import strip_names
+        text = strip_names(text, self.names)
+        base = {"model": "", "seconds": 0, "tokens_per_second": 0, "routed": tag.lower()}
+        if tag == "JOB" and self.jobs:
+            jid = arg.strip()
+            cat = self.jobs.catalog()
+            if jid not in cat:
+                jid = next((k for k in cat if k.endswith("/" + jid) or jid in k), "")
+            if not jid:
+                return None
+            if cat[jid]["confirm"]:
+                self.jobs.pending[client] = (jid, time.time() + 60)
+                return {**base, "answer": f"{cat[jid]['say']} on {cat[jid]['agent']}. Say confirm to run it, or cancel.",
+                        "node": "jobs", "needs_confirm": True}
+            return {**base, **self._job_spoken(self.jobs.execute(jid, confirmed=False)), "node": "jobs"}
+        if tag == "WORKSHOP" and self.workshop:
+            return {**base, "answer": self.workshop.start(text, client), "node": "workshop"}
+        if tag == "SCHEDULE" and self.schedule:
+            r = self.schedule.handle(text, client)
+            return {**base, **r} if r else {**base, "node": "schedule",
+                                            "answer": "Say when and what, like: every morning at 7, workshop, plan the day."}
+        if tag == "LOOKUP" and self.lookup_mode != "off":
+            try:
+                return {**self.look_up(text, tier, mode), "routed": "lookup"}
+            except Exception:  # noqa: BLE001
+                return None
+        if self.relay and tag == self.relay.agent.upper():
+            self.relay_offer[client] = text
+            return {**base, "node": "relay", "answer": f"That's one for {self.relay.agent}. Want me to send it?"}
+        return None
+
+    def _job_spoken(self, job: dict) -> dict:
+        """Say what a job's report means, not its last raw line."""
+        if job.get("ran") and (job.get("output") or "").strip():
+            try:
                 said = self._small_chat([
                     {"role": "system", "content": "Turn this job report into one or two short spoken sentences with the "
                                                   "numbers that matter. Plain words, no markdown, no lists."},
-                    {"role": "user", "content": f"Job: {job['answer'].split(':')[0]}\n\n{job['output'][-1500:]} /no_think"}], max_tokens=120)
+                    {"role": "user", "content": f"Job: {job['answer'].split(':')[0]}\n\n{job['output'][-1500:]} /no_think"}],
+                    max_tokens=120)
                 ow = {w for w in re.findall(r"[a-z0-9.]+", job["output"].lower()) if len(w) > 1}
                 sw = set(re.findall(r"[a-z0-9.]+", said.lower()))
                 if said.strip() and len(ow & sw) >= 2:    # it must actually talk about the report
                     job = {**job, "answer": said.strip()}
             except Exception:  # noqa: BLE001 - the raw line is still a fine answer
                 pass
+        if re.search(r"[+|]-{3,}|[│┌└]", job.get("answer", "")):   # never read a table border out loud
+            job = {**job, "answer": job["answer"].split(".")[0] + ". The full report is on the screen."}
+        return job
+
+    # ---- jobs
+    def ask(self, text: str, tier: str = "medium", mode: str = "assist", history: list | None = None,
+            client: str = "local") -> dict:
+        """Answer a line, and put it on the sit-rep feed (heard -> answered, who answered, how long)."""
+        t0 = time.time()
+        try:
+            out = self._ask(text, tier, mode, history, client)
+        except Exception as e:
+            SR.event("error", f"{text[:80]} -> {str(e)[:120]}", client=client)
+            raise
+        SR.event("answer", out.get("answer", "")[:200], heard=text[:200], client=client, node=out.get("node", ""),
+                 model=out.get("model", ""), ms=int((time.time() - t0) * 1000))
+        self._train_log(text, out, client, int((time.time() - t0) * 1000))
+        return out
+
+    def _train_log(self, heard: str, out: dict, client: str, ms: int) -> None:
+        """Every exchange kept for training the handheld on how this family works (config "train_log": folder).
+        A line that starts by correcting the last answer ("no, ...") is marked as a correction of it."""
+        folder = self.config.get("train_log")
+        if not folder or client in ("schedule",):
+            return
+        rec = {"t": round(time.time(), 1), "client": client, "heard": heard, "answer": out.get("answer", ""),
+               "route": out.get("routed") or out.get("node", ""), "model": out.get("model", ""), "ms": ms,
+               "correction": bool(re.match(r"^\W*(no|nope|wrong|that's (not right|wrong)|actually|not that)\b",
+                                           heard.lower()))}
+        try:
+            p = Path(folder)
+            p.mkdir(parents=True, exist_ok=True)
+            with open(p / time.strftime("r6-%Y-%m.jsonl"), "a", encoding="utf-8") as f:
+                f.write(json.dumps(rec, ensure_ascii=False) + "\n")
+        except OSError:
+            pass
+
+    def _ask(self, text: str, tier: str = "medium", mode: str = "assist", history: list | None = None,
+             client: str = "local") -> dict:
+        from .workshop import strip_names
+        bare = strip_names(text, self.names)
+        if SR.ASK.match(bare):
+            return {"answer": SR.build(self)["summary"], "node": "sitrep", "model": "", "seconds": 0, "tokens_per_second": 0}
+        if re.match(r"^\W*(help|what can you (do|help with)|what are you able to do|what do you do|"
+                    r"what are (all )?your (features|skills|abilities)|list your (features|skills)|"
+                    r"what (else )?can you do( for me)?)\W*$", bare, re.I):
+            return {"answer": self.help_text(), "node": "help", "model": "", "seconds": 0, "tokens_per_second": 0}
+        if self.schedule and client != "schedule":
+            r = self.schedule.handle(bare, client)
+            if r:
+                return r
+        if self.workshop:
+            r = self.workshop.handle(bare, client)
+            if r:
+                return r
+        routing = mode == "persona" and bool(self.route_prompt())
+        if routing and self.workshop and WORK.match(bare):
+            return {"answer": self.workshop.start(bare, client), "node": "workshop", "model": "", "seconds": 0,
+                    "tokens_per_second": 0, "routed": "workshop"}
+        # with the router on, the answer call itself picks jobs: no separate model check (and no model swap);
+        # "explain what a GPU does" is a question to answer, not the GPU job
+        job = None if (routing and KNOWLEDGE.match(bare)) else \
+            self.jobs.handle(text, client, (lambda m: "none") if routing else self._small_chat)
+        if job:
+            job = self._job_spoken(job)
         if job:
             return {**job, "node": "jobs", "model": "", "seconds": job.get("seconds") or 0, "tokens_per_second": 0}
         if self.lookup_mode != "off":
@@ -219,8 +484,8 @@ class Hub:
         if self.relay and self.relay_offer.get(client) and re.match(
                 r"^\W*(yes|yeah|yep|sure|ok|okay|do it|please|ask (him|her|them|it)|send it|go ahead)\b", text.lower()):
             q = self.relay_offer.pop(client)
-            self.relay.send(q, client)
-            return {"answer": f"Sent to {self.relay.agent}. I'll tell you when the answer comes back.", "node": "relay",
+            self.send_order(q, client)
+            return {"answer": f"Sent to {self.relay.agent} as a work order. I'll tell you when the answer comes back.", "node": "relay",
                     "model": "", "seconds": 0, "tokens_per_second": 0, "relayed": True}
         if self.relay:
             msg = self.relay.match(text)
@@ -228,13 +493,13 @@ class Hub:
                 if not msg:
                     return {"answer": f"What should I tell {self.relay.agent}?", "node": "relay", "model": "", "seconds": 0,
                             "tokens_per_second": 0}
-                self.relay.send(msg, client)
-                return {"answer": f"Sent to {self.relay.agent}. I'll tell you when the answer comes back.", "node": "relay",
+                self.send_order(msg, client)
+                return {"answer": f"Sent to {self.relay.agent} as a work order. I'll tell you when the answer comes back.", "node": "relay",
                         "model": "", "seconds": 0, "tokens_per_second": 0, "relayed": True}
-            if re.search(r"\b(any|new|check)\b.*\b(messages?|answers?|replies|reply)\b", text.lower()):
-                news = self.relay_news()
-                return {"answer": news or "No new messages.", "node": "relay", "model": "", "seconds": 0,
-                        "tokens_per_second": 0}
+        if re.search(r"\b(any|new|check)\b.*\b(messages?|answers?|replies|reply|news)\b", text.lower()):
+            news = self.relay_news()
+            return {"answer": news or "No new messages.", "node": "relay", "model": "", "seconds": 0,
+                    "tokens_per_second": 0}
         self.last_question[client] = text
         known = self.facts.get(text) if self.facts else None
         if known:
@@ -248,6 +513,9 @@ class Hub:
                            f"needs coding, deep research, planning or real work you can't do well yourself, or you are not "
                            f"sure, answer what you can and end with exactly: \"Want me to ask {self.relay.agent}?\" If they "
                            f"say \"ask {self.relay.agent} ...\", it goes straight to {self.relay.agent}.")
+            system += ("\n\nWhat you can really do (only claim these; for anything else say you can't do it yet, "
+                       "never guess): " + self.help_text())
+            system += self.route_prompt()            # the fixed part first, so the server can reuse it (prompt cache)
             notes = LB.context(self._library(), text)
             if notes:
                 system += "\n\n" + notes
@@ -255,11 +523,18 @@ class Hub:
         # Correct before fast: on the medium and large tiers ask more than once and keep the answer the
         # samples agree on (self-consistency). If they disagree, say so instead of sounding sure.
         votes = 1 if tier == "small" else max(1, int(self.config.get("votes", 3)))
+        # Handheld persona: answer directly (Qwen3 otherwise "thinks" hundreds of hidden tokens first)
+        quick = mode == "persona" and bool(self.persona) and not self.persona.get("think", False)
+        if mode == "persona" and self.persona and self.persona.get("votes"):
+            votes = max(1, int(self.persona["votes"]))        # a handheld can trade the vote for speed
         temp = 0.6 if votes > 1 else 0.3
 
         def one(slot):
             def call(n, m):
-                return n.client.chat(m, msgs, max_tokens=1024, temperature=temp)
+                use = msgs
+                if quick and "qwen3" in m.lower() and "instruct" not in m.lower():
+                    use = msgs[:-1] + [{**msgs[-1], "content": msgs[-1]["content"] + " /no_think"}]
+                return n.client.chat(m, use, max_tokens=400 if quick else 1024, temperature=temp)
             if slot:                       # the planned node first; on error fail over through the fleet
                 n, m = slot
                 try:
@@ -296,8 +571,15 @@ class Hub:
         if not samples:
             raise LemonadeError("no answer came back")
         self.last_samples[client] = [r["text"] for _, _, r in samples]
+        question = text
         text, agree = pick_consensus([r["text"] for _, _, r in samples], text)
         node, model, r = next(x for x in samples if x[2]["text"] == text)
+        m = ROUTE.search(text)
+        if m and mode == "persona":
+            out = self.dispatch(m.group(1).upper(), m.group(2) or "", question, tier, mode, client)
+            if out:
+                return out
+            text = ROUTE.sub("", text).strip() or "I can't do that from here yet."
         unsure = len(samples) > 1 and agree < 1.0
         if self.lookup_mode == "verify" or (unsure and self.lookup_mode == "auto"):   # check a source, don't guess
             try:
@@ -370,7 +652,14 @@ class Hub:
                 "sources": [{"title": s["title"], "url": s["url"]} for s in sources]}
 
     def transcribe(self, wav: bytes) -> dict:
-        node, model, text = self.fleet.run("stt", lambda n, m: n.client.transcribe(wav, m))
+        prompt = "" if getattr(self, "_stt_no_prompt", False) else str((self.persona or {}).get("stt_prompt", ""))
+        try:
+            node, model, text = self.fleet.run("stt", lambda n, m: n.client.transcribe(wav, m, prompt))
+        except LemonadeError:
+            if not prompt:
+                raise
+            self._stt_no_prompt = True                   # this server won't take a prompt: stop sending one
+            node, model, text = self.fleet.run("stt", lambda n, m: n.client.transcribe(wav, m))
         return {"transcript": text, "node": node.name, "model": model}
 
     def speak(self, text: str, voice: str | None = None, speed: float | None = None) -> bytes | None:
@@ -461,7 +750,10 @@ def make_handler(hub: Hub):
                 ws = WebSocket.upgrade(self)
             except ValueError:
                 return self._json({"error": "websocket upgrade required"}, 400)
-            Session(hub, ws, self.headers.get("Device-Id", ""), hub.xz.get("tier", "small"), hub.xz.get("mode", "assist")).run()
+            dev = self.headers.get("Device-Id", "")
+            SR.event("link", f"handheld {dev or '?'} connected over Wi-Fi from {self.client_address[0]}")
+            SR.presence("wifi", {"label": "Handheld Wi-Fi", "state": "connected", "device": dev, "last_talk": time.time()})
+            Session(hub, ws, dev, hub.xz.get("tier", "small"), hub.xz.get("mode", "assist")).run()
 
         def do_GET(self):
             u = urlparse(self.path)
@@ -485,6 +777,14 @@ def make_handler(hub: Hub):
                 return self._json({"voices": VOICES, "voice": hub.voice_name, "speed": hub.voice_speed})
             if u.path == "/api/stand":
                 return self._json(hub.stand.summary() if hub.stand else {"code": None, "members": []})
+            if u.path.rstrip("/") == "/workshop":           # phone-sized reader for workshop results and help
+                return self._send(200, workshop_page(hub, parse_qs(u.query)).encode(), "text/html; charset=utf-8")
+            if u.path.rstrip("/") == "/sitrep":
+                return self._send(200, (WEB / "sitrep.html").read_bytes(), "text/html; charset=utf-8")
+            if u.path == "/api/sitrep":
+                return self._json(SR.build(hub))
+            if u.path == "/api/help":
+                return self._json({"help": hub.help_text()})
             if u.path == "/api/health":
                 return self._json({"ok": True, "version": __version__,
                                    "live_nodes": sum(n.alive for n in hub.fleet.nodes)})
@@ -570,6 +870,8 @@ def serve(config: dict):
             hub.jobs.refresh()
 
     threading.Thread(target=keep_fresh, daemon=True).start()
+    if hub.schedule:                    # only the network hub keeps the clock (the USB link only adds and reads)
+        hub.schedule.start()
 
     def local_gpu():   # the hub's own machine reports its card the same way joined machines do
         from . import gpu as G

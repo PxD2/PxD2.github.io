@@ -181,6 +181,31 @@ class Vad:
         return False
 
 
+_PLAIN = str.maketrans({"\u2018": "'", "\u2019": "'", "\u201c": '"', "\u201d": '"', "\u2013": "-", "\u2014": "-",
+                        "\u2026": "...", "\u00a0": " ", "\u2022": "*", "\u00b0": " deg"})
+
+
+def screen_text(t: str) -> str:
+    """Text for the handheld's screen: curly quotes, dashes and ellipses to plain ones, other symbols dropped."""
+    t = str(t).translate(_PLAIN)
+    return "".join(ch for ch in t if ch == "\n" or 32 <= ord(ch) < 127).strip() or t[:1]
+
+
+SPIN = [("thinking", "🤔"), ("confused", "😕"), ("winking", "😉"), ("cool", "😎"), ("relaxed", "😌"), ("happy", "🙂")]
+_cues: dict[tuple, bytes] = {}
+
+
+def _cue_audio(hub, line: str) -> bytes | None:
+    """The short "Working." line, voiced once and kept."""
+    key = (line, getattr(hub, "voice_name", ""))
+    if key not in _cues:
+        a = hub.speak(line)
+        if not a:
+            return None
+        _cues[key] = a
+    return _cues[key]
+
+
 # ---------- one device session ----------
 class Session:
     def __init__(self, hub, ws: WebSocket, device_id: str, tier: str = "medium", mode: str = "assist"):
@@ -192,14 +217,18 @@ class Session:
         self.enc = opus.Encoder(DOWN_RATE, 1, FRAME_MS)
         self.listening, self.listen_mode = False, "manual"
         self.pcm = bytearray()
-        self.vad = Vad()
+        self.vad = self._new_vad()
         self.abort = threading.Event()
         self.busy = threading.Lock()
         self.last_addressed = time.monotonic()
         self.radio_text: list[str] = []
         self.radio_timer = None
+        self.radio_hold = False          # the speaker started again before the quiet spell ran out
+        self.radio_audio: list[bytes] = []   # the pieces of the current message, for one clean transcript
 
     def send(self, obj: dict):
+        if obj.get("type") in ("stt", "tts") and obj.get("text"):    # the small screen font is plain ASCII
+            obj = {**obj, "text": screen_text(obj["text"])}
         self.ws.send_text(json.dumps({"session_id": self.session_id, **obj}))
 
     def run(self):
@@ -222,7 +251,7 @@ class Session:
             self.version = int(m.get("version", 1) or 1)
             self.send({"type": "hello", "transport": "websocket",
                        "audio_params": {"format": "opus", "sample_rate": DOWN_RATE, "channels": 1, "frame_duration": FRAME_MS}})
-            news = self.hub.relay_news() if getattr(self.hub, "relay", None) else ""
+            news = self.hub.relay_news() if hasattr(self.hub, "relay_news") else ""
             if news:                                          # answers that arrived while the handheld slept
                 threading.Thread(target=self.say, args=(news,), daemon=True).start()
             vol = self.hub.xz.get("volume")
@@ -234,7 +263,7 @@ class Session:
             if st == "start":
                 self.listening, self.listen_mode = True, m.get("mode", "manual")
                 self.pcm.clear()
-                self.vad = Vad()
+                self.vad = self._new_vad()
             elif st == "stop" and self.listening:
                 self.listening = False
                 self.finish()
@@ -252,14 +281,21 @@ class Session:
         except ValueError:
             return
         self.pcm += pcm
-        if len(self.pcm) > UP_RATE * 2 * 30:             # cap one utterance at 30 s
-            self.pcm = self.pcm[-UP_RATE * 2 * 30:]
+        if len(self.pcm) > UP_RATE * 2 * 60:             # cap one utterance at 60 s
+            self.pcm = self.pcm[-UP_RATE * 2 * 60:]
         if self.listen_mode != "manual" and self.vad.push(pcm):
             self.finish()
+        elif self.vad.speaking and self.radio_timer:     # still talking: the "no over" clock waits for the pause
+            self.radio_timer.cancel()
+            self.radio_timer = None
+            self.radio_hold = True
 
     def finish(self):
         audio, self.pcm = bytes(self.pcm), bytearray()
         if len(audio) < UP_RATE * 2 * 0.3:              # under 0.3 s: ignore
+            persona = (self.hub.persona or {}) if self.mode == "persona" else {}
+            if persona.get("over_word") and self.radio_text and not self.radio_timer:
+                self._arm(persona)
             return
         threading.Thread(target=self.respond, args=(to_wav(audio, UP_RATE),), daemon=True).start()
 
@@ -288,11 +324,12 @@ class Session:
         finally:
             self.busy.release()
 
-    def reply(self, out: dict, speech: bytes | None = None):
-        if out.get("transcript"):
+    def reply(self, out: dict, speech: bytes | None = None, started: bool = False):
+        if out.get("transcript") and not started:
             self.send({"type": "stt", "text": out["transcript"]})
         self.send({"type": "llm", "emotion": "neutral", "text": "🙂"})
-        self.send({"type": "tts", "state": "start"})
+        if not started:                                  # the "Working." cue already opened the speech turn
+            self.send({"type": "tts", "state": "start"})
         text = out.get("answer", "")
         if speech is not None:
             self.send({"type": "tts", "state": "sentence_start", "text": text})
@@ -326,12 +363,23 @@ class Session:
                     self.hub_error = f"voice: {e}"
 
     # ---- radio style: call by name, talk until "over", hear the answer ending "Over.", back to the wake word
+    def _arm(self, persona: dict):
+        """Start the quiet-spell clock: with no "over", answer once the speaker has been quiet this long."""
+        if self.radio_timer:
+            self.radio_timer.cancel()
+        self.radio_hold = False
+        self.radio_timer = threading.Timer(float(persona.get("over_timeout", 12)), self.answer_radio, (persona,))
+        self.radio_timer.daemon = True
+        self.radio_timer.start()
+
     def respond_radio(self, wav: bytes, persona: dict):
         try:
             heard = self.hub.transcribe(wav)["transcript"].strip()
         except Exception:  # noqa: BLE001
-            return
+            heard = ""
         if not heard:
+            if self.radio_text and not self.radio_timer:   # a cough or a click: keep the message waiting, not stuck
+                self._arm(persona)
             return
         with self.busy:
             if not self.radio_text:                      # a new message must start with the name
@@ -345,27 +393,87 @@ class Session:
             done, heard = ends_with_over(heard, persona["over_word"])
             if heard:
                 self.radio_text.append(heard)
+            self.radio_audio.append(wav)
             if self.radio_timer:
                 self.radio_timer.cancel()
+            self.radio_hold = False
             if done:
-                threading.Thread(target=self.answer_radio, args=(persona,), daemon=True).start()
+                self.radio_done = True
+                threading.Thread(target=self.answer_radio, args=(persona, True), daemon=True).start()
             else:                                        # forgot "over": answer after a quiet spell anyway
-                self.radio_timer = threading.Timer(float(persona.get("over_timeout", 12)), self.answer_radio, (persona,))
-                self.radio_timer.daemon = True
-                self.radio_timer.start()
+                self._arm(persona)
 
-    def answer_radio(self, persona: dict):
-        with self.busy:
-            text, self.radio_text = " ".join(self.radio_text).strip(), []
-            self.radio_timer = None
+    def _new_vad(self) -> "Vad":
+        p = (self.hub.persona or {}) if self.mode == "persona" else {}
+        return Vad(end_silence_ms=int(p.get("end_silence_ms", 1000)))   # natural pauses don't end the sentence
+
+    def _working(self, stop: threading.Event, persona: dict, cued: list):
+        """While the answer is being worked out: cycle the face like a loading spinner, and after a moment say so."""
+        faces = persona.get("working_faces") or SPIN
+        t0, i = time.monotonic(), 0
+        after = float(persona.get("working_after", 2.0))
+        while not stop.wait(0.3):
+            emo, emoji = faces[i % len(faces)]
+            try:
+                self.send({"type": "llm", "emotion": emo, "text": emoji})
+            except Exception:  # noqa: BLE001 - the device left
+                return
+            i += 1
+            if not cued and after >= 0 and time.monotonic() - t0 > after:
+                line = persona.get("working_line", "Working.")
+                audio = _cue_audio(self.hub, line)
+                if audio:
+                    try:
+                        self.send({"type": "tts", "state": "start"})
+                        self.send({"type": "tts", "state": "sentence_start", "text": line})
+                        self.stream(wav_to_pcm(audio, DOWN_RATE))
+                    except Exception:  # noqa: BLE001
+                        return
+                cued.append(True)
+
+    def _over_said(self) -> bool:
+        return bool(getattr(self, "radio_done", False))
+
+    def _retranscribe(self, wavs: list[bytes], persona: dict) -> str:
         try:
-            out = self.hub.ask(text or "Yes?", self.tier, self.mode, client=self.device)
+            pcm = b"".join(wav_to_pcm(w, UP_RATE) for w in wavs)
+            heard = self.hub.transcribe(to_wav(pcm, UP_RATE))["transcript"].strip()
+        except Exception:  # noqa: BLE001 - keep the piece-by-piece text
+            return ""
+        rest = addressed_or_none(heard, persona.get("wake_words")) if persona.get("wake_words") else heard
+        heard = rest if rest is not None else heard
+        return ends_with_over(heard, persona.get("over_word", "over"))[1].strip()
+
+    def answer_radio(self, persona: dict, forced: bool = False):
+        with self.busy:
+            if not forced and (self.vad.speaking or self.radio_hold) and not self._over_said():
+                return                                   # mid-sentence: the next piece restarts the clock
+            text, self.radio_text = " ".join(self.radio_text).strip(), []
+            self.radio_timer, self.radio_done, self.radio_hold = None, False, False
+        audio, self.radio_audio = self.radio_audio, []
+        if len(audio) > 1:                              # one clean pass over the whole message reads better than pieces
+            whole = self._retranscribe(audio, persona)
+            if whole:
+                text = whole
+        stop, cued = threading.Event(), []
+        try:
+            self.send({"type": "stt", "text": text or "…"})                  # show what was heard straight away
+        except Exception:  # noqa: BLE001
+            pass
+        spin = threading.Thread(target=self._working, args=(stop, persona, cued), daemon=True)
+        spin.start()
+        try:
+            try:
+                out = self.hub.ask(text or "Yes?", self.tier, self.mode, client=self.device)
+            finally:
+                stop.set()
+                spin.join(timeout=5)
             ans = (out.get("answer") or "").rstrip()
             sign = persona.get("sign_off", "Over.")
             if sign and not ans.lower().rstrip(".!").endswith(sign.lower().rstrip(".!")):
                 ans = f"{ans} {sign}".strip()
             out = {**out, "answer": ans, "transcript": text}
-            self.reply(out)
+            self.reply(out, started=bool(cued))
             time.sleep(0.3)
             self.ws.close()                              # message done: back to listening for the wake word
         except Closed:

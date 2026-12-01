@@ -61,10 +61,13 @@ class Lemonade:
                 "tokens_per_second": round(toks / dt, 2) if dt > 0 else 0.0}
 
     # ---- speech
-    def transcribe(self, wav: bytes, model: str = "Whisper-Base") -> str:
+    def transcribe(self, wav: bytes, model: str = "Whisper-Base", prompt: str = "") -> str:
+        """prompt: words to expect (names, places, jargon); it steers the recognizer toward them."""
         boundary = uuid.uuid4().hex
         parts = [
             f"--{boundary}\r\nContent-Disposition: form-data; name=\"model\"\r\n\r\n{model}\r\n".encode(),
+        ] + ([f"--{boundary}\r\nContent-Disposition: form-data; name=\"prompt\"\r\n\r\n{prompt}\r\n".encode()]
+             if prompt else []) + [
             (f"--{boundary}\r\nContent-Disposition: form-data; name=\"file\"; filename=\"squawk.wav\"\r\n"
              "Content-Type: audio/wav\r\n\r\n").encode() + wav + b"\r\n",
             f"--{boundary}--\r\n".encode(),

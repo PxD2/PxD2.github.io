@@ -85,6 +85,13 @@ class JobTests(unittest.TestCase):
         r = self.hub.ask("tell me a joke about horses", "small")
         self.assertEqual(r["node"], "edge")
 
+    def test_how_to_questions_skip_the_job_model(self):
+        from squawk.jobs import COMMAND
+        for t in ("how do i fix a flat bike tire", "what should i do today", "do you like horses"):
+            self.assertIsNone(COMMAND.match(t), t)
+        for t in ("check disk space", "can you run the backup", "please start the truth bench", "do a bluetooth scan"):
+            self.assertIsNotNone(COMMAND.match(t), t)
+
     # ---- buttons and tags over HTTP
     def _serve(self):
         srv = ThreadingHTTPServer(("127.0.0.1", 0), make_handler(self.hub))

@@ -252,6 +252,35 @@ addressed to Squawk, it is spoken on the handheld, right away if it is connected
 Settings that belong to one install only (relay folders, agents and keys) can go in `local.json` next to Squawk;
 it is read after your config and never shipped.
 
+## Workshop: real work by the offline models, by voice
+
+Say **"workshop: write the patrol spec for the training map"** and the offline models do it: Squawk picks the project
+from your notes (`CUE - <project>.md` primers plus the library), picks a model by the kind of work (a coder for code,
+a bigger model for writing, the biggest for "think hard"), runs it on whichever machine is free **and has room on its
+GPU** (it never spills a model onto the CPU), and saves the finished work as a Markdown note. The handheld reads back a
+short summary. "open the coder" loads a model, "what models are open" and "workshop status" tell you where things stand.
+
+If the local model can't finish it, it says so and offers to pass the task, **with its draft**, to a stronger AI
+through the relay, as a full work order: goal and steps, the project's notes (as paths, read only as needed), the
+machines that are up with their free GPU memory, your rules, and where results go. The cheap part stays local.
+
+## The handheld routes itself
+
+In persona mode the answer call also decides where a request goes, in the same model call (no extra model, no model
+swap): answer it, run a job, hand it to the workshop, schedule it, look it up, or offer the stronger AI. Asked what it
+can do, it reads its real feature list instead of guessing. While it works, the handheld's face cycles like a loading
+spinner and it says "Working." when an answer takes more than a couple of seconds.
+
+## Schedules, help and sit rep
+
+- **"every morning at 7, workshop: plan the day"**, **"in 20 minutes check disk space"**, **"remind me every evening to
+  practice"**: read back, kept only after "confirm", run one at a time, never in the quiet hours (22:00-06:00).
+- **"help"**: what this hub can really do, out loud.
+- **"sit rep"** or **/sitrep**: every link (handheld USB or Wi-Fi, each model server with its GPU memory, workshop
+  machines, jobs agents, the relay) with a green/amber/red light, what is running and waiting, and a live feed of
+  what was heard, what answered it and how many milliseconds it took. Every Squawk process on a computer writes to
+  one feed, so the page shows the whole picture.
+
 ## Modes
 
 - **Assist**: short spoken answers.

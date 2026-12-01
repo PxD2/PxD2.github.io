@@ -1,0 +1,147 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Sit rep · Squawk</title>
+<style>
+  :root{--bg:#0b0e13;--card:#131820;--line:#222a36;--ink:#e8edf3;--dim:#8a96a6;--gold:#f0c040;
+        --ok:#3ecf72;--busy:#4aa8ff;--warn:#f0a030;--down:#ef5350}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+  header{position:sticky;top:0;z-index:2;background:linear-gradient(180deg,#0b0e13 70%,#0b0e13e0);padding:14px 16px 10px;
+         border-bottom:1px solid var(--line)}
+  .top{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+  h1{margin:0;font-size:20px;letter-spacing:.5px;color:var(--gold)}
+  .pulse{width:14px;height:14px;border-radius:50%;background:var(--dim);box-shadow:0 0 0 0 currentColor;animation:p 2s infinite}
+  @keyframes p{0%{box-shadow:0 0 0 0 #3ecf7266}70%{box-shadow:0 0 0 10px #3ecf7200}100%{box-shadow:0 0 0 0 #3ecf7200}}
+  .clock{margin-left:auto;color:var(--dim);font-variant-numeric:tabular-nums}
+  .summary{margin:8px 0 0;color:var(--ink);font-size:16px}
+  .bar{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
+  button,.btn{background:#1b2230;color:var(--ink);border:1px solid var(--line);border-radius:10px;padding:8px 12px;font:inherit;
+              cursor:pointer;text-decoration:none}
+  button:hover,.btn:hover{border-color:var(--gold)}
+  .ask{display:flex;gap:8px;flex:1;min-width:240px}
+  .ask input{flex:1;background:#0f141c;color:var(--ink);border:1px solid var(--line);border-radius:10px;padding:8px 10px;font:inherit}
+  main{display:grid;gap:14px;padding:14px 16px 40px;grid-template-columns:repeat(auto-fit,minmax(320px,1fr))}
+  section{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px}
+  h2{margin:0 0 8px;font-size:13px;text-transform:uppercase;letter-spacing:1.2px;color:var(--dim)}
+  .row{display:flex;gap:10px;align-items:flex-start;padding:8px 0;border-top:1px solid #1a212c}
+  .row:first-of-type{border-top:0}
+  .dot{flex:none;width:10px;height:10px;border-radius:50%;margin-top:6px}
+  .ok{background:var(--ok)}.busy{background:var(--busy);animation:b 1s infinite alternate}.warn{background:var(--warn)}.down{background:var(--down)}
+  @keyframes b{from{opacity:.4}to{opacity:1}}
+  .name{font-weight:600}
+  .detail{color:var(--dim);font-size:13.5px;word-break:break-word}
+  .gpu{height:6px;background:#0f141c;border-radius:4px;overflow:hidden;margin-top:6px}
+  .gpu i{display:block;height:100%;background:linear-gradient(90deg,var(--ok),var(--warn),var(--down))}
+  .feed{grid-column:1/-1}
+  .ev{display:grid;grid-template-columns:64px 74px 1fr;gap:8px;padding:6px 0;border-top:1px solid #1a212c;font-size:14px}
+  .ev .t{color:var(--dim);font-variant-numeric:tabular-nums}
+  .tag{font-size:11px;text-transform:uppercase;letter-spacing:.8px;padding:2px 6px;border-radius:6px;background:#1b2230;color:var(--dim);
+       height:fit-content;text-align:center}
+  .tag.answer{color:var(--ok)}.tag.workshop{color:var(--busy)}.tag.order,.tag.reply{color:var(--gold)}.tag.error{color:var(--down)}
+  .tag.link{color:#b48cff}.tag.schedule{color:#5fd4d4}
+  .heard{color:var(--dim)}
+  .empty{color:var(--dim);font-style:italic}
+  .err{color:var(--down)}
+  a{color:var(--gold)}
+</style>
+</head>
+<body>
+<header>
+  <div class="top">
+    <div class="pulse" id="pulse"></div>
+    <h1>SIT REP</h1>
+    <span class="detail" id="counts"></span>
+    <span class="clock" id="clock"></span>
+  </div>
+  <p class="summary" id="summary">Checking links…</p>
+  <div class="bar">
+    <button id="read">🔊 Read it</button>
+    <a class="btn" id="wslink" href="/workshop">Workshop</a>
+    <form class="ask" id="ask"><input id="q" placeholder="Type to R6 (workshop: …, have Claude …, sit rep, help)" autocomplete="off"><button>Send</button></form>
+  </div>
+  <p class="detail" id="answer"></p>
+</header>
+<main>
+  <section><h2>Links</h2><div id="links"></div></section>
+  <section><h2>Working on</h2><div id="work"></div></section>
+  <section class="feed"><h2>Activity</h2><div id="events"></div></section>
+</main>
+<script>
+const key = new URLSearchParams(location.search).get("key") || "";
+const H = key ? {"X-Squawk-Key": key} : {};
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const hhmm = t => new Date(t * 1000).toLocaleTimeString([], {hour: "2-digit", minute: "2-digit", second: "2-digit"});
+if (key) $("wslink").href = "/workshop?key=" + encodeURIComponent(key);
+let last = null;
+
+function rows(list, empty) {
+  if (!list.length) return `<div class="empty">${empty}</div>`;
+  return list.map(x => {
+    const g = x.gpu && x.gpu.vram_total_mb ? Math.round(100 * (1 - x.gpu.vram_free_mb / x.gpu.vram_total_mb)) : null;
+    return `<div class="row"><span class="dot ${x.state}"></span><div style="flex:1">
+      <div class="name">${esc(x.name)}</div><div class="detail">${esc(x.detail)}${x.file ? ` · <a href="/workshop?f=${encodeURIComponent(x.file)}${key ? "&key=" + encodeURIComponent(key) : ""}">open</a>` : ""}</div>
+      ${g !== null ? `<div class="gpu" title="GPU memory used ${g}%"><i style="width:${g}%"></i></div>` : ""}</div></div>`;
+  }).join("");
+}
+
+function events(list) {
+  if (!list.length) return `<div class="empty">Nothing yet. Talk to R6, or type above.</div>`;
+  return list.map(e => {
+    let body = esc(e.text);
+    if (e.kind === "answer") body = `<span class="heard">“${esc(e.heard)}”</span> → ${esc(e.text)}
+      <span class="detail"> · ${esc(e.node || "")}${e.model ? " " + esc(e.model) : ""}${e.ms != null ? " · " + e.ms + " ms" : ""}${e.client ? " · " + esc(e.client) : ""}</span>`;
+    return `<div class="ev"><span class="t">${hhmm(e.t)}</span><span class="tag ${esc(e.kind)}">${esc(e.kind)}</span><span>${body}</span></div>`;
+  }).join("");
+}
+
+async function tick() {
+  try {
+    const r = await fetch("/api/sitrep", {headers: H});
+    if (!r.ok) throw new Error(r.status === 401 ? "key required: open /sitrep?key=…" : "HTTP " + r.status);
+    const d = await r.json();
+    last = d;
+    const down = d.links.filter(x => x.state === "down").length;
+    const busy = d.work.filter(x => x.state === "busy").length;
+    $("pulse").style.background = down ? "var(--warn)" : "var(--ok)";
+    $("counts").textContent = `${d.links.length - down}/${d.links.length} linked · ${busy} working`;
+    $("summary").textContent = d.summary;
+    $("summary").classList.remove("err");
+    $("links").innerHTML = rows(d.links, "No links reported.");
+    $("work").innerHTML = rows(d.work, "Idle. Say “workshop:” and a task, or schedule one.");
+    $("events").innerHTML = events(d.events);
+  } catch (e) {
+    $("pulse").style.background = "var(--down)";
+    $("summary").textContent = "Hub not answering: " + e.message;
+    $("summary").classList.add("err");
+  }
+}
+
+$("read").onclick = () => {
+  if (!last || !window.speechSynthesis) return;
+  speechSynthesis.cancel();
+  speechSynthesis.speak(new SpeechSynthesisUtterance(last.summary));
+};
+$("ask").onsubmit = async ev => {
+  ev.preventDefault();
+  const text = $("q").value.trim();
+  if (!text) return;
+  $("answer").textContent = "…";
+  try {
+    const r = await fetch("/api/ask", {method: "POST", headers: {...H, "Content-Type": "application/json", "X-Squawk-Client": "sitrep"},
+                                      body: JSON.stringify({text, mode: "persona"})});
+    const j = await r.json();
+    $("answer").textContent = j.answer || j.error || "";
+    $("q").value = "";
+    tick();
+  } catch (e) { $("answer").textContent = "Could not reach the hub."; }
+};
+setInterval(() => $("clock").textContent = new Date().toLocaleTimeString(), 1000);
+tick();
+setInterval(tick, 3000);
+</script>
+</body>
+</html>
