@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Squawk on Lemonade · PXD2 · AMD Lemonade Developer Challenge</title>
+<title>The Lemonade Stand · Squawk on Lemonade · PXD2 · AMD Lemonade Developer Challenge</title>
 <meta name="description" content="Squawk: push-to-talk for local AI on AMD Lemonade. Talk from a browser, a $10 ESP32 handheld or a Bluetooth button. Whisper in, Kokoro out, no cloud. Open source by PXD2.">
 <meta name="theme-color" content="#000000">
 <link rel="canonical" href="https://pxd2.github.io/lemonade/">
@@ -75,15 +75,16 @@ footer .wrap{display:flex;flex-wrap:wrap;gap:16px;align-items:center}footer img{
 
 <main class="wrap">
   <section class="hero" style="border-top:0">
-    <div class="eyebrow">AMD Lemonade Developer Challenge · PXD2</div>
+    <div class="eyebrow">The Lemonade Stand · AMD Lemonade Developer Challenge · PXD2</div>
     <h1>Talk to your local AI<br><span>from anything.</span></h1>
     <p class="lede"><b>Squawk</b> is push-to-talk for <a href="https://lemonade-server.ai/">Lemonade</a>. Hold a button in a browser, on a $10 ESP32 handheld or on a Bluetooth tag. Lemonade hears you with Whisper, thinks with your local model and answers out loud with Kokoro. No cloud, no account, no monthly bill.</p>
     <div class="btns">
-      <a class="btn" href="/squawk/squawk-0.1.0.zip">Download Squawk 0.1</a>
+      <a class="btn" href="/squawk/squawk-0.2.0.zip">Download Squawk 0.2</a>
       <a class="btn ghost" href="https://github.com/PxD2/PxD2.github.io/tree/main/squawk">Read the source</a>
       <a class="btn ghost" href="#demo">Watch the demo</a>
       <a class="btn ghost" href="#try">Set it up in 5 minutes</a>
     </div>
+    <p class="lede" style="margin-top:14px"><b>The Lemonade Stand</b> pools the machines you already own. Every PC, laptop or Pi running Lemonade double-clicks <b>Join Lemonade Stand</b>, types the hub's code and joins in seconds: no IP addresses, no port forwarding, no week of networking. Each answer is then voted across all of them, and when the votes disagree Squawk says so and can <b>look it up</b> in a locked-down reader before answering.</p>
     <p class="sub" style="margin-top:18px;margin-bottom:0">Squawk is the public, software-only edition of PXD2's ASTRO COMS. You don't need any PXD2 hardware, accounts or services: it runs entirely on your own computers and devices.</p>
     <div class="chips">
       <span>Open source · MIT License</span>
@@ -100,6 +101,17 @@ footer .wrap{display:flex;flex-wrap:wrap;gap:16px;align-items:center}footer img{
       <source src="squawk-demo.mp4" type="video/mp4">
     </video>
     <p class="sub" style="margin-top:12px">Every voice in this video is Kokoro running on Lemonade on our own GPU. The answers are real Squawk answers, including one where the samples disagreed and Squawk said it wasn&rsquo;t sure. ASTRO COMS is shown with its sensitive cover on, so addresses stay hidden.</p>
+  </section>
+
+  <section id="stand">
+    <div class="eyebrow">New in 0.2 · The Lemonade Stand</div>
+    <h2>Pool your own machines in one minute</h2>
+    <div class="steps">
+      <div class="step"><b>1</b><h3>Open the stand</h3><p>Start Squawk on the machine you talk to. Its page shows a stand code like <code>K7QM-2RXT</code>.</p></div>
+      <div class="step"><b>2</b><h3>Join from each box</h3><p>On every PC, laptop or Pi with Lemonade: double-click <b>Join Lemonade Stand</b> and type the code. It appears in the fleet within seconds.</p></div>
+      <div class="step"><b>3</b><h3>Every GPU votes</h3><p>Each answer is sampled three times across the joined machines. Agree: it answers. Disagree: it says so and offers to look it up.</p></div>
+    </div>
+    <p class="sub">Safe by default: machines announce themselves on your local network only, every announcement is signed with the stand code and time-stamped, the hub uses the address it really came from, and only private addresses can join. The look-it-up reader opens only https pages on an allowlist (Wikipedia by default), sends no cookies and runs no scripts.</p>
   </section>
 
   <section>
@@ -189,7 +201,7 @@ Answer out loud, or a whitelisted job on a Pi 5 / PC</div>
     <h2>Set it up in 5 minutes</h2>
     <ol class="try">
       <li>Install <a href="https://lemonade-server.ai/">Lemonade</a> and load a chat model. Add Whisper and Kokoro for voice.</li>
-      <li>Download <a href="/squawk/squawk-0.1.0.zip">squawk-0.1.0.zip</a> and unzip it. You need Python 3.10+ and nothing else.</li>
+      <li>Download <a href="/squawk/squawk-0.2.0.zip">squawk-0.2.0.zip</a> and unzip it. You need Python 3.10+ and nothing else.</li>
       <li>Double-click <b>Start Squawk.bat</b> (Windows) or <b>Start Squawk.command</b> (macOS). On Linux or a Pi, run <b>install-squawk.pxd2</b> once.</li>
       <li>Your browser opens Squawk. Hold the button, or the space bar, and talk.</li>
       <li>Optional: flash an AiPi Lite with xiaozhi-esp32 firmware and point it at Squawk. See the <a href="/squawk/">guide</a>.</li>

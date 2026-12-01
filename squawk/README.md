@@ -1,6 +1,6 @@
 <p align="center"><img src="squawk/web/pxd2-logo.webp" alt="PXD2" height="56"></p>
 
-# Squawk
+# Squawk · The Lemonade Stand
 
 **One easy screen for local AI and the machines and gadgets around you, on [Lemonade](https://lemonade-server.ai/).**
 
@@ -13,7 +13,9 @@ network with no internet, and keeps working when one machine goes down.
 | Today's local AI setup | Squawk on Lemonade |
 |---|---|
 | One server, one desk | A fleet: ESP32 handhelds, Pi 5 nodes, GPU workstations, datacenter GPUs |
+| A week of networking to pool machines | **The Lemonade Stand:** each machine double-clicks Join and types a code. No addresses, no port forwarding |
 | Needs the internet | Works on a local network with no internet |
+| A local model can sound sure and be wrong | Every answer is a 3-sample vote; when they disagree it says so and can **look it up** in a locked-down reader |
 | If the box goes down, it's down | Live health checks and automatic failover to the next machine |
 | One model for every job | Routes each job by size: small on the edge, large on the big GPUs |
 | Keyboard and screen | Push-to-talk voice in and out, in a browser or from a $10 handheld |
@@ -24,7 +26,7 @@ network with no internet, and keeps working when one machine goes down.
 
 Needs Python 3.10+ and nothing else. No packages to install.
 
-Download [squawk-0.1.0.zip](https://pxd2.github.io/squawk/squawk-0.1.0.zip) and unzip it.
+Download [squawk-0.2.0.zip](https://pxd2.github.io/squawk/squawk-0.2.0.zip) and unzip it.
 
 **One click:** Windows, double-click `Start Squawk.bat`. macOS, `Start Squawk.command`. Linux and Raspberry Pi,
 double-click `install-squawk.pxd2` once (it adds Squawk to your app menu and desktop; add `--autostart` to start it
@@ -61,6 +63,33 @@ python -m squawk --scan 192.168.1       # probes .1–.254 on port 13305
 
 To let handhelds and other devices on the network use the hub, set `"bind": "0.0.0.0"` and a `hub_key`.
 Devices send the key in an `X-Squawk-Key` header.
+
+## The Lemonade Stand: pool the machines you already have
+
+No IP addresses, no port forwarding, no networking week.
+
+1. Start Squawk on the machine you'll talk to. The page shows a **stand code** like `K7QM-2RXT`.
+2. On every other machine with a GPU or NPU: start Lemonade so the network can reach it
+   (`lemonade-server serve --host 0.0.0.0`), then double-click **Join Lemonade Stand**
+   (`Join Lemonade Stand.bat` on Windows, `.command` on macOS, "Join Lemonade Stand" in the Linux/Pi app menu)
+   and type the code.
+3. It appears in the hub's fleet within seconds. Answers are now voted across every joined GPU, and if one
+   machine drops, the others carry on.
+
+How it stays safe: joining machines announce themselves on your local network only (UDP 8651), each
+announcement is signed with the stand code and time-stamped, the hub uses the address the announcement really
+came from, and only private network addresses can join. Nothing is opened to the internet.
+
+## Look it up: the follow-up when Squawk isn't sure
+
+Each answer is asked three times, spread across your machines. If the three agree, Squawk answers. If not, it
+says it isn't sure and offers to check: say **"look it up"** (or ask **"look up ..."**). Squawk then reads a
+trusted source in a sandboxed reader and answers from it, naming the source.
+
+The reader only opens `https` pages on an allowlist (default: `en.wikipedia.org`, redirects included), resolves
+them to public addresses only, sends no cookies, runs no scripts and reads at most 1 MB in 8 seconds.
+Set `"lookup": "auto"` to follow up on its own whenever the samples disagree, `"off"` to turn it off, and
+`"lookup_allow"` to change the allowlist.
 
 ## Jobs: run your workflows by voice, from anywhere on the network
 

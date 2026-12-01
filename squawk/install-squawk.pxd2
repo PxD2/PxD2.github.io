@@ -9,7 +9,7 @@ say() { if command -v zenity >/dev/null 2>&1; then zenity --info --title="Squawk
 
 if ! command -v python3 >/dev/null 2>&1; then say "Squawk needs Python 3. Install it with your software center, then run this again."; exit 1; fi
 mkdir -p "$DEST" "$APPS"
-cp -r "$SRC/squawk" "$SRC/LICENSE" "$SRC/LICENSES" "$SRC/README.md" "$DEST/"
+cp -r "$SRC/squawk" "$SRC/LICENSE" "$SRC/README.md" "$DEST/"
 cp "$SRC/squawk/web/pxd2-logo.webp" "$DEST/icon.webp"
 
 cat > "$DEST/start-squawk.sh" <<EOS
@@ -17,6 +17,25 @@ cat > "$DEST/start-squawk.sh" <<EOS
 cd "$DEST" && exec python3 -m squawk --open "\$@"
 EOS
 chmod +x "$DEST/start-squawk.sh"
+
+# The Lemonade Stand: a menu entry that lets this machine help another Squawk hub (asks for the stand code)
+cat > "$DEST/join-stand.sh" <<EOS
+#!/bin/sh
+cd "$DEST"
+CODE="\$(zenity --entry --title='Join Lemonade Stand' --text='Stand code from the Squawk page:' 2>/dev/null)"
+exec python3 -m squawk.stand join \${CODE:+--code "\$CODE"}
+EOS
+chmod +x "$DEST/join-stand.sh"
+cat > "$APPS/join-lemonade-stand.desktop" <<EOS
+[Desktop Entry]
+Type=Application
+Name=Join Lemonade Stand
+Comment=Let this machine's Lemonade help a Squawk hub on your network
+Exec=$DEST/join-stand.sh
+Icon=$DEST/icon.webp
+Terminal=true
+Categories=Utility;Network;
+EOS
 
 cat > "$APPS/squawk.desktop" <<EOS
 [Desktop Entry]

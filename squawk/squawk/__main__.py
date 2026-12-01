@@ -20,12 +20,17 @@ DEFAULT = {
 
 def load(path: Path) -> dict:
     if path.exists():
-        cfg = {**DEFAULT, **json.loads(path.read_text(encoding="utf-8"))}
+        saved = json.loads(path.read_text(encoding="utf-8"))
     else:
-        cfg = dict(DEFAULT)
-        path.write_text(json.dumps(DEFAULT, indent=2), encoding="utf-8")
+        saved = dict(DEFAULT)
         print(f"Wrote a starter config to {path}")
-    return cfg
+    if not saved.get("stand_code"):           # The Lemonade Stand: one code per hub, made once and kept
+        from .stand import new_code
+        saved["stand_code"] = new_code()
+        path.write_text(json.dumps(saved, indent=2), encoding="utf-8")
+    elif not path.exists():
+        path.write_text(json.dumps(saved, indent=2), encoding="utf-8")
+    return {**DEFAULT, **saved}
 
 
 def main(argv=None):

@@ -27,6 +27,7 @@ from .jobs import Agent, Jobs
 from concurrent.futures import ThreadPoolExecutor
 
 from .nodes import Fleet, Node
+from . import lookup as LK
 
 WEB = Path(__file__).parent / "web"
 
@@ -104,6 +105,10 @@ class Hub:
         self.voice_name = config.get("voice", DEFAULT_VOICE)
         self.voice_speed = float(config.get("voice_speed", DEFAULT_SPEED))
         self.xz = {"token": "", "devices": [], "tier": "medium", "mode": "assist", **config.get("xiaozhi", {})}
+        self.lookup_mode = config.get("lookup", "ask")          # ask | auto | off
+        self.lookup_allow = tuple(config.get("lookup_allow", LK.DEFAULT_ALLOW))
+        self.last_question: dict[str, str] = {}                 # per client, for "look it up"
+        self.stand = None                                       # the Lemonade Stand listener (pooling)
 
     def _small_chat(self, msgs: list[dict]) -> str:
         _, _, r = self.fleet.run("chat", lambda n, m: n.client.chat(m, msgs, max_tokens=20, temperature=0), "small")
@@ -115,6 +120,14 @@ class Hub:
         job = self.jobs.handle(text, client, self._small_chat)
         if job:
             return {**job, "node": "jobs", "model": "", "seconds": job.get("seconds") or 0, "tokens_per_second": 0}
+        if self.lookup_mode != "off":
+            if LK.ASK_FOR_LOOKUP.match(text) and self.last_question.get(client):
+                return self.look_up(self.last_question[client], tier, mode)
+            m = LK.LOOKUP_PREFIX.match(text)
+            if m:
+                self.last_question[client] = m.group("q")
+                return self.look_up(m.group("q"), tier, mode)
+        self.last_question[client] = text
         system = MODES.get(mode, MODES["assist"])
         msgs = [{"role": "system", "content": system}] + (history or [])[-6:] + [{"role": "user", "content": text}]
         # Correct before fast: on the medium and large tiers ask more than once and keep the answer the
@@ -148,12 +161,43 @@ class Hub:
             raise LemonadeError("no answer came back")
         text, agree = pick_consensus([r["text"] for _, _, r in samples], text)
         node, model, r = next(x for x in samples if x[2]["text"] == text)
-        if len(samples) > 1 and agree < 1.0:   # correct first: any disagreement is flagged
+        unsure = len(samples) > 1 and agree < 1.0
+        if unsure and self.lookup_mode == "auto":   # follow up on its own: check a source instead of guessing
+            try:
+                out = self.look_up(self.last_question.get(client, ""), tier, mode)
+                out["followed_up"] = True
+                return out
+            except (LK.LookupError_, OSError, LemonadeError):
+                pass
+        if unsure:   # correct first: any disagreement is flagged
             text = "I'm not completely sure, but " + text[:1].lower() + text[1:]
+            if self.lookup_mode == "ask":
+                text += " Say \"look it up\" and I'll check a source."
         return {"answer": text, "node": node.name, "model": model,
                 "seconds": round(max(x[2]["seconds"] for x in samples), 3),
                 "nodes_used": sorted({x[0].name for x in samples}),
                 "tokens_per_second": r["tokens_per_second"], "votes": len(samples), "agreement": round(agree, 2)}
+
+    def look_up(self, question: str, tier: str = "medium", mode: str = "assist") -> dict:
+        """Follow-up: read trusted sources in the sandbox reader and answer from them, naming them."""
+        t0 = time.time()
+        try:
+            sources = LK.wikipedia(question, 2, self.lookup_allow)
+        except (LK.LookupError_, OSError, ValueError) as e:
+            return {"answer": "I couldn't reach a source to check that right now.", "node": "lookup", "model": "",
+                    "seconds": round(time.time() - t0, 3), "tokens_per_second": 0, "sources": [], "error": str(e)[:200]}
+        if not sources:
+            return {"answer": "I looked, but didn't find a source that answers that.", "node": "lookup", "model": "",
+                    "seconds": round(time.time() - t0, 3), "tokens_per_second": 0, "sources": []}
+        ctx = "\n\n".join(f"[{i + 1}] {s['title']}\n{s['text']}" for i, s in enumerate(sources))
+        system = (MODES.get(mode, MODES["assist"]) + " Answer only from the numbered sources below. If they don't "
+                  "answer the question, say so. Name the source you used by its title.\n\n" + ctx)
+        msgs = [{"role": "system", "content": system}, {"role": "user", "content": question}]
+        node, model, r = self.fleet.run("chat", lambda n, m: n.client.chat(m, msgs, max_tokens=1024, temperature=0.1), tier)
+        self.stats.add(node.name, model, r)
+        return {"answer": r["text"], "node": node.name, "model": model, "seconds": round(time.time() - t0, 3),
+                "tokens_per_second": r["tokens_per_second"], "looked_up": True,
+                "sources": [{"title": s["title"], "url": s["url"]} for s in sources]}
 
     def transcribe(self, wav: bytes) -> dict:
         node, model, text = self.fleet.run("stt", lambda n, m: n.client.transcribe(wav, m))
@@ -263,6 +307,8 @@ def make_handler(hub: Hub):
                 return self._json({"jobs": hub.jobs.catalog()})
             if u.path == "/api/voices":
                 return self._json({"voices": VOICES, "voice": hub.voice_name, "speed": hub.voice_speed})
+            if u.path == "/api/stand":
+                return self._json(hub.stand.summary() if hub.stand else {"code": None, "members": []})
             if u.path == "/api/health":
                 return self._json({"ok": True, "version": __version__,
                                    "live_nodes": sum(n.alive for n in hub.fleet.nodes)})
@@ -348,6 +394,14 @@ def serve(config: dict):
             hub.jobs.refresh()
 
     threading.Thread(target=keep_fresh, daemon=True).start()
+    if config.get("stand_code") and config.get("stand", True):
+        from .stand import Listener
+        try:
+            hub.stand = Listener(hub, config["stand_code"], int(config.get("stand_port", 8651))).start()
+            print(f"The Lemonade Stand is open. Stand code: {config['stand_code']}  "
+                  "(on each machine that should help: double-click 'Join Lemonade Stand')")
+        except OSError as e:
+            print(f"Lemonade Stand listener couldn't start: {e}")
     live = sum(n.alive for n in hub.fleet.nodes)
     print(f"Squawk {__version__} on http://{'localhost' if bind in ('127.0.0.1', '0.0.0.0') else bind}:{port}  "
           f"({live}/{len(hub.fleet.nodes)} nodes live)")

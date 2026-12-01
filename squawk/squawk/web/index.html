@@ -4,7 +4,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Squawk</title>
+<title>Squawk · The Lemonade Stand</title>
 <style>
 :root{--bg:#000;--panel:#111113;--panel2:#18181b;--line:#2a2a2e;--text:#f2f2f4;--muted:#9a9ca3;--accent:#e10600;--hi:#ff2b20;--ok:#2fbf71}
 *{box-sizing:border-box}
@@ -33,12 +33,13 @@ button.sm{cursor:pointer}button.sm:hover{border-color:var(--accent)}
 .node{display:flex;justify-content:space-between;gap:8px;padding:8px 0;border-bottom:1px solid var(--line);font-size:13px}
 .dot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:6px;background:#555}.dot.up{background:var(--ok)}.dot.down{background:var(--accent)}
 .num{font:700 26px/1 "Space Grotesk",Inter,sans-serif}.lbl{color:var(--muted);font-size:12px}
+.src a{color:var(--hi)}
 .grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
 footer{text-align:center;color:var(--muted);font-size:12px;padding:18px}
 </style>
 </head>
 <body>
-<header><img src="/pxd2-logo.webp" alt="PXD2"><b>SQUAWK</b><small id="ver">one easy screen for your local AI · on Lemonade</small></header>
+<header><img src="/pxd2-logo.webp" alt="PXD2"><b>SQUAWK</b><small id="ver">The Lemonade Stand · pool your own machines · on Lemonade</small></header>
 <main>
   <section class="card">
     <div class="talk">
@@ -55,6 +56,13 @@ footer{text-align:center;color:var(--muted);font-size:12px;padding:18px}
     <div id="log" aria-live="polite"></div>
   </section>
   <aside style="display:flex;flex-direction:column;gap:16px">
+    <section class="card">
+      <h2>The Lemonade Stand</h2>
+      <div class="lbl">Stand code</div>
+      <div class="num" id="standCode" style="letter-spacing:.08em">–</div>
+      <div class="lbl" style="margin-top:8px">On every machine that should help, start Lemonade, then double-click <b>Join Lemonade Stand</b> and type this code. It shows up below on its own: no addresses, no port forwarding.</div>
+      <div id="standMembers" class="lbl" style="margin-top:8px"></div>
+    </section>
     <section class="card">
       <h2>Fleet</h2>
       <div id="nodes"><div class="lbl">Checking…</div></div>
@@ -79,17 +87,19 @@ const key = new URLSearchParams(location.search).get("key") || "";
 const api = (path, opts = {}) => fetch(path, { ...opts, headers: { ...(opts.headers || {}), ...(key ? { "X-Squawk-Key": key } : {}) } })
   .then(async r => { const j = r.headers.get("Content-Type")?.includes("json") ? await r.json() : {}; if (!r.ok) throw new Error(j.error || r.status); return j; });
 
-function say(who, text, meta) {
+function say(who, text, meta, sources) {
   const d = document.createElement("div");
   d.className = "msg " + who;
-  d.innerHTML = esc(text) + (meta ? `<div class="meta">${esc(meta)}</div>` : "");
+  const src = (sources || []).filter(x => /^https:\/\//.test(x.url)).map(x => `<a href="${esc(x.url)}" target="_blank" rel="noopener noreferrer">${esc(x.title)}</a>`).join(" · ");
+  d.innerHTML = esc(text) + (src ? `<div class="meta src">Checked: ${src}</div>` : "") + (meta ? `<div class="meta">${esc(meta)}</div>` : "");
   $("#log").prepend(d);
 }
 function play(b64) {
   if (!b64 || !$("#voice").checked) return;
   new Audio("data:audio/wav;base64," + b64).play().catch(() => {});
 }
-const metaOf = r => [r.node, r.model, r.tokens_per_second ? r.tokens_per_second + " tok/s" : ""].filter(Boolean).join(" · ");
+const metaOf = r => [r.looked_up ? "looked up" : "", (r.nodes_used && r.nodes_used.length > 1) ? r.nodes_used.join(" + ") : r.node, r.model,
+  r.votes > 1 ? `${r.votes} votes · agree ${r.agreement}` : "", r.seconds ? r.seconds + " s" : ""].filter(Boolean).join(" · ");
 
 // ---- fleet + power
 async function nodes(refresh) {
@@ -98,6 +108,13 @@ async function nodes(refresh) {
     $("#nodes").innerHTML = j.nodes.length ? j.nodes.map(n => `<div class="node"><span><i class="dot ${n.alive ? "up" : "down"}"></i>${esc(n.name)}</span>
       <span class="lbl">${n.alive ? n.models.length + (n.models.length === 1 ? " model · " : " models · ") + n.latency_ms + " ms" : "offline"}</span></div>`).join("") : `<div class="lbl">No nodes yet. Add one.</div>`;
   } catch (e) { $("#nodes").innerHTML = `<div class="lbl">${esc(e.message)}</div>`; }
+}
+async function stand() {
+  try {
+    const s = await api("/api/stand");
+    $("#standCode").textContent = s.code || "off";
+    $("#standMembers").innerHTML = (s.members || []).length ? "Joined: " + s.members.map(m => `${esc(m.name)} (${m.seconds_ago}s ago)`).join(" · ") : "No machines have joined yet.";
+  } catch (e) {}
 }
 async function stats() {
   try {
@@ -122,7 +139,7 @@ $("#form").onsubmit = async e => {
   $("#ask").value = ""; say("you", text);
   try {
     const r = await api("/api/ask", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ text, tier: $("#tier").value, mode: $("#mode").value }) });
-    say("sq", r.answer, metaOf(r)); stats();
+    say("sq", r.answer, metaOf(r), r.sources); stats();
     if ($("#voice").checked && r.answer) {
       const v = await api("/api/speak", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ text: r.answer, voice: $("#vname").value, speed: $("#vspeed").value }) });
       play(v.audio_b64);
@@ -159,7 +176,7 @@ async function stop() {
   try {
     const r = await api(`/api/voice?tier=${$("#tier").value}&mode=${$("#mode").value}&speak=${$("#voice").checked ? 1 : 0}&voice=${$("#vname").value}&speed=${$("#vspeed").value}`, { method: "POST", headers: { "Content-Type": "audio/wav" }, body: wav });
     marker.innerHTML = esc(r.transcript || "(nothing heard)");
-    say("sq", r.answer, metaOf(r)); play(r.audio_b64); stats();
+    say("sq", r.answer, metaOf(r), r.sources); play(r.audio_b64); stats();
   } catch (err) { marker.remove(); say("sq", "No answer: " + err.message); }
 }
 function toWav(parts, inRate, outRate) {
@@ -184,7 +201,7 @@ document.addEventListener("keydown", e => { if (e.code === "Space" && document.a
 document.addEventListener("keyup", e => { if (e.code === "Space" && document.activeElement.tagName !== "INPUT") { e.preventDefault(); stop(); } });
 
 api("/api/health").then(h => $("#ver").textContent = `v${h.version} · ${h.live_nodes} node${h.live_nodes === 1 ? "" : "s"} live · on Lemonade`).catch(() => {});
-nodes(); stats(); setInterval(() => { nodes(); stats(); }, 15000);
+nodes(); stats(); stand(); setInterval(() => { nodes(); stats(); stand(); }, 10000);
 </script>
 </body>
 </html>
