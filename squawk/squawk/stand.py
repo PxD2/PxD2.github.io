@@ -48,9 +48,12 @@ def _sig(code: str, body: dict) -> str:
     return hmac.new(norm(code).encode(), msg.encode(), hashlib.sha256).hexdigest()
 
 
-def make_beacon(code: str, name: str, port: int = 13305, path: str = "/api/v1", now: float | None = None) -> bytes:
+def make_beacon(code: str, name: str, port: int = 13305, path: str = "/api/v1", now: float | None = None,
+                gpu: dict | None = None) -> bytes:
     body = {"stand": 1, "name": name[:40], "port": int(port), "path": path, "ts": int(now or time.time()),
             "nonce": secrets.token_hex(6)}
+    if gpu:
+        body["gpu"] = gpu
     body["sig"] = _sig(code, body)
     return json.dumps(body).encode()
 
@@ -74,7 +77,14 @@ def read_beacon(code: str, data: bytes, sender_ip: str, now: float | None = None
             return None
         name = "".join(c for c in str(body.get("name", "")) if c.isalnum() or c in " -_.")[:40] or sender_ip
         host = f"[{ip}]" if ip.version == 6 else str(ip)
-        return {"name": name, "url": f"http://{host}:{port}{path}"}
+        out = {"name": name, "url": f"http://{host}:{port}{path}"}
+        g = body.get("gpu")
+        if isinstance(g, dict):
+            out["gpu"] = {"vendor": str(g.get("vendor", ""))[:10], "name": "".join(c for c in str(g.get("name", "")) if c.isprintable())[:48],
+                          "vram_total_mb": int(g.get("vram_total_mb", 0)), "vram_used_mb": int(g.get("vram_used_mb", 0)),
+                          "vram_free_mb": int(g.get("vram_free_mb", 0)), "util": max(0, min(100, int(g.get("util", 0)))),
+                          "count": int(g.get("count", 1))}
+        return out
     except (ValueError, KeyError, TypeError, UnicodeDecodeError, json.JSONDecodeError):
         return None
 
@@ -109,15 +119,18 @@ class Listener:
             return None
         first = b["url"] not in self.members
         self.members[b["url"]] = {**b, "seen": time.time()}
-        if first or not any(n.url == b["url"] and n.alive for n in self.hub.fleet.nodes):
+        node = next((n for n in self.hub.fleet.nodes if n.url == b["url"]), None)
+        if first or node is None or not node.alive:
             node = self.hub.fleet.add(b["name"], b["url"])
             threading.Thread(target=self.hub.fleet.check, args=(node,), daemon=True).start()
+        if b.get("gpu"):
+            node.gpu, node.gpu_seen = b["gpu"], time.time()
         return b
 
     def summary(self) -> dict:
         now = time.time()
         return {"code": self.code, "port": self.port,
-                "members": [{"name": m["name"], "url": m["url"], "seconds_ago": round(now - m["seen"])}
+                "members": [{"name": m["name"], "url": m["url"], "seconds_ago": round(now - m["seen"]), "gpu": m.get("gpu")}
                             for m in self.members.values()]}
 
 
@@ -154,8 +167,12 @@ def join(code: str, name: str | None = None, port: int = 13305, path: str = "/ap
     s = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
     s.setsockopt(socket.SOL_SOCKET, socket.SO_BROADCAST, 1)
     print("  Announcing on the local network. Leave this window open; close it to leave the stand.")
+    from . import gpu as G
+    g0 = G.summary(G.read())
+    print(f"  GPU: {g0['name']} ({g0['vram_total_mb'] // 1024} GB, {g0['vendor']})" if g0 else
+          "  GPU: none reported (no nvidia-smi / amd-smi / rocm-smi); the hub routes by speed only")
     while True:
-        s.sendto(make_beacon(code, name, port, path), ("255.255.255.255", PORT))
+        s.sendto(make_beacon(code, name, port, path, gpu=G.summary(G.read())), ("255.255.255.255", PORT))
         if once:
             return
         time.sleep(EVERY)

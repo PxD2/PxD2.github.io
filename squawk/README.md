@@ -78,6 +78,10 @@ No IP addresses, no port forwarding, no networking week.
 4. That's it. Answers are now voted across every joined GPU, and if one
    machine drops, the others carry on.
 
+Each machine also reports its GPU (name, VRAM, load) from `nvidia-smi` on NVIDIA or `amd-smi` / `rocm-smi` on
+AMD, and the hub sends work to the least busy card that still has VRAM free, so a box that's busy rendering
+isn't handed the next answer. Same code for NVIDIA and AMD; machines without either tool are routed by speed.
+
 How it stays safe: joining machines announce themselves on your local network only (UDP 8651), each
 announcement is signed with the stand code and time-stamped, the hub uses the address the announcement really
 came from, and only private network addresses can join. Nothing is opened to the internet.

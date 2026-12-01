@@ -106,7 +106,7 @@ async function nodes(refresh) {
   try {
     const j = await api(refresh ? "/api/nodes/refresh" : "/api/nodes", refresh ? { method: "POST" } : {});
     $("#nodes").innerHTML = j.nodes.length ? j.nodes.map(n => `<div class="node"><span><i class="dot ${n.alive ? "up" : "down"}"></i>${esc(n.name)}</span>
-      <span class="lbl">${n.alive ? n.models.length + (n.models.length === 1 ? " model · " : " models · ") + n.latency_ms + " ms" : "offline"}</span></div>`).join("") : `<div class="lbl">No nodes yet. Add one.</div>`;
+      <span class="lbl">${n.alive ? n.models.length + (n.models.length === 1 ? " model · " : " models · ") + n.latency_ms + " ms" : "offline"}</span></div>${n.alive && n.gpu ? `<div class="lbl" style="margin:-4px 0 6px 15px">${esc(n.gpu.name)} · ${n.gpu.util}% busy · ${(n.gpu.vram_free_mb / 1024).toFixed(1)} of ${(n.gpu.vram_total_mb / 1024).toFixed(0)} GB free</div>` : ""}`).join("") : `<div class="lbl">No nodes yet. Add one.</div>`;
   } catch (e) { $("#nodes").innerHTML = `<div class="lbl">${esc(e.message)}</div>`; }
 }
 async function stand() {

@@ -438,6 +438,17 @@ def serve(config: dict):
             hub.jobs.refresh()
 
     threading.Thread(target=keep_fresh, daemon=True).start()
+
+    def local_gpu():   # the hub's own machine reports its card the same way joined machines do
+        from . import gpu as G
+        while True:
+            g = G.summary(G.read())
+            for n in hub.fleet.nodes:
+                if g and any(h in n.url for h in ("//127.0.0.1", "//localhost")):
+                    n.gpu, n.gpu_seen = g, time.time()
+            time.sleep(5)
+
+    threading.Thread(target=local_gpu, daemon=True).start()
     if config.get("stand_code") and config.get("stand", True):
         from .stand import Listener
         try:

@@ -109,7 +109,7 @@ footer .wrap{display:flex;flex-wrap:wrap;gap:16px;align-items:center}footer img{
     <div class="steps">
       <div class="step"><b>1</b><h3>Open the stand</h3><p>Start Squawk on the machine you talk to. Its page shows a stand code like <code>K7QM-2RXT</code>.</p></div>
       <div class="step"><b>2</b><h3>Join from each box</h3><p>On every PC, laptop or Pi with Lemonade: double-click <strong>Join Lemonade Stand</strong> and type the code. It appears in the fleet within seconds.</p></div>
-      <div class="step"><b>3</b><h3>Every GPU votes</h3><p>Each answer is sampled three times across the joined machines. Agree: it answers. Disagree: it says so and offers to look it up.</p></div>
+      <div class="step"><b>3</b><h3>Every GPU votes</h3><p>Each machine reports its GPU (nvidia-smi on NVIDIA, amd-smi or rocm-smi on AMD), and work goes to the least busy card with VRAM free. Each answer is sampled three times across them: agree, it answers; disagree, it says so and offers to look it up.</p></div>
     </div>
     <p class="sub">Safe by default: machines announce themselves on your local network only, every announcement is signed with the stand code and time-stamped, the hub uses the address it really came from, and only private addresses can join. The look-it-up reader opens only https pages on an allowlist (Wikipedia by default), sends no cookies and runs no scripts.</p>
       <video controls preload="metadata" playsinline poster="lemonade-stand-followup-poster.jpg" style="width:100%;max-width:1100px;border-radius:14px;border:1px solid #e21d25;background:#000;display:block;margin-top:18px">

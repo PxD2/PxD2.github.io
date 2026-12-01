@@ -47,6 +47,16 @@ class Node:
     latency_ms: float = 0.0
     last_error: str = ""
     checked: float = 0.0
+    gpu: dict | None = None      # from nvidia-smi / amd-smi / rocm-smi, via the Stand beacon or the hub itself
+    gpu_seen: float = 0.0
+
+    def load_penalty(self) -> float:
+        """Busy cards and full VRAM cost points, so work goes to the least busy GPU (fresh telemetry only)."""
+        g = self.gpu
+        if not g or time.time() - self.gpu_seen > 60:
+            return 0.0
+        free_gb = g.get("vram_free_mb", 0) / 1024
+        return g.get("util", 0) * 3 - min(free_gb, 24) * 4 + (400 if free_gb < 0.5 else 0)
 
     @property
     def client(self) -> Lemonade:
@@ -63,7 +73,8 @@ class Node:
 
     def to_dict(self) -> dict:
         return {"name": self.name, "url": self.url, "alive": self.alive, "models": self.models,
-                "latency_ms": round(self.latency_ms, 1), "last_error": self.last_error}
+                "latency_ms": round(self.latency_ms, 1), "last_error": self.last_error,
+                "gpu": self.gpu if self.gpu and time.time() - self.gpu_seen <= 60 else None}
 
 
 class Fleet:
@@ -132,18 +143,19 @@ class Fleet:
             if need == "stt":
                 m = n.stt_model()
                 if m:
-                    out.append((n.weight * 1000 - n.latency_ms, n, m))
+                    out.append((n.weight * 1000 - n.latency_ms - n.load_penalty(), n, m))
                 continue
             if need == "tts":
                 m = n.tts_model()
                 if m:
-                    out.append((n.weight * 1000 - n.latency_ms, n, m))
+                    out.append((n.weight * 1000 - n.latency_ms - n.load_penalty(), n, m))
                 continue
             for m in n.chat_models():
                 s = model_size_b(m)
                 fits = lo <= s < hi
                 # prefer models in the tier; then closest size; then node weight and latency
-                score = (10_000 if fits else 0) - abs(s - (lo + min(hi, 70)) / 2) * 10 + n.weight * 100 - n.latency_ms / 10
+                score = ((10_000 if fits else 0) - abs(s - (lo + min(hi, 70)) / 2) * 10 + n.weight * 100 - n.latency_ms / 10
+                         - n.load_penalty())         # then the least busy GPU with room (memory pyramid rung 0: VRAM)
                 out.append((score, n, m))
         out.sort(key=lambda x: x[0], reverse=True)
         return [(n, m) for _, n, m in out]
