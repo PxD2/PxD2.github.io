@@ -48,6 +48,20 @@ MODES = {
 }
 
 
+PERSONA_RULES = ("Answer in one to three short spoken sentences, no markdown. Be correct before you are quick: if you "
+                 "are not sure, say so. You are an AI on this family's own computers; never ask anyone to keep secrets "
+                 "from their family, and if someone may be hurt or in danger, tell them to get a trusted adult or call "
+                 "911 right away.")
+
+
+def load_persona(path: str) -> dict | None:
+    try:
+        p = json.loads(Path(path).read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return None
+    return p if isinstance(p, dict) and p.get("prompt") else None
+
+
 STOP = set("a an the is are was were of in on at to and or for with by from as it its this that be been has have had "
            "which who what when where how about approximately around roughly part located known feet".split())
 
@@ -107,6 +121,11 @@ class Hub:
         self.voice_name = config.get("voice", DEFAULT_VOICE)
         self.voice_speed = float(config.get("voice_speed", DEFAULT_SPEED))
         self.xz = {"token": "", "devices": [], "tier": "medium", "mode": "assist", **config.get("xiaozhi", {})}
+        # A persona gives the handheld its own name and purpose: persona.json next to Squawk (or "persona_file").
+        # {"name": "...", "prompt": "who you are and who you help", "voice": "optional Kokoro voice"}
+        self.persona = load_persona(config.get("persona_file") or str(Path(__file__).resolve().parent.parent / "persona.json"))
+        if self.persona and "mode" not in config.get("xiaozhi", {}):
+            self.xz["mode"] = "persona"
         self.lookup_mode = config.get("lookup", "ask")          # ask | auto | verify | off
         # Checked facts: answers that a source confirmed are kept on this machine and reused, so the stand gets
         # faster and stays right on what it has already checked (until a model knows it on its own).
@@ -141,6 +160,8 @@ class Hub:
             return {**known, "node": "facts", "model": "", "seconds": 0, "tokens_per_second": 0, "remembered": True,
                     "votes": 0, "agreement": 1.0}
         system = MODES.get(mode, MODES["assist"])
+        if mode == "persona" and self.persona:
+            system = self.persona["prompt"].strip() + " " + PERSONA_RULES
         msgs = [{"role": "system", "content": system}] + (history or [])[-6:] + [{"role": "user", "content": text}]
         # Correct before fast: on the medium and large tiers ask more than once and keep the answer the
         # samples agree on (self-consistency). If they disagree, say so instead of sounding sure.

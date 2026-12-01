@@ -227,5 +227,31 @@ class SquawkTests(unittest.TestCase):
         self.assertIn("Qwen3-8B-GGUF", found[0].models)
 
 
+class PersonaTests(unittest.TestCase):
+    def test_persona_names_the_handheld(self):
+        import tempfile, os
+        from unittest import mock
+        from squawk.hub import Hub
+        from squawk.nodes import Node
+        d = tempfile.mkdtemp()
+        path = os.path.join(d, "persona.json")
+        with open(path, "w") as f:
+            json.dump({"name": "Testbot", "prompt": "You are Testbot, a tutor for Sam."}, f)
+        h = Hub({"nodes": [], "persona_file": path, "lookup": "off"})
+        self.assertEqual(h.xz["mode"], "persona")
+        n = Node("b", "http://127.0.0.1:9/api/v1"); n.alive = True; n.models = ["Qwen3-4B-GGUF"]
+        h.fleet.nodes = [n]
+        seen = []
+
+        def chat(self, model, msgs, max_tokens=1024, temperature=0.3):
+            seen.append(msgs[0]["content"])
+            return {"text": "Hi Sam.", "model": model, "seconds": 0.1, "completion_tokens": 3, "tokens_per_second": 30}
+        with mock.patch("squawk.lemonade.Lemonade.chat", chat):
+            h.ask("hello", tier="small", mode="persona")
+        self.assertTrue(seen[0].startswith("You are Testbot"))
+        self.assertIn("trusted adult", seen[0])
+        self.assertEqual(Hub({"nodes": [], "persona_file": os.path.join(d, "none.json")}).xz["mode"], "assist")
+
+
 if __name__ == "__main__":
     unittest.main()

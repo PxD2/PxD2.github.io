@@ -4,3 +4,4 @@ __pycache__/
 squawk.json
 firmware/**/.pio/
 firmware/**/include/secrets.h
+persona.json
