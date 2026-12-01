@@ -254,6 +254,8 @@ class Session:
             news = self.hub.relay_news() if hasattr(self.hub, "relay_news") else ""
             if news:                                          # answers that arrived while the handheld slept
                 threading.Thread(target=self.say, args=(news,), daemon=True).start()
+            if getattr(self.hub, "config", {}).get("head"):   # the handheld as the screen of a headless machine
+                threading.Thread(target=self._show_head, daemon=True).start()
             vol = self.hub.xz.get("volume")
             if vol is not None and (m.get("features") or {}).get("mcp"):   # the firmware's own speaker volume, 0-100
                 self.send({"type": "mcp", "payload": {"jsonrpc": "2.0", "id": 1, "method": "tools/call", "params": {
@@ -402,6 +404,14 @@ class Session:
                 threading.Thread(target=self.answer_radio, args=(persona, True), daemon=True).start()
             else:                                        # forgot "over": answer after a quiet spell anyway
                 self._arm(persona)
+
+    def _show_head(self):
+        text = self.hub.head_text()
+        if text:
+            try:
+                self.send({"type": "custom", "payload": {"text": screen_text(text)}})   # quiet: no alert sound
+            except Exception:  # noqa: BLE001
+                pass
 
     def _new_vad(self) -> "Vad":
         p = (self.hub.persona or {}) if self.mode == "persona" else {}

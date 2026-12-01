@@ -262,6 +262,28 @@ class Hub:
                 self.relay.send(text, client)
         threading.Thread(target=go, daemon=True).start()
 
+    def head_text(self) -> str:
+        """A headless machine's status for the handheld's screen ("head": {"agent": "r6", "job": "pi_status",
+        "title": "R6 Pi"}), from one of its voice jobs; cached for 30 s."""
+        h = self.config.get("head")
+        if not h or not self.jobs:
+            return ""
+        hit = getattr(self, "_head_cache", None)
+        if hit and time.time() - hit[0] < 30:
+            return hit[1]
+        cat = self.jobs.catalog()
+        jid = next((k for k in cat if k == f"{h.get('agent')}/{h.get('job')}" or k.endswith("/" + str(h.get("job")))), None)
+        if not jid:
+            return ""
+        try:
+            r = self.jobs.execute(jid, confirmed=False)
+        except Exception:  # noqa: BLE001
+            return ""
+        lines = [ln.strip() for ln in (r.get("output") or "").splitlines() if ln.strip()][:6]
+        text = (h.get("title") or jid) + ("\n" + "\n".join(lines) if lines else ": not answering")
+        self._head_cache = (time.time(), text)
+        return text
+
     def _gpu_free_gb(self):
         g = next((n.gpu for n in self.fleet.nodes if n.gpu and ("127.0.0.1" in n.url or "localhost" in n.url)), None)
         if g and g.get("vram_free_mb") is not None:

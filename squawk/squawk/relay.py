@@ -30,6 +30,7 @@ class Relay:
         alts = "|".join(re.escape(t.lower()) for t in sorted(trig, key=len, reverse=True))
         self.pattern = re.compile(rf"^\W*(?:please\s+)?(?:{alts})\b[\s,:]*(?P<msg>.*)$", re.I | re.S)
         self.sent: set[str] = set()
+        self.notify = cfg.get("notify")          # optional local command run after each send: [..., "{file}", "{text}"]
 
     def match(self, text: str) -> str | None:
         m = self.pattern.match(text or "")
@@ -44,6 +45,14 @@ class Relay:
         tmp.write_text(json.dumps(body, ensure_ascii=False, indent=2), encoding="utf-8")
         os.replace(tmp, self.outbox / (mid + ".json"))
         self.sent.add(mid)
+        if self.notify:                           # e.g. wake the agent's app so it reads the message now
+            import subprocess
+            path = str(self.outbox / (mid + ".json"))
+            cmd = [c.replace("{file}", path).replace("{id}", mid).replace("{text}", text) for c in self.notify]
+            try:
+                subprocess.Popen(cmd, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+            except OSError:
+                pass
         return mid
 
     def replies(self) -> list[dict]:

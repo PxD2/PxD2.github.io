@@ -83,6 +83,21 @@ class PreRouteTests(unittest.TestCase):
         self.assertEqual(r["routed"], "workshop")
 
 
+class HeadTests(unittest.TestCase):
+    def test_head_text_from_a_job_and_cached(self):
+        h, d, chat, seen = hub_with("x", head={"agent": "pi", "job": "pi_status", "title": "Pi"})
+        calls = []
+
+        class J:
+            def catalog(self): return {"pi/pi_status": {"say": "Pi status", "agent": "pi", "confirm": False}}
+            def execute(self, jid, confirmed=False):
+                calls.append(jid); return {"output": "up 4 minutes\ntemp=33.0'C\n", "ran": True, "answer": "ok"}
+        h.jobs = J()
+        self.assertEqual(h.head_text(), "Pi\nup 4 minutes\ntemp=33.0'C")
+        h.head_text()
+        self.assertEqual(calls, ["pi/pi_status"])                      # cached
+
+
 class WorkingCueTests(unittest.TestCase):
     def test_face_spins_and_says_working_then_answer_follows_in_one_turn(self):
         from squawk import xiaozhi as X
