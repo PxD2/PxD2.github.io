@@ -65,6 +65,19 @@ ol.try{padding-left:22px}ol.try li{margin-bottom:10px;color:#cfd0d4}
 footer{border-top:1px solid var(--line);padding:30px 0 70px;color:var(--mute);font-size:13px}
 footer .wrap{display:flex;flex-wrap:wrap;gap:16px;align-items:center}footer img{height:28px}
 .stats{display:grid;grid-template-columns:repeat(5,1fr);gap:12px;margin-top:26px}.stat{background:var(--panel);border:1px solid var(--line);border-top:3px solid var(--red);border-radius:12px;padding:16px}.stat b{display:block;font:700 28px/1.05 'Space Grotesk',Inter,sans-serif;color:var(--ink)}.stat span{display:block;margin-top:6px;color:var(--mute);font-size:13px;line-height:1.35}.story{display:grid;grid-template-columns:1.3fr 1fr;gap:22px;align-items:start}.quote{border-left:3px solid var(--red);padding:4px 0 4px 18px;color:#e6e6e8;font-size:18px;line-height:1.55}
+.promo{position:relative;overflow:hidden;margin-top:30px;border:1px solid rgba(255,43,32,.45);border-radius:20px;padding:34px 34px 28px;background:radial-gradient(700px 300px at 100% 0%,rgba(255,43,32,.28),transparent 60%),linear-gradient(135deg,#140606,#0b0b0d 60%)}
+.promo .lockup{font:700 clamp(28px,4.6vw,52px)/1.02 'Space Grotesk',Inter,sans-serif;letter-spacing:-.01em}
+.promo .lockup em{font-style:normal;color:var(--hi)}.promo .lockup .x{color:var(--mute);font-weight:500;margin:0 .18em}
+.promo .tag2{margin-top:12px;font-size:18px;color:#e4e4e7;max-width:720px}
+.promo .row{display:grid;grid-template-columns:auto 1fr;gap:26px;align-items:center;margin-top:24px}
+.promo .badge{width:132px;height:132px;border-radius:14px;box-shadow:0 0 0 1px rgba(255,255,255,.08),0 10px 40px rgba(225,6,0,.35)}
+.promo .pillars{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.promo .pillar{background:rgba(0,0,0,.45);border:1px solid var(--line);border-radius:12px;padding:14px}
+.promo .pillar b{display:block;font:700 17px/1.2 'Space Grotesk',Inter,sans-serif;color:var(--ink)}.promo .pillar span{display:block;margin-top:4px;font-size:13px;color:var(--mute);line-height:1.4}
+.courses{display:flex;flex-wrap:wrap;gap:8px;margin-top:20px;align-items:center}
+.courses img{height:46px;width:auto;border-radius:6px;border:1px solid var(--line);background:#111}
+.courses .lbl{font:600 11px/1 'JetBrains Mono',ui-monospace,monospace;letter-spacing:.16em;text-transform:uppercase;color:var(--mute);margin-right:6px}
+@media(max-width:820px){.promo{padding:24px}.promo .row{grid-template-columns:1fr}.promo .pillars{grid-template-columns:1fr}}
 @media(max-width:820px){.stats{grid-template-columns:repeat(2,1fr)}.story{grid-template-columns:1fr}.steps{grid-template-columns:1fr}.top nav{display:none}td:first-child{width:auto}}
 </style>
 </head>
@@ -92,6 +105,19 @@ footer .wrap{display:flex;flex-wrap:wrap;gap:16px;align-items:center}footer img{
       <span>Windows · macOS · Linux · Raspberry Pi · ESP32</span>
       <span>Python, no packages to install</span>
       <a href="/certs/">Built by an AMD ROCm™ Certified developer</a>
+    </div>
+    <div class="promo">
+      <div class="lockup">The Lemonade Stand <span class="x">&times;</span> <em>Pitcher</em> <span class="x">&times;</span> AMD</div>
+      <p class="tag2">Your machines become one Lemonade Stand. Pitcher pours the work across it. AMD carries it from a $40 handheld to a Ryzen desktop, Strix Halo and the MI300X. Open, local, off-grid.</p>
+      <div class="row">
+        <a href="https://www.credly.com/badges/9ea9f057-b9c0-46b5-904d-3d4e2e06fd0a"><img class="badge" src="/certs/img/amd-rocm-certified-associate.png" alt="AMD ROCm Certified Associate badge, Chad Peters"></a>
+        <div class="pillars">
+          <div class="pillar"><b>The Lemonade Stand</b><span>The pool: every PC, Pi and handheld joins with a code. No networking week.</span></div>
+          <div class="pillar"><b>Pitcher</b><span>The task scheduler: routes, schedules and pours work to the right machine, by voice.</span></div>
+          <div class="pillar"><b>AMD base</b><span>Ryzen 9850X3D today; AMD Developer Cloud, Strix Halo and Radeon next. ROCm all the way.</span></div>
+        </div>
+      </div>
+      <div class="courses"><span class="lbl">Built by an AMD ROCm&trade; Certified Associate &middot; AMD AI Academy</span><img src="/certs/img/ai-on-amd.webp" alt="AMD AI Academy course completed: ai on amd" loading="lazy"><img src="/certs/img/ai-agents-101.webp" alt="AMD AI Academy course completed: ai agents 101" loading="lazy"><img src="/certs/img/introduction-to-agents.webp" alt="AMD AI Academy course completed: introduction to agents" loading="lazy"><img src="/certs/img/intro-to-ai-on-pc.webp" alt="AMD AI Academy course completed: intro to ai on pc" loading="lazy"><img src="/certs/img/ai-pc-for-embodied-ai.webp" alt="AMD AI Academy course completed: ai pc for embodied ai" loading="lazy"><img src="/certs/img/cuda-to-hip.webp" alt="AMD AI Academy course completed: cuda to hip" loading="lazy"><img src="/certs/img/introduction-to-hip-programming-basics.webp" alt="AMD AI Academy course completed: introduction to hip programming basics" loading="lazy"><img src="/certs/img/pytorch-on-amd.webp" alt="AMD AI Academy course completed: pytorch on amd" loading="lazy"><img src="/certs/img/hugging-face-on-amd.webp" alt="AMD AI Academy course completed: hugging face on amd" loading="lazy"><img src="/certs/img/introduction-to-quant.webp" alt="AMD AI Academy course completed: introduction to quant" loading="lazy"><img src="/certs/img/diffusion-models.webp" alt="AMD AI Academy course completed: diffusion models" loading="lazy"><a href="/certs/" style="font-size:13px">All certifications &rarr;</a></div>
     </div>
     <div class="stats">
       <div class="stat"><b>0.2&ndash;0.5 s</b><span>warm spoken answer, desktop GPU</span></div>
