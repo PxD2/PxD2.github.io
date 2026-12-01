@@ -256,14 +256,14 @@ class PersonaTests(unittest.TestCase):
 class WakeTests(unittest.TestCase):
     def test_answers_only_when_addressed(self):
         from squawk.hub import addressed
-        w = ["r6", "lit", "r6 lit"]
-        self.assertEqual(addressed("R6, what time is it?", w), "what time is it")
-        self.assertEqual(addressed("Are six, run a system report", w), "run a system report")
-        self.assertEqual(addressed("R6-LIT tell me a joke", w), "tell me a joke")
-        self.assertEqual(addressed("hey Lit", w), "")
+        w = ["k9", "rex", "k9 rex"]
+        self.assertEqual(addressed("K9, what time is it?", w), "what time is it")
+        self.assertEqual(addressed("Hey K-9 check the GPU", w), "check the gpu")
+        self.assertEqual(addressed("K9-Rex tell me a joke", w), "tell me a joke")
+        self.assertEqual(addressed("hey Rex", w), "")
         self.assertIsNone(addressed("what time is it", w))
         self.assertIsNone(addressed("let me think about it", w))
-
+        self.assertEqual(addressed("Are six, run a report", ["r6"]), "run a report")
 
 if __name__ == "__main__":
     unittest.main()

@@ -56,10 +56,11 @@ PERSONA_RULES = ("Answer in one to three short spoken sentences, no markdown. Be
 
 
 def addressed(text: str, names: list) -> str | None:
-    """If the speaker called one of `names` near the start ("R6, what's the time"), the rest of what they said;
-    else None. Spoken forms Whisper writes for a name with a number are covered ("R6", "R-6", "are six")."""
+    """If the speaker called one of `names` near the start ("K9, what's the time"), the rest of what they said;
+    else None. Spoken forms Whisper writes for a letter-number name are covered ("K9", "K-9", "R6", "are six")."""
     t = " " + re.sub(r"[^a-z0-9 ]+", " ", text.lower()).strip() + " "
     t = re.sub(r" (r|are|our|art|ar) ?-? ?(6|six) ", " r6 ", t)
+    t = re.sub(r" ([a-z]) ?-? ?(\d) ", r" \1\2 ", t)          # "K-9", "K 9" -> "k9"
     words = t.split()
     keys = sorted((re.sub(r"[^a-z0-9 ]+", " ", n.lower()).split() for n in names), key=len, reverse=True)
     for i in range(min(4, len(words))):                 # allow "hey", "ok", "yo" before the name
