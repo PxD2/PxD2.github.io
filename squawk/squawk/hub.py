@@ -30,6 +30,7 @@ from concurrent.futures import wait as cf_wait
 from .nodes import Fleet, Node
 from . import lookup as LK
 from .lookup import ABSTAIN, FactMemory
+from . import library as LB
 
 WEB = Path(__file__).parent / "web"
 
@@ -136,6 +137,20 @@ class Hub:
         self.last_samples: dict[str, list[str]] = {}            # the tries behind the last answer, per client
         self.stand = None                                       # the Lemonade Stand listener (pooling)
 
+    def _library(self):
+        """The handheld's own notes (persona "library": true or an index path), reloaded when rebuilt."""
+        want = (self.persona or {}).get("library")
+        if not want:
+            return None
+        path = Path(want) if isinstance(want, str) else LB.INDEX
+        try:
+            m = path.stat().st_mtime
+        except OSError:
+            return None
+        if getattr(self, "_lib_m", None) != m:
+            self._lib, self._lib_m = LB.Library.load(path), m
+        return self._lib
+
     def _small_chat(self, msgs: list[dict]) -> str:
         _, _, r = self.fleet.run("chat", lambda n, m: n.client.chat(m, msgs, max_tokens=20, temperature=0), "small")
         return r["text"]
@@ -162,6 +177,9 @@ class Hub:
         system = MODES.get(mode, MODES["assist"])
         if mode == "persona" and self.persona:
             system = self.persona["prompt"].strip() + " " + PERSONA_RULES
+            notes = LB.context(self._library(), text)
+            if notes:
+                system += "\n\n" + notes
         msgs = [{"role": "system", "content": system}] + (history or [])[-6:] + [{"role": "user", "content": text}]
         # Correct before fast: on the medium and large tiers ask more than once and keep the answer the
         # samples agree on (self-consistency). If they disagree, say so instead of sounding sure.
