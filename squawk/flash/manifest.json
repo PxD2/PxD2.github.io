@@ -1,0 +1,8 @@
+{
+  "name": "xiaozhi-esp32 v2.6.0 for AiPi Lite (for Squawk)",
+  "version": "2.6.0",
+  "new_install_prompt_erase": true,
+  "builds": [
+    { "chipFamily": "ESP32-S3", "parts": [ { "path": "xiaozhi-v2.6.0-aipi-lite.bin", "offset": 0 } ] }
+  ]
+}

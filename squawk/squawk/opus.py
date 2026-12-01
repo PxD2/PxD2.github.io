@@ -21,11 +21,19 @@ _lib = None
 def lib():
     global _lib
     if _lib is None:
-        name = ctypes.util.find_library("opus") or ctypes.util.find_library("libopus") or "libopus.so.0"
-        try:
-            _lib = ctypes.CDLL(name)
-        except OSError as e:
-            raise RuntimeError("libopus not found. Install it (Linux: libopus0) to use Opus devices.") from e
+        import os
+        here = os.path.dirname(os.path.abspath(__file__))
+        names = [ctypes.util.find_library("opus"), ctypes.util.find_library("libopus"),
+                 os.path.join(here, "libopus-0.x64.dll"), os.path.join(here, "opus.dll"), "libopus.so.0"]
+        for name in [n for n in names if n]:
+            try:
+                _lib = ctypes.CDLL(name)
+                break
+            except OSError:
+                continue
+        if _lib is None:
+            raise RuntimeError("libopus not found. Install it (Linux: libopus0; Windows: put opus.dll in the "
+                               "squawk folder) to use Opus devices.")
         _lib.opus_decoder_create.restype = ctypes.c_void_p
         _lib.opus_decoder_create.argtypes = [ctypes.c_int32, ctypes.c_int, ctypes.POINTER(ctypes.c_int)]
         _lib.opus_decode.restype = ctypes.c_int

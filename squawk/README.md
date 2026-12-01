@@ -146,11 +146,18 @@ firmware, so an AiPi Lite (or any of the dozens of ESP32-S3 boards that firmware
 handheld: you talk, Lemonade transcribes, Squawk runs a job or answers, and the reply plays on the device. Push-to-talk
 and hands-free both work. Nothing goes to a vendor cloud.
 
-1. **Back up the device first.** With the AiPi on USB:
-   `esptool.py --chip esp32s3 read_flash 0x0 0x1000000 aipi-lite-backup.bin`
-   Keep that file: it holds the factory partition, and it lets you restore the stock firmware.
-2. Flash the open xiaozhi-esp32 firmware for the `xorigin/aipi-lite` board (see that project's build guide).
-3. In the device's Wi-Fi setup page, set the OTA address to your hub: `http://<hub-host>:8650/xiaozhi/ota/`
+**Flash it in one step.** Plug the AiPi into your computer with a data USB-C cable and double-click
+**Flash AiPi Handheld.bat** (Windows) / **Flash AiPi Handheld.command** (macOS), or run
+`python -m squawk.handheld flash --wait 300`. It finds the handheld (waiting while you replug it, and reconnecting if
+it drops off USB while resetting), saves a full 16 MB backup, checks the firmware against a pinned SHA-256, writes the
+official MIT-licensed xiaozhi-esp32 v2.6.0 build for `xorigin/aipi-lite`, and prints your setup steps. Nothing from
+your computer is copied onto the handheld. Undo: `python -m squawk.handheld restore <backup>`. Or flash from Chrome
+or Edge with no install at **https://pxd2.github.io/squawk/flash/** (no backup there).
+
+1. Start Squawk on the network: `python -m squawk --bind 0.0.0.0` (Windows: run **Allow Lemonade Stand.bat** once).
+   `python -m squawk.handheld hub` prints your OTA address and checks the handheld can reach it.
+2. Join the handheld's **Xiaozhi-XXXX** hotspot from a phone (mobile data off) and open `http://192.168.4.1`.
+3. **First** set Advanced → OTA URL to `http://<hub-host>:8650/xiaozhi/ota/`, **then** pick your own Wi-Fi and save.
 4. In the hub config, turn the bridge on and lock it to your devices:
 
 ```json
@@ -159,7 +166,7 @@ and hands-free both work. Nothing goes to a vendor cloud.
 ```
 
 The hub needs `libopus` (Raspberry Pi OS and most Linux systems have it; elsewhere install `libopus0` or put the
-Opus library on the path). The device's spoken "confirm" works for jobs, tied to that device.
+Opus library on the path; on Windows, put `opus.dll` or `libopus-0.x64.dll` in the `squawk` folder). The device's spoken "confirm" works for jobs, tied to that device.
 
 ## Squawk Tags: Bluetooth buttons far below ESP32 level
 
