@@ -86,6 +86,18 @@ How it stays safe: joining machines announce themselves on your local network on
 announcement is signed with the stand code and time-stamped, the hub uses the address the announcement really
 came from, and only private network addresses can join. Nothing is opened to the internet.
 
+### Machines that aren't on your network (a laptop on the road, a cloud GPU)
+
+Announcements stay on the local network on purpose. For a machine somewhere else, such as a laptop away from
+home or a cloud GPU (for example an AMD Developer Cloud MI300X), open an SSH tunnel from the hub to it and add
+the tunnel's local address as a node; the traffic stays encrypted and nothing is exposed to the internet:
+
+```
+ssh -N -L 13306:127.0.0.1:13305 you@your-cloud-box      # then, in Squawk: Add node -> http://127.0.0.1:13306/api/v1
+```
+
+It then votes, fails over and reports like any other machine in the stand.
+
 ## Look it up: the follow-up when Squawk isn't sure
 
 Each answer is asked three times, spread across your machines. If the three agree, Squawk answers. If not, it

@@ -180,25 +180,24 @@ Answer out loud, or a whitelisted job on a Pi 5 / PC</div>
 
   <section id="fleet">
     <div class="eyebrow">How it fits together</div>
-    <h2>One Lemonade API across every PXD2 machine and app</h2>
-    <p class="sub">Everything we build talks to Lemonade the same way, so every GPU we own works as one pool. Squawk is the front door; the apps and machines behind it are interchangeable.</p>
+    <h2>We pool compute, not cards: one studio, worked from anywhere</h2>
+    <p class="sub">PXD2 is a one-person studio. The goal of The Lemonade Stand is simple: every machine we have, at home, on the road or in the cloud, answers as one pool through one Lemonade API, so the work follows the compute and not the other way round. Squawk is the front door; the machines behind it are interchangeable.</p>
     <div class="flow">Voice, buttons, handhelds        Apps
    Squawk (push-to-talk)          COG + Alexandria tutor · PXD2 CAD "Ask"
           │                                   │
-          └──────────── Lemonade API ─────────┘
-                 routed by job size, failover between machines
+          └──────── The Lemonade Stand (one Lemonade API) ────────┘
+        least-busy GPU with VRAM free · vote across machines · failover
                               │
-   ┌──────────────────────────┼──────────────────────────────┐
- base1 · Ryzen 7 9850X3D      base2 · RTX 5060 Ti 16 GB      Strix Halo (next)
- RTX 5080 16 GB · CUDA        CUDA · portable Lemonade       ROCm · Vulkan · NPU
- voice: Whisper + Kokoro      second chat node               128 GB unified memory
- medium tier: Qwen3-8B        takes overflow and failover    large tier + always-on NPU</div>
+   ┌───────────────┬──────────┴──────────┬──────────────────────┐
+ Studio (today)    Studio (today)        On the road (next)     Cloud (next)
+ base1             base2                 Strix Halo laptop      AMD Developer Cloud
+ RTX 5080 16 GB    RTX 5060 Ti 16 GB     128 GB unified memory  Instinct MI300X
+ voice + medium    overflow + failover   large tier + NPU       the biggest jobs</div>
     <div class="grid" style="margin-top:18px">
-      <div class="card"><span class="tag">Correct first</span><h3>Right model for the job</h3><p>Voice and handheld questions go to the medium tier by default. Each answer is sampled three times and the one the samples agree on wins; when they disagree, Squawk says it isn&rsquo;t sure instead of guessing. In two 16-question runs that scored 15/16 and 14/16, every miss was flagged. Shared mistakes can still slip through a vote, so you can always say &ldquo;look it up&rdquo; and Squawk checks a source. Squawk still sends quick, low-stakes jobs to small models.</p></div>
-      <div class="card"><span class="tag">Every GPU works</span><h3>Two bases, one pool</h3><p>base2 runs Lemonade's portable Windows build, with no installer, and joins the fleet over the local network. If one base is busy or down, Squawk moves the job to the other.</p></div>
-      <div class="card"><span class="tag">AMD next</span><h3>Why Strix Halo</h3><p>With 128 GB of unified memory it can run the large tier that neither 16 GB card can hold. Its NPU can keep Whisper and a small model always on at low power, which matters on solar.</p></div>
-    </div>
-  </section>
+      <div class="card"><span class="tag">Correct first</span><h3>Right model for the job</h3><p>Voice and handheld questions go to the medium tier by default. Each answer is sampled three times across the pooled machines; when the samples disagree, Squawk says it isn&rsquo;t sure instead of guessing, and &ldquo;look it up&rdquo; checks a source. In two 16-question runs that scored 15/16 and 14/16, every miss was flagged.</p></div>
+      <div class="card"><span class="tag">Compute, not cards</span><h3>Why AMD</h3><p>We don&rsquo;t care which card a job lands on, only that the pool is big enough. Lemonade runs the same API on CUDA, ROCm, Vulkan and the Ryzen AI NPU, and Squawk reads load from nvidia-smi or amd-smi alike, so AMD hardware joins the same stand as our NVIDIA bases with no code changes.</p></div>
+      <div class="card"><span class="tag">AMD next</span><h3>Halo, laptop, cloud</h3><p>A Strix Halo laptop (128 GB unified memory) carries the large tier on the road and keeps the studio reachable remotely; AMD Developer Cloud MI300X takes the jobs too big for any desk. Both join the same Lemonade Stand as the bases.</p></div>
+    </div></section>
 
   <section id="try">
     <div class="eyebrow">Try it</div>
@@ -238,7 +237,7 @@ Answer out loud, or a whitelisted job on a Pi 5 / PC</div>
     <div class="eyebrow">Who we are</div>
     <h2>PXD2 Studios, Concho, Arizona</h2>
     <p class="sub">PXD2 is a one-man AI game studio and web shop running 100% off grid on solar. We build Unreal games (<i>Global Theaters: Mud for Blood</i>, <i>Rouge Racer: Route 66</i>), websites for local businesses, and local AI tools we open-source. Founder Chad Peters is an <a href="/certs/">AMD ROCm™ Certified Associate</a> with 16 AMD AI Academy courses completed and is moving on to Professional and Expert in Q1 2027.</p>
-    <p class="sub">A Strix Halo machine would become our all-AMD reference node: ROCm, Vulkan and the NPU side by side with the CUDA base we have, measured on solar and published for the Lemonade community.</p>
+    <p class="sub">A Strix Halo laptop would become our all-AMD remote node: the large tier and the NPU in one portable machine, joined to the same Lemonade Stand as the studio bases and AMD Developer Cloud, so the whole studio can be worked from one place. Every result we get from it goes on this page for the Lemonade community.</p>
     <div class="chips">
       <a href="https://pxd2.com/">pxd2.com</a><a href="https://github.com/PxD2">github.com/PxD2</a><a href="https://www.twitch.tv/pxd2games">twitch.tv/pxd2games</a><a href="/certs/">Certifications</a>
     </div>
