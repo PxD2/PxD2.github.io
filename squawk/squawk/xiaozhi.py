@@ -164,6 +164,7 @@ class Session:
         self.vad = Vad()
         self.abort = threading.Event()
         self.busy = threading.Lock()
+        self.last_addressed = time.monotonic()
 
     def send(self, obj: dict):
         self.ws.send_text(json.dumps({"session_id": self.session_id, **obj}))
@@ -232,10 +233,16 @@ class Session:
         try:
             self.abort.clear()
             try:
-                out, speech = self.hub.voice(wav, self.tier, self.mode, speak=True, client=self.device)
+                wake = (self.hub.persona or {}).get("wake_words") if self.mode == "persona" else None
+                out, speech = self.hub.voice(wav, self.tier, self.mode, speak=True, client=self.device, wake=wake)
             except Exception as e:  # noqa: BLE001 - a dropped fleet must not kill the device session
                 out, speech = {"transcript": "", "answer": "Squawk can't reach a model right now."}, None
                 self.hub_error = str(e)
+            if out.get("ignored"):                       # not addressed: stay quiet, and sleep after a while
+                if time.monotonic() - self.last_addressed > float((self.hub.persona or {}).get("sleep_after", 45)):
+                    self.ws.close()                      # the handheld goes back to waiting for its wake word
+                return
+            self.last_addressed = time.monotonic()
             if out.get("transcript"):
                 self.send({"type": "stt", "text": out["transcript"]})
             self.send({"type": "llm", "emotion": "neutral", "text": "🙂"})

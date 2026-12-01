@@ -43,6 +43,12 @@ def main(argv=None):
     ap.add_argument("--open", action="store_true", help="open the Squawk page in the browser once it is running")
     a = ap.parse_args(argv)
     cfg = load(Path(a.config))
+    local = Path(__file__).resolve().parent.parent / "local.json"   # this install's own extras (agents, ...); never shipped
+    if local.exists():
+        try:
+            cfg.update(json.loads(local.read_text(encoding="utf-8")))
+        except ValueError:
+            print(f"Ignoring {local}: not valid JSON")
     if a.bind:
         cfg["bind"] = a.bind
     if a.port:

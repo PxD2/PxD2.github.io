@@ -55,6 +55,20 @@ PERSONA_RULES = ("Answer in one to three short spoken sentences, no markdown. Be
                  "911 right away.")
 
 
+def addressed(text: str, names: list) -> str | None:
+    """If the speaker called one of `names` near the start ("R6, what's the time"), the rest of what they said;
+    else None. Spoken forms Whisper writes for a name with a number are covered ("R6", "R-6", "are six")."""
+    t = " " + re.sub(r"[^a-z0-9 ]+", " ", text.lower()).strip() + " "
+    t = re.sub(r" (r|are|our|art|ar) ?-? ?(6|six) ", " r6 ", t)
+    words = t.split()
+    keys = sorted((re.sub(r"[^a-z0-9 ]+", " ", n.lower()).split() for n in names), key=len, reverse=True)
+    for i in range(min(4, len(words))):                 # allow "hey", "ok", "yo" before the name
+        for k in keys:
+            if k and words[i:i + len(k)] == k:
+                return " ".join(words[i + len(k):]).strip()
+    return None
+
+
 def load_persona(path: str) -> dict | None:
     try:
         p = json.loads(Path(path).read_text(encoding="utf-8"))
@@ -312,11 +326,17 @@ class Hub:
             return None
 
     def voice(self, wav: bytes, tier: str, mode: str, speak: bool = True, client: str = "local",
-              voice: str | None = None, speed: float | None = None) -> tuple[dict, bytes | None]:
+              voice: str | None = None, speed: float | None = None, wake: list | None = None) -> tuple[dict, bytes | None]:
         heard = self.transcribe(wav)
         if not heard["transcript"]:
             return {"transcript": "", "answer": "I didn't catch that."}, None
-        out = self.ask(heard["transcript"], tier, mode, client=client)
+        text = heard["transcript"]
+        if wake:                                        # only answer when addressed by name
+            rest = addressed(text, wake)
+            if rest is None:
+                return {"transcript": text, "answer": "", "ignored": True}, None
+            text = rest or "Yes?"
+        out = self.ask(text, tier, mode, client=client)
         out["transcript"] = heard["transcript"]
         return out, (self.speak(out["answer"], voice, speed) if speak else None)
 
