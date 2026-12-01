@@ -189,6 +189,9 @@ class Session:
             self.version = int(m.get("version", 1) or 1)
             self.send({"type": "hello", "transport": "websocket",
                        "audio_params": {"format": "opus", "sample_rate": DOWN_RATE, "channels": 1, "frame_duration": FRAME_MS}})
+            news = self.hub.relay_news() if getattr(self.hub, "relay", None) else ""
+            if news:                                          # answers that arrived while the handheld slept
+                threading.Thread(target=self.say, args=(news,), daemon=True).start()
             vol = self.hub.xz.get("volume")
             if vol is not None and (m.get("features") or {}).get("mcp"):   # the firmware's own speaker volume, 0-100
                 self.send({"type": "mcp", "payload": {"jsonrpc": "2.0", "id": 1, "method": "tools/call", "params": {
@@ -253,6 +256,26 @@ class Session:
                     self.stream(wav_to_pcm(speech, DOWN_RATE))
                 except (ValueError, RuntimeError) as e:   # bad audio must not leave the device waiting
                     self.hub_error = f"voice: {e}"
+            self.send({"type": "tts", "state": "stop"})
+        except Closed:
+            pass
+        finally:
+            self.busy.release()
+
+    def say(self, text: str):
+        """Speak a line the device didn't ask for (relay replies)."""
+        if not self.busy.acquire(blocking=False):
+            return
+        try:
+            time.sleep(0.5)
+            self.send({"type": "tts", "state": "start"})
+            self.send({"type": "tts", "state": "sentence_start", "text": text})
+            speech = self.hub.speak(text)
+            if speech:
+                try:
+                    self.stream(wav_to_pcm(speech, DOWN_RATE))
+                except (ValueError, RuntimeError):
+                    pass
             self.send({"type": "tts", "state": "stop"})
         except Closed:
             pass

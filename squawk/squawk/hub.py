@@ -153,6 +153,20 @@ class Hub:
         self.last_question: dict[str, str] = {}                 # per client, for "look it up"
         self.last_samples: dict[str, list[str]] = {}            # the tries behind the last answer, per client
         self.stand = None                                       # the Lemonade Stand listener (pooling)
+        from .relay import Relay
+        self.relay = Relay(config["relay"]) if config.get("relay") else None
+        self.relay_waiting: list[str] = []                     # replies not yet spoken
+
+    def relay_news(self) -> str:
+        """Replies that came back through the relay, as one spoken line (and forget them)."""
+        if not self.relay:
+            return ""
+        for m in self.relay.replies():
+            self.relay_waiting.append(str(m.get("text", "")).strip())
+        said, self.relay_waiting = [t for t in self.relay_waiting if t], []
+        if not said:
+            return ""
+        return f"{self.relay.agent} says: " + " Next: ".join(said)
 
     def _library(self):
         """The handheld's own notes (persona "library": true or an index path), reloaded when rebuilt."""
@@ -186,6 +200,19 @@ class Hub:
                 self.last_question[client] = m.group("q")
                 self.last_samples[client] = []
                 return self.look_up(m.group("q"), tier, mode)
+        if self.relay:
+            msg = self.relay.match(text)
+            if msg is not None:
+                if not msg:
+                    return {"answer": f"What should I tell {self.relay.agent}?", "node": "relay", "model": "", "seconds": 0,
+                            "tokens_per_second": 0}
+                self.relay.send(msg, client)
+                return {"answer": f"Sent to {self.relay.agent}. I'll tell you when the answer comes back.", "node": "relay",
+                        "model": "", "seconds": 0, "tokens_per_second": 0, "relayed": True}
+            if re.search(r"\b(any|new|check)\b.*\b(messages?|answers?|replies|reply)\b", text.lower()):
+                news = self.relay_news()
+                return {"answer": news or "No new messages.", "node": "relay", "model": "", "seconds": 0,
+                        "tokens_per_second": 0}
         self.last_question[client] = text
         known = self.facts.get(text) if self.facts else None
         if known:

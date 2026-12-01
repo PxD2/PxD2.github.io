@@ -237,6 +237,21 @@ percent). A spoken line becomes an id plus its numbers, 13 to 16 bytes; the rece
 speaks it. Each frame names its book by CRC-32 and is refused if the books differ. The frame format (WRB1) is the
 open one from encyc-lex, so either side can read the other's frames. A general book ships in `squawk/books/basic.json`.
 
+## Relay: hand a message to another assistant and hear its answer
+
+Say **"ask the assistant …"** (your own trigger words) and Squawk drops the message as a small JSON file in a folder
+another agent watches (a desktop assistant with a file-queue tool, a script, anything). When a reply file comes back
+addressed to Squawk, it is spoken on the handheld, right away if it is connected or the next time it wakes. Ask
+"any new messages?" any time. The files are the whole interface; nothing else is sent anywhere.
+
+```json
+"relay": {"name": "squawk", "agent": "Assistant", "outbox": "C:/agent/outbox", "inbox": "C:/agent/inbox",
+          "triggers": ["ask the assistant", "tell the assistant"]}
+```
+
+Settings that belong to one install only (relay folders, agents and keys) can go in `local.json` next to Squawk;
+it is read after your config and never shipped.
+
 ## Modes
 
 - **Assist**: short spoken answers.
