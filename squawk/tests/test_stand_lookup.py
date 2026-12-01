@@ -77,6 +77,25 @@ SOURCES = [{"title": "Humphreys Peak", "url": "https://en.wikipedia.org/wiki/Hum
             "text": "Humphreys Peak is the highest natural point in the U.S. state of Arizona, at 12,633 feet."}]
 
 
+class StragglerTests(unittest.TestCase):
+    def test_a_stuck_machine_does_not_hold_the_answer(self):
+        h = Hub({"nodes": [], "straggler_grace": 0.3})
+        a = Node("base1", "http://127.0.0.1:9/api/v1"); a.alive = True; a.models = ["Qwen3-8B-GGUF"]
+        b = Node("base2", "http://127.0.0.2:9/api/v1"); b.alive = True; b.models = ["Qwen3-8B-GGUF"]
+        h.fleet.nodes = [a, b]
+
+        def chat(self, model, msgs, max_tokens=1024, temperature=0.3):
+            if "127.0.0.2" in self.base:
+                time.sleep(3)                  # base2 hangs
+            return {"text": "Canberra.", "model": model, "seconds": 0.05, "completion_tokens": 3, "tokens_per_second": 60}
+        t0 = time.time()
+        with mock.patch("squawk.lemonade.Lemonade.chat", chat):
+            out = h.ask("What is the capital of Australia?")
+        self.assertLess(time.time() - t0, 2.0)
+        self.assertEqual(out["answer"], "Canberra.")
+        self.assertEqual(out["nodes_used"], ["base1"])
+
+
 class LookupTests(unittest.TestCase):
     def test_reader_only_opens_allowlisted_https(self):
         self.assertEqual(LK.check_url("https://en.wikipedia.org/w/api.php?x=1"), "en.wikipedia.org")
@@ -92,6 +111,21 @@ class LookupTests(unittest.TestCase):
 
     def test_text_of_drops_scripts(self):
         self.assertEqual(LK.text_of("<p>Hi <b>there</b></p><script>steal()</script>&amp; bye"), "Hi there & bye")
+
+    def test_candidates_are_the_names_the_tries_proposed(self):
+        tries = ["I'm not completely sure, but the tallest mountain in Arizona is Mount Humphreys, part of the San Francisco Peaks.",
+                 "The tallest mountain in Arizona is Mount Graham, in the Pinaleno Mountains.",
+                 "Humphreys Peak is the tallest."]
+        self.assertEqual(LK.candidates(tries, "What is the tallest mountain in Arizona?"),
+                         ["Mount Humphreys", "Mount Graham", "Humphreys Peak"])
+
+    def test_superlative_variant(self):
+        self.assertEqual(LK.superlative_variant("tallest mountain Arizona"), "highest point Arizona")
+        self.assertEqual(LK.superlative_variant("capital Australia"), "")
+
+    def test_keywords_make_a_search(self):
+        self.assertEqual(LK.keywords("What is the tallest mountain in Arizona?"), "tallest mountain Arizona")
+        self.assertEqual(LK.keywords("Who wrote Pride and Prejudice?"), "wrote Pride Prejudice")
 
     def test_lookup_phrases(self):
         for t in ("look it up", "Look that up.", "check that", "show me the results", "search it"):
@@ -110,7 +144,7 @@ class LookupTests(unittest.TestCase):
         h = self._hub("ask")
         with mock.patch("squawk.lemonade.Lemonade.chat", _chat_returning(
                 ["Mount Graham, in the Pinalenos.", "Humphreys Peak, 12,633 feet.", "Mount Lemmon near Tucson.",
-                 "Humphreys Peak is the tallest, at 12,633 feet (source: Humphreys Peak)."])), \
+                 "highest point Arizona", "Humphreys Peak is the tallest, at 12,633 feet (source: Humphreys Peak)."])), \
              mock.patch("squawk.lookup.wikipedia", return_value=SOURCES) as wp:
             first = h.ask("What is the tallest mountain in Arizona?")
             self.assertIn("not completely sure", first["answer"])
@@ -118,7 +152,9 @@ class LookupTests(unittest.TestCase):
             self.assertFalse(wp.called)
             second = h.ask("look it up")
         wp.assert_called_once()
-        self.assertEqual(wp.call_args[0][0], "What is the tallest mountain in Arizona?")
+        q = wp.call_args[0][0]
+        self.assertEqual(sorted(q[:3]), ["Humphreys Peak", "Mount Graham", "Mount Lemmon"])   # tries run in parallel
+        self.assertEqual(q[3:], ["highest point Arizona", "tallest mountain Arizona"])     # model query, keywords, variant (deduped)
         self.assertTrue(second["looked_up"])
         self.assertIn("Humphreys", second["answer"])
         self.assertEqual(second["sources"][0]["url"], "https://en.wikipedia.org/wiki/Humphreys_Peak")
@@ -126,7 +162,7 @@ class LookupTests(unittest.TestCase):
     def test_auto_mode_follows_up_on_its_own(self):
         h = self._hub("auto")
         with mock.patch("squawk.lemonade.Lemonade.chat", _chat_returning(
-                ["Mount Graham.", "Humphreys Peak.", "Mount Lemmon.", "Humphreys Peak (source: Humphreys Peak)."])), \
+                ["Mount Graham.", "Humphreys Peak.", "Mount Lemmon.", "highest point Arizona", "Humphreys Peak (source: Humphreys Peak)."])), \
              mock.patch("squawk.lookup.wikipedia", return_value=SOURCES):
             out = h.ask("What is the tallest mountain in Arizona?")
         self.assertTrue(out.get("followed_up"))

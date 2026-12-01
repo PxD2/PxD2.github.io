@@ -80,22 +80,71 @@ def text_of(markup: str) -> str:
     return re.sub(r"\s+", " ", html.unescape(markup)).strip()
 
 
-def wikipedia(question: str, n: int = 2, allow=DEFAULT_ALLOW, opener=None) -> list[dict]:
-    """Search Wikipedia and return up to n sources: {title, url, text} (plain text, first ~5000 chars)."""
-    q = re.sub(r"(?i)^(please\s+)?(look\s+(it|that)?\s*up|search( for)?|check)\s*:?\s*", "", question).strip() or question
+_QWORDS = set("a an the is are was were of in on at to and or for with by from as it its this that be been what which who "
+              "whom whose when where why how do does did can could would should please tell me look up search check".split())
+
+
+def keywords(question: str) -> str:
+    """'What is the tallest mountain in Arizona?' -> 'tallest mountain Arizona'"""
+    words = re.findall(r"[A-Za-z0-9][A-Za-z0-9'.-]*", question)
+    return " ".join(w for w in words if w.lower() not in _QWORDS) or question
+
+
+_NAME = re.compile(r"\b([A-Z][a-z0-9'.-]+(?:\s+(?:of|de|del|la|the|[A-Z][a-z0-9'.-]+))+)")
+
+
+def candidates(answers: list[str], question: str = "", k: int = 3) -> list[str]:
+    """Names the tries put forward ('Mount Humphreys', 'Mount Graham'): searching them lets the source decide."""
+    asked = set(w.lower() for w in re.findall(r"[A-Za-z]+", question))
+    out: list[str] = []
+    for a in answers:
+        for m in _NAME.findall(a):
+            words = [w for w in m.split() if w.lower() not in ("the", "i'm", "i")]
+            name = " ".join(words)
+            if len(words) >= 2 and not all(w.lower() in asked for w in words) and name not in out:
+                out.append(name)
+                break                      # the first new name in each answer is the one it is proposing
+    return out[:k]
+
+
+_SUPER = {"tallest": "highest", "biggest": "largest", "longest": "longest", "highest": "tallest"}
+
+
+def superlative_variant(q: str) -> str:
+    """'tallest mountain Arizona' -> 'highest point Arizona' style variant; encyclopedias word these differently."""
+    words = q.split()
+    for i, w in enumerate(words):
+        if w.lower() in ("tallest", "highest") and i + 1 < len(words) and words[i + 1].lower() in ("mountain", "peak", "point"):
+            return " ".join(words[:i] + ["highest", "point"] + words[i + 2:])
+        if w.lower() in _SUPER and _SUPER[w.lower()] != w.lower():
+            return " ".join(words[:i] + [_SUPER[w.lower()]] + words[i + 1:])
+    return ""
+
+
+def wikipedia(queries, n: int = 3, allow=DEFAULT_ALLOW, opener=None) -> list[dict]:
+    """Search Wikipedia with one or more queries and return up to n distinct sources: {title, url, text}."""
+    if isinstance(queries, str):
+        queries = [queries]
     api = "https://en.wikipedia.org/w/api.php?"
-    found = json.loads(fetch(api + urllib.parse.urlencode(
-        {"action": "query", "list": "search", "srsearch": q, "srlimit": n, "format": "json"}), allow, opener))
-    titles = [h["title"] for h in found.get("query", {}).get("search", [])][:n]
+    titles: list[str] = []
+    for q in queries:
+        q = re.sub(r"(?i)^(please\s+)?(look\s+(it|that)?\s*up|search( for)?|check)\s*:?\s*", "", q or "").strip()
+        if not q:
+            continue
+        found = json.loads(fetch(api + urllib.parse.urlencode(
+            {"action": "query", "list": "search", "srsearch": q, "srlimit": 2, "format": "json"}), allow, opener))
+        for h in found.get("query", {}).get("search", []):
+            if h["title"] not in titles:
+                titles.append(h["title"])
     out = []
-    for t in titles:
+    for t in titles[:n]:
         page = json.loads(fetch(api + urllib.parse.urlencode(
             {"action": "query", "prop": "extracts", "explaintext": 1, "redirects": 1, "titles": t, "format": "json"}),
             allow, opener))
         for p in page.get("query", {}).get("pages", {}).values():
             txt = (p.get("extract") or "").strip()
             if txt:
-                out.append({"title": p.get("title", t), "text": txt[:5000],
+                out.append({"title": p.get("title", t), "text": txt[:1500],
                             "url": "https://en.wikipedia.org/wiki/" + urllib.parse.quote(p.get("title", t).replace(" ", "_"))})
     return out
 

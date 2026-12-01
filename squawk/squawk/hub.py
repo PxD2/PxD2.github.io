@@ -24,7 +24,8 @@ from urllib.parse import parse_qs, urlparse
 from . import __version__
 from .lemonade import LemonadeError
 from .jobs import Agent, Jobs
-from concurrent.futures import ThreadPoolExecutor
+from concurrent.futures import FIRST_COMPLETED, ThreadPoolExecutor
+from concurrent.futures import wait as cf_wait
 
 from .nodes import Fleet, Node
 from . import lookup as LK
@@ -108,6 +109,7 @@ class Hub:
         self.lookup_mode = config.get("lookup", "ask")          # ask | auto | off
         self.lookup_allow = tuple(config.get("lookup_allow", LK.DEFAULT_ALLOW))
         self.last_question: dict[str, str] = {}                 # per client, for "look it up"
+        self.last_samples: dict[str, list[str]] = {}            # the tries behind the last answer, per client
         self.stand = None                                       # the Lemonade Stand listener (pooling)
 
     def _small_chat(self, msgs: list[dict]) -> str:
@@ -122,10 +124,11 @@ class Hub:
             return {**job, "node": "jobs", "model": "", "seconds": job.get("seconds") or 0, "tokens_per_second": 0}
         if self.lookup_mode != "off":
             if LK.ASK_FOR_LOOKUP.match(text) and self.last_question.get(client):
-                return self.look_up(self.last_question[client], tier, mode)
+                return self.look_up(self.last_question[client], tier, mode, self.last_samples.get(client, []))
             m = LK.LOOKUP_PREFIX.match(text)
             if m:
                 self.last_question[client] = m.group("q")
+                self.last_samples[client] = []
                 return self.look_up(m.group("q"), tier, mode)
         self.last_question[client] = text
         system = MODES.get(mode, MODES["assist"])
@@ -148,8 +151,18 @@ class Hub:
         # samples run at the same time, spread over every node that holds a model in this tier
         slots = self.fleet.spread(tier, votes) or [None] * votes
         samples = []
-        with ThreadPoolExecutor(max_workers=len(slots)) as ex:
-            for fut in [ex.submit(one, sl) for sl in slots]:
+        ex = ThreadPoolExecutor(max_workers=len(slots))
+        futs = [ex.submit(one, sl) for sl in slots]
+        # A slow or stuck machine must not hold the answer: once the first try is back, the rest get a grace
+        # period (3x the first try's time, at least `straggler_grace` seconds); late ones are dropped.
+        t_start, deadline = time.time(), None
+        pending = set(futs)
+        while pending:
+            wait_for = None if deadline is None else max(0.0, deadline - time.time())
+            done, pending = cf_wait(pending, timeout=wait_for, return_when=FIRST_COMPLETED)
+            if not done:
+                break
+            for fut in done:
                 try:
                     node, model, r = fut.result()
                 except LemonadeError:
@@ -157,14 +170,19 @@ class Hub:
                 self.stats.add(node.name, model, r)
                 if r["text"]:
                     samples.append((node, model, r))
+            if samples and deadline is None:
+                first = time.time() - t_start
+                deadline = time.time() + max(float(self.config.get("straggler_grace", 8)), 2 * first)
+        ex.shutdown(wait=False, cancel_futures=True)
         if not samples:
             raise LemonadeError("no answer came back")
+        self.last_samples[client] = [r["text"] for _, _, r in samples]
         text, agree = pick_consensus([r["text"] for _, _, r in samples], text)
         node, model, r = next(x for x in samples if x[2]["text"] == text)
         unsure = len(samples) > 1 and agree < 1.0
         if unsure and self.lookup_mode == "auto":   # follow up on its own: check a source instead of guessing
             try:
-                out = self.look_up(self.last_question.get(client, ""), tier, mode)
+                out = self.look_up(self.last_question.get(client, ""), tier, mode, self.last_samples.get(client, []))
                 out["followed_up"] = True
                 return out
             except (LK.LookupError_, OSError, LemonadeError):
@@ -178,11 +196,27 @@ class Hub:
                 "nodes_used": sorted({x[0].name for x in samples}),
                 "tokens_per_second": r["tokens_per_second"], "votes": len(samples), "agreement": round(agree, 2)}
 
-    def look_up(self, question: str, tier: str = "medium", mode: str = "assist") -> dict:
+    def look_up(self, question: str, tier: str = "medium", mode: str = "assist", tries: list[str] | None = None) -> dict:
         """Follow-up: read trusted sources in the sandbox reader and answer from them, naming them."""
         t0 = time.time()
+        queries = [LK.keywords(question)]
+        alt = LK.superlative_variant(queries[0])
+        if alt:
+            queries.append(alt)
+        try:   # let the model phrase an encyclopedia search too (it often knows the right article title)
+            _, _, qr = self.fleet.run("chat", lambda n, m: n.client.chat(m, [
+                {"role": "system", "content": "Reply with only a short Wikipedia search query (2 to 6 words) that would find "
+                                              "the article answering the question. No quotes, no punctuation."},
+                {"role": "user", "content": question + " /no_think"}], max_tokens=64, temperature=0), tier)   # same model: no swap
+            q2 = qr["text"].strip().splitlines()[0][:80] if qr["text"].strip() else ""
+            if q2 and q2.lower() != queries[0].lower():
+                queries.insert(0, q2)
+        except (LemonadeError, IndexError):
+            pass
+        queries = LK.candidates(tries or [], question) + queries     # check what the tries claimed, first
+        queries = list(dict.fromkeys(q for q in queries if q))
         try:
-            sources = LK.wikipedia(question, 2, self.lookup_allow)
+            sources = LK.wikipedia(queries, 5, self.lookup_allow)
         except (LK.LookupError_, OSError, ValueError) as e:
             return {"answer": "I couldn't reach a source to check that right now.", "node": "lookup", "model": "",
                     "seconds": round(time.time() - t0, 3), "tokens_per_second": 0, "sources": [], "error": str(e)[:200]}
@@ -190,13 +224,23 @@ class Hub:
             return {"answer": "I looked, but didn't find a source that answers that.", "node": "lookup", "model": "",
                     "seconds": round(time.time() - t0, 3), "tokens_per_second": 0, "sources": []}
         ctx = "\n\n".join(f"[{i + 1}] {s['title']}\n{s['text']}" for i, s in enumerate(sources))
-        system = (MODES.get(mode, MODES["assist"]) + " Answer only from the numbered sources below. If they don't "
-                  "answer the question, say so. Name the source you used by its title.\n\n" + ctx)
-        msgs = [{"role": "system", "content": system}, {"role": "user", "content": question}]
-        node, model, r = self.fleet.run("chat", lambda n, m: n.client.chat(m, msgs, max_tokens=1024, temperature=0.1), tier)
+        system = ("You check facts against sources. Answer the question in one or two short spoken sentences using ONLY "
+                  "the numbered sources below. Name the source you used by its title (say the title, not its number). If the sources do not clearly "
+                  "answer it, say: \"I couldn't confirm that from my sources.\" Never use outside knowledge and never "
+                  "guess.\n\n" + ctx)
+        def msgs_for(m):   # Qwen3 thinks before answering; for a source check it only needs to read, so skip it
+            return [{"role": "system", "content": system},
+                    {"role": "user", "content": question + (" /no_think" if "qwen3" in m.lower() else "")}]
+        try:   # sources are kept short (5 x 1,500 characters) so small context windows still fit
+            node, model, r = self.fleet.run("chat", lambda n, m: n.client.chat(m, msgs_for(m), max_tokens=1024, temperature=0.1), tier)
+        except LemonadeError as e:
+            return {"answer": "I found sources but couldn't read them through right now.", "node": "lookup", "model": "",
+                    "seconds": round(time.time() - t0, 3), "tokens_per_second": 0, "error": str(e)[:200],
+                    "sources": [{"title": s["title"], "url": s["url"]} for s in sources]}
         self.stats.add(node.name, model, r)
-        return {"answer": r["text"], "node": node.name, "model": model, "seconds": round(time.time() - t0, 3),
-                "tokens_per_second": r["tokens_per_second"], "looked_up": True,
+        return {"answer": r["text"] or "I couldn't confirm that from my sources.", "node": node.name, "model": model,
+                "seconds": round(time.time() - t0, 3),
+                "tokens_per_second": r["tokens_per_second"], "looked_up": True, "queries": queries,
                 "sources": [{"title": s["title"], "url": s["url"]} for s in sources]}
 
     def transcribe(self, wav: bytes) -> dict:

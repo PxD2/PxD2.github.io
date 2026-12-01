@@ -100,7 +100,7 @@ footer .wrap{display:flex;flex-wrap:wrap;gap:16px;align-items:center}footer img{
     <video controls preload="metadata" playsinline poster="squawk-demo-poster.jpg" style="width:100%;max-width:1100px;border-radius:14px;border:1px solid #e21d25;background:#000;display:block">
       <source src="squawk-demo.mp4" type="video/mp4">
     </video>
-    <p class="sub" style="margin-top:12px">Every voice in this video is Kokoro running on Lemonade on our own GPU. The answers are real Squawk answers, including one where the samples disagreed and Squawk said it wasn&rsquo;t sure. ASTRO COMS is shown with its sensitive cover on, so addresses stay hidden.</p>
+    <p class="sub" style="margin-top:12px">Every voice in this video is Kokoro running on Lemonade on our own GPU. The answers are real Squawk answers, including one where the samples disagreed and Squawk said it wasn&rsquo;t sure. (Later spot checks showed all three tries can share a mistake; the <a href="#stand">follow-up</a> shows the fix, look it up.) ASTRO COMS is shown with its sensitive cover on, so addresses stay hidden.</p>
   </section>
 
   <section id="stand">
@@ -108,10 +108,14 @@ footer .wrap{display:flex;flex-wrap:wrap;gap:16px;align-items:center}footer img{
     <h2>Pool your own machines in one minute</h2>
     <div class="steps">
       <div class="step"><b>1</b><h3>Open the stand</h3><p>Start Squawk on the machine you talk to. Its page shows a stand code like <code>K7QM-2RXT</code>.</p></div>
-      <div class="step"><b>2</b><h3>Join from each box</h3><p>On every PC, laptop or Pi with Lemonade: double-click <b>Join Lemonade Stand</b> and type the code. It appears in the fleet within seconds.</p></div>
+      <div class="step"><b>2</b><h3>Join from each box</h3><p>On every PC, laptop or Pi with Lemonade: double-click <strong>Join Lemonade Stand</strong> and type the code. It appears in the fleet within seconds.</p></div>
       <div class="step"><b>3</b><h3>Every GPU votes</h3><p>Each answer is sampled three times across the joined machines. Agree: it answers. Disagree: it says so and offers to look it up.</p></div>
     </div>
     <p class="sub">Safe by default: machines announce themselves on your local network only, every announcement is signed with the stand code and time-stamped, the hub uses the address it really came from, and only private addresses can join. The look-it-up reader opens only https pages on an allowlist (Wikipedia by default), sends no cookies and runs no scripts.</p>
+      <video controls preload="metadata" playsinline poster="lemonade-stand-followup-poster.jpg" style="width:100%;max-width:1100px;border-radius:14px;border:1px solid #e21d25;background:#000;display:block;margin-top:18px">
+      <source src="lemonade-stand-followup.mp4" type="video/mp4">
+    </video>
+    <p class="sub" style="margin-top:10px">Follow-up, 67 seconds: base2 joining base1 by itself, then a doubtful answer checked against Wikipedia. Real run on Nov 30, filmed by replaying that run&rsquo;s recorded answers and audio in a sandboxed browser at 1080p. The stand code is hidden.</p>
   </section>
 
   <section>
@@ -165,7 +169,7 @@ Answer out loud, or a whitelisted job on a Pi 5 / PC</div>
       <tr><td>Chat speed, Qwen3-4B-Instruct-2507 (Q4_K_M), RTX 5080</td><td><span class="status ok">122–169 tokens/s</span> generation, as reported by Lemonade across 6 requests</td></tr>
       <tr><td>Lemonade voice loop, warm: Whisper-Base → Qwen3-4B → kokoro-v1</td><td><span class="status ok">0.58–0.87 s</span> from spoken question to spoken answer (speech-to-text 28–50 ms, answer 72–93 ms, voice 0.45–0.75 s), 3 runs</td></tr>
       <tr><td>Spoken question through the Squawk hub (<code>/api/voice</code>)</td><td><span class="status ok">works</span> Squawk heard "What is the tallest mountain in Arizona?" exactly, answered at 123 tokens/s and spoke it back: 2.8 s total, most of it voicing a two-sentence answer</td></tr>
-      <tr><td>Accuracy through Squawk, 16 fact questions (Arizona&rsquo;s tallest peak asked 4 times), two runs</td><td><span class="status ok">15/16 and 14/16, zero confident wrong answers</span>. Each answer is a 3-sample vote on Qwen3-8B, split across base1 and base2; Squawk only answers flatly when all three agree, otherwise it says &ldquo;I&rsquo;m not completely sure&rdquo;. Every unanimous answer was right; all 3 misses (&ldquo;Mount Graham&rdquo;, &ldquo;Mount Lemmon&rdquo;) were flagged. Single samples from the same 8B got that question wrong about half the time. Warm voted answers with both GPUs: 2.0&ndash;2.8 s; under load 4&ndash;17 s</td></tr>
+      <tr><td>Accuracy through Squawk, 16 fact questions (Arizona&rsquo;s tallest peak asked 4 times), two runs</td><td><span class="status ok">15/16 and 14/16</span>, and in those two runs every miss was flagged &ldquo;not sure&rdquo; because the three tries disagreed. <b>But the vote can&rsquo;t catch a mistake all three tries share</b>: in later spot checks, three tries on the same 8B agreed on a wrong peak (&ldquo;Mount Hayden&rdquo;, &ldquo;Mount Union&rdquo;). That is why 0.2 adds <b>look it up</b>: Squawk checks Wikipedia in a locked-down reader and answers from the source (live result: &ldquo;Humphreys Peak. Source: Humphreys Peak.&rdquo;). Warm voted answers with both GPUs: 2.0&ndash;2.8 s; a slow machine is now dropped after a short grace period</td></tr>
       <tr><td>Typed question through Squawk (<code>/api/ask</code>)</td><td><span class="status ok">works</span> 0.22 s at 146 tokens/s on the small tier</td></tr>
       <tr><td>Tokens per watt-hour (<code>squawk.bench</code>)</td><td><span class="status wip">next</span> needs per-device power metering; the bench already computes it from your meter's watts</td></tr>
       <tr><td>AiPi Lite ESP32 handheld, push-to-talk</td><td><span class="status wip">in progress</span></td></tr>
@@ -190,7 +194,7 @@ Answer out loud, or a whitelisted job on a Pi 5 / PC</div>
  voice: Whisper + Kokoro      second chat node               128 GB unified memory
  medium tier: Qwen3-8B        takes overflow and failover    large tier + always-on NPU</div>
     <div class="grid" style="margin-top:18px">
-      <div class="card"><span class="tag">Correct first</span><h3>Right model for the job</h3><p>Voice and handheld questions go to the medium tier by default. Each answer is sampled three times and the one the samples agree on wins; when they disagree, Squawk says it isn&rsquo;t sure instead of guessing. In two 16-question runs that scored 15/16 and 14/16 with zero confident wrong answers: every miss was flagged. Squawk still sends quick, low-stakes jobs to small models.</p></div>
+      <div class="card"><span class="tag">Correct first</span><h3>Right model for the job</h3><p>Voice and handheld questions go to the medium tier by default. Each answer is sampled three times and the one the samples agree on wins; when they disagree, Squawk says it isn&rsquo;t sure instead of guessing. In two 16-question runs that scored 15/16 and 14/16, every miss was flagged. Shared mistakes can still slip through a vote, so you can always say &ldquo;look it up&rdquo; and Squawk checks a source. Squawk still sends quick, low-stakes jobs to small models.</p></div>
       <div class="card"><span class="tag">Every GPU works</span><h3>Two bases, one pool</h3><p>base2 runs Lemonade's portable Windows build, with no installer, and joins the fleet over the local network. If one base is busy or down, Squawk moves the job to the other.</p></div>
       <div class="card"><span class="tag">AMD next</span><h3>Why Strix Halo</h3><p>With 128 GB of unified memory it can run the large tier that neither 16 GB card can hold. Its NPU can keep Whisper and a small model always on at low power, which matters on solar.</p></div>
     </div>
