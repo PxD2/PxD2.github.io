@@ -289,18 +289,10 @@ Answer out loud, or a whitelisted job on a Pi 5 / PC</div>
           &darr; backed by
        AMD Developer Cloud   MI300X for the heaviest work      <span style="color:var(--mute)">next</span>
           &darr; later
-       Strix Halo laptops, Bizon AMD workstations and more AMD systems   <span style="color:var(--mute)">planned</span></div>
+       Strix Halo and more AMD systems   <span style="color:var(--mute)">planned</span></div>
     <p class="sub" style="margin-top:14px"><b>Who does what:</b> TinyLlama on the Pi decides where each request goes, Qwen3 on Lemonade answers and builds, and Claude is the refiner at the top: when a job is too big for the local models, it takes their draft, fixes it and turns it into large work packages (&ldquo;big droplets&rdquo;) that the local layers then carry out. The everyday work stays local and free; the cloud only refines.</p>
     <p class="sub">If a layer can't finish a job, it hands it to the layer behind it, and the answer comes back to R6's handheld. Every layer speaks the same OpenAI-compatible API that Lemonade serves, so adding the next AMD machine is a join code, not a rewrite.</p>
-    <h3 style="margin:30px 0 12px;font-size:22px">Where R6 goes next</h3>
-    <table>
-      <tr><th>Step</th><th>What it does</th><th>Status</th></tr>
-      <tr><td>Wake on voice</td><td>The AiPi stays awake on a few milliwatts and wires to the Pi 5's power-wake line: say &ldquo;R6&rdquo; and the handheld wakes the brain</td><td><span class="status wip">wiring next</span></td></tr>
-      <tr><td>Power saving</td><td>The Pi sleeps until it's needed; the handheld keeps watch, so the droid runs longer on solar and battery</td><td><span class="status wip">next</span></td></tr>
-      <tr><td>Senses</td><td>Sensors and the equipment a machine needs (power, temperature, motion, battery and charge-controller readings) reported by voice and on the sit rep</td><td><span class="status ok">started</span> solar charge controller reads over Bluetooth</td></tr>
-      <tr><td>Reasoning droids</td><td>More droids built the same way: each one a prompter and a set of spare cores, so the fleet reasons in parallel and lends idle compute as sandboxes</td><td><span class="status wip">planned</span></td></tr>
-      <tr><td>LoRa fleet</td><td>A second ESP32 with LoRa in each droid and drone, linking the PXD2 fleet over miles with no internet</td><td><span class="status wip">planned</span></td></tr>
-    </table>
+    <p class="sub" style="margin-top:18px">Next for R6: wake on voice from the handheld so his brain can sleep on solar, and more senses. Our longer roadmap is shared with AMD directly.</p>
   </section>
 
   <section id="compat">
@@ -353,7 +345,7 @@ Answer out loud, or a whitelisted job on a Pi 5 / PC</div>
       <tr><td>Handheld (AiPi Lite)</td><td>Voice handheld with a face and a paragraph answer screen, over USB or Wi-Fi; full backup and one-click restore before any flash</td><td><span class="status ok">released</span> Bluetooth link in test</td></tr>
       <tr><td>Phone link</td><td>Your phone as a Squawk screen and remote, same as the tablet, through the browser</td><td><span class="status wip">next</span> 0.3</td></tr>
       <tr><td>Home Edition (Pi 5)</td><td>A Raspberry Pi 5 as the always-on head of the house: health checks, solar and battery readings, jobs by voice, wakes the bigger machines</td><td><span class="status wip">next</span> 0.3</td></tr>
-      <tr><td>Droid Edition</td><td>Two ESP32s in a droid: one the voice and face, one the Pi's assistant with LoRa for range</td><td><span class="status wip">planned</span> 0.4</td></tr>
+      <tr><td>Droid Edition</td><td>Two ESP32s in a droid: one the voice and face, one the Pi's assistant</td><td><span class="status wip">planned</span> 0.4</td></tr>
     </table>
   </section>
 
