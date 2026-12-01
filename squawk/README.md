@@ -181,6 +181,30 @@ Runs the same prompts on every live node and model after a warm-up and writes `b
 and `bench.json`. Tokens per watt-hour uses the watts you read from your meter for each node. See
 [DEMO.md](DEMO.md) for the first real run and a demo video shot list.
 
+## Truth bench: how often is it wrong *and sure*?
+
+```
+python -m squawk.truthbench --out truth            # 40 public fact questions, about 10-15 minutes warm
+```
+
+A voice assistant is heard, not read, so a confident wrong answer is the worst thing it can do. The truth bench asks
+40 public fact questions in three modes on whatever machines your config or Stand lists: **single** (one try, what
+most local assistants do), **vote** (three tries spread over the pooled GPUs; any disagreement is said out loud) and
+**auto** (vote, then look it up in the sandboxed reader when the tries disagree). Each answer is scored right,
+flagged, couldn't-confirm, or **wrong and sure**, and `truth.md` leads with that last number. Every answer goes into
+`truth.json` so anyone can re-score it. The questions and accepted answers are in `squawk/truthbench.py`.
+
+### On AMD hardware in one command
+
+On an AMD Developer Cloud MI300X, a Strix Halo laptop or any Radeon/Instinct box running Lemonade on Linux:
+
+```
+bash amd-run.sh
+```
+
+It records the AMD hardware (amd-smi / rocm-smi), pulls the same models as the published runs, then runs the speed
+bench and the truth bench and leaves everything in one `results-<host>-<date>/` folder. Nothing is uploaded.
+
 ## Modes
 
 - **Assist**: short spoken answers.
@@ -212,7 +236,8 @@ python -m unittest -v
 ```
 
 The tests run a mock fleet (an edge node, a workstation and a GPU server) and check routing, failover, voice in
-both formats, the hub key, the energy math, the agent's safety rules, spoken confirmation and the Tag wire format.
+both formats, the hub key, the energy math, the agent's safety rules, spoken confirmation, the Tag wire format, Stand beacons, GPU telemetry, the
+look-it-up guards and the truth-bench scoring.
 
 See [ROADMAP.md](ROADMAP.md) for where Squawk is going.
 
