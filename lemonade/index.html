@@ -270,6 +270,20 @@ Answer out loud, or a whitelisted job on a Pi 5 / PC</div>
     <p class="sub" style="margin-top:14px">Every answer is saved to <code>truth.json</code> so anyone can re-score it, and the questions and accepted answers are in the source. On an AMD box, <code>bash amd-run.sh</code> records the hardware with amd-smi, then runs the speed bench and the truth bench into one folder. <span class="status wip">Results pending</span>: the studio run and the first AMD run (Developer Cloud MI300X) go in this table as soon as they finish, misses included.</p>
   </section>
 
+  <section id="suga">
+    <div class="eyebrow">Suga · the proving step</div>
+    <h2>Suga proves the work before it&rsquo;s served</h2>
+    <p class="sub">The Lemonade Stand pools the machines and Pitcher pours each job where it fits. <b>Suga</b> is PXD2&rsquo;s name for what happens before an answer reaches you: the checks that decide whether it is good enough to say out loud. Today Suga is four things, all inside Pitcher and all running locally:</p>
+    <table>
+      <tr><th>Check</th><th>What it does</th></tr>
+      <tr><td>The vote</td><td>The same question is asked more than once across the pooled machines; an answer is only said plainly when the tries agree</td></tr>
+      <tr><td>The flag</td><td>If the tries disagree, the answer starts with &ldquo;I&rsquo;m not completely sure&rdquo; instead of sounding certain</td></tr>
+      <tr><td>The source</td><td>&ldquo;Look it up&rdquo; reads a source in a sandboxed reader and answers from it, naming the source</td></tr>
+      <tr><td>The score</td><td>The truth bench above counts every wrong-and-sure answer, and 103 tests run before a release goes out</td></tr>
+    </table>
+    <p class="sub" style="margin-top:14px">Where Suga goes next: the same proving step for work, not only answers, so code, plans and pages from the offline workshop are run in a sandbox and checked before they are handed back.</p>
+  </section>
+
   <section id="fleet">
     <div class="eyebrow">How it fits together</div>
     <h2>We pool compute, not cards: one studio, worked from anywhere</h2>
@@ -372,6 +386,15 @@ Answer out loud, or a whitelisted job on a Pi 5 / PC</div>
       <tr><td>Gets better on its own</td><td>&mdash;</td><td>A local model on the GPU proposes firmware fixes while the CPU compiles the last one; only fixes that build are kept, a person approves</td></tr>
       <tr><td>Anyone can set it up</td><td>Terminal steps</td><td>Double-click on Windows and macOS, one-click on Linux and Pi, in-browser handheld flasher, MIT license, 103 tests</td></tr>
     </table>
+    <h3 style="margin-top:26px">Measured on base1, December 1, 2026</h3>
+    <p class="sub">Same prompt, 160-token answers, llama.cpp as shipped by Lemonade, repeated runs. The Ryzen row is CPU only, with the graphics card left out of the run. The PXD2 pool has no AMD GPU yet: its GPUs are NVIDIA, and its AMD silicon is the Ryzen.</p>
+    <table>
+      <tr><th>Hardware</th><th>Qwen3-4B (Q4_K_M)</th><th>Qwen3-8B (Q4_1)</th></tr>
+      <tr><td>AMD Ryzen 9850X3D, CPU only, 8 threads</td><td>about 20 tokens/s (20.0, 19.5)</td><td>about 10.5 tokens/s (10.6, 10.5)</td></tr>
+      <tr><td>NVIDIA RTX 5080 (same machine)</td><td>about 229 tokens/s (227.7, 228.9, 229.1)</td><td>about 148 tokens/s (143.7, 150.3, 151.2)</td></tr>
+    </table>
+    <p class="sub" style="margin-top:14px">What that means for a voice assistant: a typical spoken answer is about 40 tokens, so the Ryzen alone answers in roughly 2 seconds on the 4B model and 4 seconds on the 8B, with no GPU at all. base2 (Intel 270K, RTX 5060 Ti) is measured next.</p>
+    <p class="sub">Where the route stands today: the handheld talks to Pitcher&rsquo;s hub on base1, which runs Lemonade. Putting the Pi 5&rsquo;s hub in front, with base1 and base2 behind it, is the next step.</p>
   </section>
 
   <section id="why">
