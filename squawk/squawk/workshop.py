@@ -15,11 +15,11 @@ AI through the relay, so that AI starts from the draft instead of from nothing.
 
 Config (Squawk config or local.json):
     "workshop": {
-      "benches":  [{"name": "base1", "url": "http://127.0.0.1:13305/api/v1", "kind": "lemonade", "local_gpu": true},
-                   {"name": "base1-ollama", "url": "http://127.0.0.1:11434", "kind": "ollama", "local_gpu": true}],
-      "profiles": {"code":  [["base1-ollama", "qwen2.5-coder:latest"], ["base1", "Qwen3-8B-GGUF"]],
-                   "write": [["base1-ollama", "qwen2.5:14b"], ["base1", "Qwen3-8B-GGUF"]],
-                   "deep":  [["base1-ollama", "gpt-oss:20b"], ["base1", "Qwen3-8B-GGUF"]]},
+      "benches":  [{"name": "this-pc", "url": "http://127.0.0.1:13305/api/v1", "kind": "lemonade", "local_gpu": true},
+                   {"name": "this-pc-ollama", "url": "http://127.0.0.1:11434", "kind": "ollama", "local_gpu": true}],
+      "profiles": {"code":  [["this-pc-ollama", "qwen2.5-coder:latest"], ["this-pc", "Qwen3-8B-GGUF"]],
+                   "write": [["this-pc-ollama", "qwen2.5:14b"], ["this-pc", "Qwen3-8B-GGUF"]],
+                   "deep":  [["this-pc-ollama", "gpt-oss:20b"], ["this-pc", "Qwen3-8B-GGUF"]]},
       "cue_dir":  "C:/vault/Brain",          "out_dir": "C:/vault/Workshop",
       "projects": {"Web": {"aliases": ["web site", "website"]}}
     }

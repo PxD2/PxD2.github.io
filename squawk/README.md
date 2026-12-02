@@ -40,7 +40,7 @@ at login). Or from a terminal in the folder:
    python -m squawk
    ```
 
-3. Open `http://localhost:8650` and hold **SQUAWK** (or the space bar) to talk.
+3. Open `http://localhost:8650` and hold **TALK** (or the space bar) to talk.
 
 The first run writes a starter config to `~/.squawk.json`. Add your Lemonade machines there, or use
 **Add node** in the page, or let Pitcher look for them:

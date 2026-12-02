@@ -13,7 +13,7 @@ A checklist for the first run on real hardware, and a shot list for a three-minu
 ## 2. The hub
 - Windows: double-click **Start Pitcher.bat**. macOS: **Start Pitcher.command**. Linux or Pi: double-click **install-pitcher.pxd2** once, then open Pitcher from the app menu.
 - The page opens at `http://localhost:8650`. The Fleet panel should show your Lemonade machine in green.
-- Hold **SQUAWK** and ask "what is a solar charge controller?" You should hear the answer.
+- Hold **TALK** and ask "what is a solar charge controller?" You should hear the answer.
 
 ## 3. A Pi 5 as a job runner
 1. Copy the Pitcher folder to the Pi. Make `~/.squawk-jobs.json` with a long random `key` and two jobs, one safe
@@ -37,7 +37,7 @@ Publish `bench.md` with the video and in the Lemonade challenge entry.
 ## Video shot list (about three minutes)
 1. **0:00 The problem** (15 s). One sentence: local AI is one box on one desk; this shop runs on solar with no internet.
 2. **0:15 The fleet** (20 s). The Pitcher page: fleet panel with machines in green, power panel.
-3. **0:35 Voice on the desk** (30 s). Hold SQUAWK, ask a question, hear the answer. Show which machine answered.
+3. **0:35 Voice on the desk** (30 s). Hold TALK, ask a question, hear the answer. Show which machine answered.
 4. **1:05 The handheld** (30 s). The AiPi Lite: ask a question across the room, hear it answer.
 5. **1:35 Jobs** (30 s). "Run the backup on pi5", then the confirm flow on a risky job.
 6. **2:05 Failover** (20 s). Unplug or stop one machine; ask again; another machine answers.
