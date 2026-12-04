@@ -15,18 +15,18 @@ jobs:
       - uses: actions/setup-python@v5
         with: { python-version: "3.12" }
       - name: Unzip the public release into an empty folder
-        run: mkdir /tmp/clean && cd /tmp/clean && unzip -q "$GITHUB_WORKSPACE/squawk/pitcher-0.2.2.zip" && ls pitcher-0.2.1
+        run: mkdir /tmp/clean && cd /tmp/clean && unzip -q "$GITHUB_WORKSPACE/squawk/pitcher-0.2.2.zip" && ls pitcher-0.2.2
       - name: Test My Stand.command is runnable
-        run: cd /tmp/clean/pitcher-0.2.1 && test -x "Test My Stand.command" && sh -n "Test My Stand.command" && sh -n "Start Pitcher.command" && sh -n "Join Lemonade Stand.command"
+        run: cd /tmp/clean/pitcher-0.2.2 && test -x "Test My Stand.command" && sh -n "Test My Stand.command" && sh -n "Start Pitcher.command" && sh -n "Join Lemonade Stand.command"
       - name: All tests
-        run: cd /tmp/clean/pitcher-0.2.1 && python -m unittest discover -s tests -t . -v 2>&1 | tail -20
+        run: cd /tmp/clean/pitcher-0.2.2 && python -m unittest discover -s tests -t . -v 2>&1 | tail -20
       - name: Suga stand check (no Lemonade on this machine, so lemonade FAIL and 3 SKIPs are expected)
-        run: cd /tmp/clean/pitcher-0.2.1 && printf '\n' | sh "Test My Stand.command" ; ls ~/"Pitcher Reports"
+        run: cd /tmp/clean/pitcher-0.2.2 && printf '\n' | sh "Test My Stand.command" ; ls ~/"Pitcher Reports"
       - name: Report verifies
-        run: cd /tmp/clean/pitcher-0.2.1 && for f in ~/"Pitcher Reports"/*.json; do python -m squawk.suga verify "$f"; done
+        run: cd /tmp/clean/pitcher-0.2.2 && for f in ~/"Pitcher Reports"/*.json; do python -m squawk.suga verify "$f"; done
       - name: Hub starts and serves its page
         run: |
-          cd /tmp/clean/pitcher-0.2.1
+          cd /tmp/clean/pitcher-0.2.2
           python -m squawk --config /tmp/sq.json --port 8650 > /tmp/hub.log 2>&1 &
           for i in $(seq 1 20); do curl -sf http://127.0.0.1:8650/ > /tmp/page.html && break; sleep 1; done
           grep -qi pitcher /tmp/page.html && echo "hub page OK"; tail -5 /tmp/hub.log
