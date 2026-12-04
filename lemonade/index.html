@@ -326,7 +326,7 @@ Answer out loud, or a whitelisted job on a Pi 5 / PC</div>
       <tr><td>base1 vs base2, head to head: the same run on base2 (Intel 270K, RTX 5060 Ti), then both machines voting together in one stand</td><td><span class="status ok">measured Dec 3</span> base2 joined by code and both GPUs voted; numbers in <a href="#measure">How it measures up</a></td></tr>
       <tr><td>Power on the bench: a plug-in watt meter on the Pi 5, the handheld, base1 and base2, idle and answering</td><td><span class="status wip">next test</span> published as watts, energy per spoken answer and tokens per watt</td></tr>
       <tr><td>Pi-first route: the handheld always talks to R6&rsquo;s Pi 5, which answers alone and hands work up to base1 and base2 when they are on</td><td><span class="status wip">partly done</span> the handheld now reaches the hub over Bluetooth through the Pi when no cable is plugged in; the Pi answering on its own is next</td></tr>
-      <tr><td>Pi pull queue and one model split across both machines</td><td><span class="status ok">measured Dec 3&ndash;4</span> numbers in <a href="#measure">How it measures up</a></td></tr>
+      <tr><td>Pi pull queue, one model split across both machines, five-minute three-tier runs with synced clocks</td><td><span class="status ok">measured Dec 3&ndash;4</span> numbers in <a href="#measure">How it measures up</a></td></tr>
       <tr><td>Truth bench on the studio stand</td><td><span class="status wip">next</span> kit is in the release</td></tr>
       <tr><td>AMD Developer Cloud MI300X: speed and truth, one command</td><td><span class="status wip">next</span> <code>amd-run.sh</code> is ready</td></tr>
       <tr><td>Strix Halo: large tier on the GPU, Whisper and the small tier on the NPU, in the same stand</td><td><span class="status wip">planned</span> the laptop we&rsquo;re entering for</td></tr>
@@ -431,7 +431,19 @@ Answer out loud, or a whitelisted job on a Pi 5 / PC</div>
       <tr><td>Both GPUs pulling from the Pi</td><td>223</td></tr>
       <tr><td>Both GPUs plus both CPUs and system RAM pulling</td><td>206</td></tr>
     </table>
-    <p class="sub" style="margin-top:14px">Routing through the Pi cost nothing against the best direct split (219), and the CPUs again slowed the GPUs that feed from the same machine. The same queue also scheduled a long non-LLM batch job on December 4: three tiers (RTX 5080, RTX 5060 Ti, eight CPU cores on base2) ran for five minutes at about 1.1 billion work items per second (315 billion in all), every result checked and logged. The lesson that carried over: biggest handful to the fastest card, and keep the fast machine&rsquo;s own CPU free to feed it.</p>
+    <p class="sub" style="margin-top:14px">Routing through the Pi cost nothing against the best direct split (219), and the CPUs again slowed the GPUs that feed from the same machine. The same queue also scheduled a long non-LLM batch job on December 3&ndash;4, logged event by event. Three tiers pulled from the Pi: the RTX 5080, the RTX 5060 Ti and eight CPU workers on base2.</p>
+    <table>
+      <tr><th>Five-minute run</th><th>Work items</th><th>Seconds</th><th>Items per second</th><th>Failed</th></tr>
+      <tr><td>First run (base2&rsquo;s clock 57 s behind, corrected in the record)</td><td>315.2 billion</td><td>288.9</td><td>1.09 billion</td><td>0</td></tr>
+      <tr><td>Repeat with all clocks synced</td><td>320.0 billion</td><td>291.9</td><td>1.10 billion</td><td>0</td></tr>
+    </table>
+    <table style="margin-top:12px">
+      <tr><th>Tier (synced run)</th><th>Share of the work</th><th>Speed while busy</th></tr>
+      <tr><td>RTX 5080 (base1)</td><td>65.7%</td><td>724 million/s</td></tr>
+      <tr><td>RTX 5060 Ti (base2)</td><td>30.0%</td><td>332 million/s</td></tr>
+      <tr><td>Intel 270K, 8 CPU workers (base2)</td><td>4.4%</td><td>48 million/s</td></tr>
+    </table>
+    <p class="sub" style="margin-top:14px">The two runs agree within half a percent. Every handout and every result is written to a log on the Pi and stamped on the Pi&rsquo;s clock: each worker measures its offset to the Pi when it starts, so the record lines up across machines even when a clock drifts. All stand-downs came in the last two seconds, so no tier held up the finish. The lesson that carried over from the LLM runs: biggest handful to the fastest card, and keep the fast machine&rsquo;s own CPU free to feed it.</p>
     <h3 style="margin-top:26px">One model across both machines</h3>
     <p class="sub">Splitting one model&rsquo;s layers across both machines over Wi-Fi, with llama.cpp&rsquo;s RPC backend (the engine Lemonade ships). Qwen2.5-14B, generation speed.</p>
     <table>
