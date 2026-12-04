@@ -323,7 +323,7 @@ Answer out loud, or a whitelisted job on a Pi 5 / PC</div>
       <tr><td>Workshop: the handheld hands real work (code, plans, pages) to the offline models, GPU-only, and saves it to your notes; it routes itself (answer, job, workshop, schedule, look-up) in one model call; sit rep page; spoken schedules; working spinner on the handheld</td><td><span class="status ok">released</span> answers in 0.2-0.5 s warm on a desktop GPU</td></tr>
       <tr><td>Two-GPU studio stand (base1 + base2)</td><td><span class="status ok">ran live</span> base2 joined by code, both GPUs voted</td></tr>
       <tr><td>base1 speed, same prompt on both chips: Ryzen 9850X3D CPU only, and RTX 5080</td><td><span class="status ok">measured Dec 1</span> numbers in <a href="#measure">How it measures up</a></td></tr>
-      <tr><td>base1 vs base2, head to head: the same run on base2 (Intel 270K, RTX 5060 Ti), then both machines voting together in one stand</td><td><span class="status wip">next test</span> results go in the same table, slower rows included</td></tr>
+      <tr><td>base1 vs base2, head to head: the same run on base2 (Intel 270K, RTX 5060 Ti), then both machines voting together in one stand</td><td><span class="status ok">measured Dec 3</span> base2 joined by code and both GPUs voted; numbers in <a href="#measure">How it measures up</a></td></tr>
       <tr><td>Power on the bench: a plug-in watt meter on the Pi 5, the handheld, base1 and base2, idle and answering</td><td><span class="status wip">next test</span> published as watts, energy per spoken answer and tokens per watt</td></tr>
       <tr><td>Pi-first route: the handheld always talks to R6&rsquo;s Pi 5, which answers alone and hands work up to base1 and base2 when they are on</td><td><span class="status wip">next</span> today the handheld trains against base1 directly</td></tr>
       <tr><td>Truth bench on the studio stand</td><td><span class="status wip">next</span> kit is in the release</td></tr>
@@ -400,14 +400,15 @@ Answer out loud, or a whitelisted job on a Pi 5 / PC</div>
       <tr><td>Gets better on its own</td><td>&mdash;</td><td>A local model on the GPU proposes firmware fixes while the CPU compiles the last one; only fixes that build are kept, a person approves</td></tr>
       <tr><td>Anyone can set it up</td><td>Terminal steps</td><td>Double-click on Windows and macOS, one-click on Linux and Pi, in-browser handheld flasher, MIT license, 103 tests</td></tr>
     </table>
-    <h3 style="margin-top:26px">Measured on base1, December 1, 2026</h3>
+    <h3 style="margin-top:26px">Measured on our own machines, December 1 and 3, 2026</h3>
     <p class="sub">Same prompt, 160-token answers, llama.cpp as shipped by Lemonade, repeated runs. The Ryzen row is CPU only, with the graphics card left out of the run. The PXD2 pool has no AMD GPU yet: its GPUs are NVIDIA, and its AMD silicon is the Ryzen.</p>
     <table>
       <tr><th>Hardware</th><th>Qwen3-4B (Q4_K_M)</th><th>Qwen3-8B (Q4_1)</th></tr>
       <tr><td>AMD Ryzen 9850X3D, CPU only, 8 threads</td><td>about 20 tokens/s (20.0, 19.5)</td><td>about 10.5 tokens/s (10.6, 10.5)</td></tr>
       <tr><td>NVIDIA RTX 5080 (same machine)</td><td>about 229 tokens/s (227.7, 228.9, 229.1)</td><td>about 148 tokens/s (143.7, 150.3, 151.2)</td></tr>
+      <tr><td>base2: NVIDIA RTX 5060 Ti, Intel 270K (measured Dec 3)</td><td>about 91 tokens/s (92.5, 84.6, 97.0)</td><td>about 77 tokens/s (76.1, 76.8, 76.7)</td></tr>
     </table>
-    <p class="sub" style="margin-top:14px">What that means for a voice assistant: a typical spoken answer is about 40 tokens, so the Ryzen alone answers in roughly 2 seconds on the 4B model and 4 seconds on the 8B, with no GPU at all. base2 (Intel 270K, RTX 5060 Ti) is measured next.</p>
+    <p class="sub" style="margin-top:14px">What that means for a voice assistant: a typical spoken answer is about 40 tokens, so the Ryzen alone answers in roughly 2 seconds on the 4B model and 4 seconds on the 8B, with no GPU at all. base2 was measured through its own Lemonade server over the network, the way the stand uses it. With both machines in one stand, a voted answer (one try on each GPU, both agreeing) came back in about 4 to 5 seconds.</p>
     <p class="sub">Where the route stands today: the handheld talks to Pitcher&rsquo;s hub on base1, which runs Lemonade. Putting the Pi 5&rsquo;s hub in front, with base1 and base2 behind it, is the next step.</p>
   </section>
 
