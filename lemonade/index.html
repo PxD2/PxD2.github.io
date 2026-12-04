@@ -168,12 +168,12 @@ footer .wrap{display:flex;flex-wrap:wrap;gap:16px;align-items:center}footer img{
     <h2>What PXD2 proved, and what it is for</h2>
     <p class="sub">Every result below was measured on our own machines, and every answer was checked exactly. The details and tables are further down this page.</p>
     <div class="grid">
-      <div class="card"><span class="tag">1 &middot; AI on the cards you own</span><h3>Beats binary on ternary AI weights</h3><p>Super Stack-12 stores each weight of a 1.58-bit model in 1.59 bits instead of 2. On an RTX 5080 a billion-weight layer ran <b>1.18&ndash;1.22&times; faster than binary</b>, with every answer exact. <b>For:</b> bigger models on the cards people already own, answering faster.</p></div>
+      <div class="card"><span class="tag">1 &middot; AI on the cards you own</span><h3>Beats binary on ternary AI weights</h3><p>Super Stack-12 stores each weight of a 1.58-bit model in 1.59 bits instead of 2. On an RTX 5080 a billion-weight layer ran <b>1.18&ndash;1.22&times; faster than binary</b>, and the <b>whole real model</b> (Microsoft&rsquo;s BitNet b1.58 2B, all 210 ternary layers) ran <b>1.14&times; faster per token</b>, every answer exact. <b>For:</b> bigger models on the cards people already own, answering faster.</p></div>
       <div class="card"><span class="tag">2 &middot; Off-grid radio</span><h3>More message per second of air</h3><p>On radio links, Super Stack-12 cut ternary messages by <b>21%</b> and mixed droid status by <b>11%</b>, where bases 2, 3, 4, 6 and 12 all meet. Over the air on DigiLoRa every message arrived exact with <b>25% less air time</b>. <b>For:</b> droids, drones and mesh nodes far from the grid.</p></div>
       <div class="card"><span class="tag">3 &middot; One stronger machine</span><h3>Idle PCs, pooled</h3><p>The Lemonade Stand&rsquo;s pull rule made two mismatched home PCs <b>35% faster</b> than the best one alone, where an even split made them 29% slower. <b>For:</b> more AI from hardware you already have, with no cloud bill.</p></div>
       <div class="card"><span class="tag">4 &middot; Day-one models</span><h3>Lamb loads what wouldn&rsquo;t</h3><p>Lamb made <b>Qwen3.6 27B</b> and <b>gpt-oss 20B</b> run in llama.cpp, the engine inside Lemonade, by rewriting only the file&rsquo;s index, in seconds. <b>For:</b> new models usable on AMD&rsquo;s Lemonade the day they ship.</p></div>
       <div class="card"><span class="tag">5 &middot; One system</span><h3>A studio you can copy</h3><p><b>R6-LIT</b> is the spoken front end and scheduler for every PXD2 system, on Lemonade first with Ollama as backup. Pitcher and Suga are the free kit, with a one-click test that proves your own stand works. <b>For:</b> a full off-grid AI studio, built by one person in Concho, Arizona.</p></div>
-      <div class="card"><span class="tag">Why it holds up</span><h3>Measured, exact, posted</h3><p>We publish where binary still wins too, on plain numbers. That is why the wins are worth believing. Super Stack-12 and Lamb are PXD2&rsquo;s own; the results are public. <b>Next:</b> a whole 1.58-bit model on Lemonade with Super Stack-12 inside.</p></div>
+      <div class="card"><span class="tag">Why it holds up</span><h3>Measured, exact, posted</h3><p>We publish where binary still wins too, on plain numbers. That is why the wins are worth believing. Super Stack-12 and Lamb are PXD2&rsquo;s own; the results are public. <b>Next:</b> our kernel inside Lemonade&rsquo;s own engine, so a 1.58-bit model chats faster end to end.</p></div>
     </div>
   </section>
 
@@ -359,7 +359,8 @@ Answer out loud, or a whitelisted job on a Pi 5 / PC</div>
       <tr><td>DigiLoRa: LoRa-style broadcast over Bluetooth, base1 to R6</td><td><span class="status ok">ran Dec 4</span> 8 of 8 messages exact, &minus;25% air time on trits</td></tr>
       <tr><td>R6-LIT as the spoken front end and scheduler for every PXD2 system</td><td><span class="status ok">set Dec 4</span> voice off until switched on in ASTRO COMS</td></tr>
       <tr><td>Real LoRa radio test (needs a second board)</td><td><span class="status wip">next</span></td></tr>
-      <tr><td>The ternary kernel inside a real 1.58-bit model in Lemonade</td><td><span class="status wip">next</span></td></tr>
+      <tr><td>Whole BitNet b1.58 2B model through our ternary kernels, RTX 5080</td><td><span class="status ok">measured Dec 4</span> tren 5/byte 1.14&times; binary per token, all 210 layers exact</td></tr>
+      <tr><td>Our kernel inside Lemonade&rsquo;s engine, end-to-end chat speed on a 1.58-bit model</td><td><span class="status wip">next</span></td></tr>
       <tr><td>Pitcher listed as a Lemonade app</td><td><span class="status wip">next</span></td></tr>
     </table>
     <p class="sub" style="margin-top:14px"><b>Where we want to go with AMD.</b> Today the only AMD silicon in the pool is the Ryzen 9850X3D, and it already carries a spoken answer in about two seconds with no GPU. We want the next machines in the stand to be AMD AI hardware: a Strix Halo, so the GPU and NPU share one chip that can run from solar, then Radeon GPUs and AMD Developer Cloud behind it, so the same Lemonade Stand can be measured on Ryzen, Ryzen AI, Radeon and Instinct side by side. Each one gets the same tests as base1 and base2 above, published with the method.</p>
@@ -486,6 +487,16 @@ Answer out loud, or a whitelisted job on a Pi 5 / PC</div>
       <tr><td>Super Stack-12, 39 per 62 bits</td><td>1.59</td><td>203 MB</td><td><b>0.254 ms</b></td><td><b>1.18&times; faster</b></td></tr>
     </table>
     <p class="sub" style="margin-top:14px">Two runs, same numbers within 1%. Tren 5 per byte runs at its own memory limit, so the 20% fewer bytes became 18% less time. The earlier rounds are the honest part: decoding weights with ordinary float math made both formats limited by arithmetic, and binary still won or tied. The lookup-table idea is also used in Microsoft&rsquo;s T-MAC and the 5-per-byte layout in llama.cpp&rsquo;s TQ1_0; what we add is Super Stack-12 for the wire and these measured, exact kernels on a consumer card. Next: the same kernel inside a real 1.58-bit model in Lemonade.</p>
+
+    <h3 style="margin-top:26px">A whole real 1.58-bit model, not just one layer</h3>
+    <p class="sub">Then we ran a real model: Microsoft&rsquo;s <b>BitNet b1.58 2B</b>, every one of its 210 ternary layers straight from the published weights, one token at a time as the GPU would run it (all layers back to back), with 8-bit inputs as the model uses. Every layer&rsquo;s answer matched exactly in every format.</p>
+    <table>
+      <tr><th>Format</th><th>Model weights</th><th>Ternary math per token</th><th>vs binary</th></tr>
+      <tr><td>Binary 2-bit</td><td>521 MB</td><td>0.771&ndash;0.792 ms</td><td>&mdash;</td></tr>
+      <tr><td>Tren 5 per byte</td><td>417 MB</td><td><b>0.675&ndash;0.697 ms</b></td><td><b>1.14&times; faster</b></td></tr>
+      <tr><td>Super Stack-12</td><td>417 MB</td><td>0.824&ndash;0.827 ms</td><td>0.94&ndash;0.96&times;</td></tr>
+    </table>
+    <p class="sub" style="margin-top:14px">A real 2B model has short rows (2,560 weights wide against 24,960 in the big test), so each step is small and the fixed cost of every GPU step matters. Getting there took the same tuning for every format: layers that share an input run as one (q, k and v; gate and up), and fewer rows per GPU worker. Tuned, tren 5-per-byte is 1.14&times; binary on the whole model. Super Stack-12 packs one weight tighter but takes more work to unpack on short rows, so the PXD2 way is: <b>store and send in Super Stack-12, compute in tren 5-per-byte</b>. Both are 20% smaller than binary. Not counted, and the same for every format: attention, norms, embeddings and the output layer.</p>
 
     <h3 style="margin-top:26px">Pooling, the same rule everywhere</h3>
     <p class="sub">Each machine pulls the next job when it is free, and a slow machine stands down when the fast one would empty the queue first. The Pitcher pool check (Qwen3-4B, eight jobs) and our own Lemonade Stand MCP, which hands work to every machine from one place, agree:</p>
