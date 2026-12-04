@@ -412,6 +412,17 @@ Answer out loud, or a whitelisted job on a Pi 5 / PC</div>
     </table>
     <p class="sub" style="margin-top:14px">That is +30% on each card. The split between the two machines held at 68 / 32 in every run, which is what their speeds predict. Our first, isolated test of groups of 12 promised far more; the real pipeline came out slower until we rewrote the packer, so these are the numbers from the full run, not the small test.</p>
 
+    <h3 style="margin-top:26px">Against binary alone: binary still wins</h3>
+    <p class="sub">The fair question is whether base 3 beats plain binary on the same data. We ran all four on the same 16 million events, on one RTX 5080, three times each, every one checked back exactly:</p>
+    <table>
+      <tr><th>Format</th><th>Bytes per event</th><th>Pack + unpack (M events/s)</th></tr>
+      <tr><td>Binary, plain (4-byte id + 1-byte slot)</td><td>5.00</td><td><b>14,881&ndash;15,901</b></td></tr>
+      <tr><td>Binary, tight (34 bits per event)</td><td><b>4.25</b></td><td>1,010&ndash;1,017</td></tr>
+      <tr><td>Tren, groups of 12</td><td>4.69 (4.81 with its length map)</td><td>981&ndash;996</td></tr>
+      <tr><td>Tren, groups of 6</td><td>5.77</td><td>742&ndash;747</td></tr>
+    </table>
+    <p class="sub" style="margin-top:14px">Plain binary is about 16 times faster, because there is almost nothing to pack. Tight 34-bit binary is 12% smaller than groups of 12 and about as fast. So groups of 12 is a real gain over our own groups of 6, not over binary. Tren earns its place where the data is already base 3, like the ternary weights in some models, not as a general way to store numbers. We would rather post this than a number that only looks good.</p>
+
     <h3 style="margin-top:26px">Pooling, the same rule everywhere</h3>
     <p class="sub">Each machine pulls the next job when it is free, and a slow machine stands down when the fast one would empty the queue first. The Pitcher pool check (Qwen3-4B, eight jobs) and our own Lemonade Stand MCP, which hands work to every machine from one place, agree:</p>
     <table>
@@ -508,7 +519,7 @@ Answer out loud, or a whitelisted job on a Pi 5 / PC</div>
       <tr><td>0.2.2, run 2</td><td>219</td><td>293</td><td>+33.7%</td><td>6 / 2</td></tr>
       <tr><td>0.2.2, run 3</td><td>217</td><td>299</td><td>+37.8%</td><td>6 / 2</td></tr>
     </table>
-    <p class="sub">macOS, December 4: we have no Mac, so every change to Pitcher now runs on GitHub&rsquo;s own Mac test machines, one Apple silicon (M1) and one Intel. Each unzips the current public file into an empty folder, runs Test My Stand from its .command file, checks the sealed report, and starts the hub. Both passed: all tests run, 9 skipped (handheld audio needs the Opus library), report valid, hub page served. Lemonade itself was not running on those machines, so Pitcher&rsquo;s speed and Suga vote are not yet measured on a Mac. If you have one, Test My Stand is the report we need.</p>
+    <p class="sub"><b>We have no Mac, and we are looking for a Mac tester.</b> Pitcher is built to run on macOS, and every change already passes on GitHub&rsquo;s own Mac test machines, one Apple silicon (M1) and one Intel: each unzips the public file into an empty folder, runs Test My Stand from its .command file, checks the sealed report and starts the hub. What those machines can&rsquo;t do is run Lemonade with a real model, so on a Mac we have not yet measured speed, the pool or the Suga vote. If you have a Mac, especially an Apple silicon one, install Lemonade, unzip <a href="/squawk/pitcher-0.2.2.zip">pitcher-0.2.2.zip</a>, double-click <b>Test My Stand.command</b> and send us the report. It holds no addresses or names, and it goes on this page with credit.</p>
     <p class="sub">Where the route stands today: the handheld talks to Pitcher&rsquo;s hub on base1, which runs Lemonade. Putting the Pi 5&rsquo;s hub in front, with base1 and base2 behind it, is the next step.</p>
   </section>
 
@@ -558,7 +569,7 @@ Answer out loud, or a whitelisted job on a Pi 5 / PC</div>
     <div class="ask">
       <div class="eyebrow">Help us test</div>
       <h2>Run it on your hardware and tell us</h2>
-      <p class="sub" style="margin-bottom:16px">We especially want results from Ryzen AI laptops, Strix Halo, Radeon cards and Raspberry Pi 5. Run <code>python -m squawk.bench</code> (speed and energy) and <code>python -m squawk.truthbench</code> (wrong and sure), or <code>bash amd-run.sh</code> on Linux, and share the tables in <b>#amddevchallenge</b> or as an issue on GitHub. Every result goes on this page with credit.</p>
+      <p class="sub" style="margin-bottom:16px">We especially want results from <b>any Mac</b> (we have none), Ryzen AI laptops, Strix Halo, Radeon cards and Raspberry Pi 5. Run <code>python -m squawk.bench</code> (speed and energy) and <code>python -m squawk.truthbench</code> (wrong and sure), or <code>bash amd-run.sh</code> on Linux, and share the tables in <b>#amddevchallenge</b> or as an issue on GitHub. Every result goes on this page with credit.</p>
       <div class="btns" style="margin-top:0">
         <a class="btn" href="https://github.com/PxD2/PxD2.github.io/issues/new?title=Pitcher%20test%20result">Share a result</a>
         <a class="btn ghost" href="/squawk/">Full guide</a>
