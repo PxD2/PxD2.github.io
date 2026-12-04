@@ -423,6 +423,17 @@ Answer out loud, or a whitelisted job on a Pi 5 / PC</div>
     </table>
     <p class="sub" style="margin-top:14px">Plain binary is about 16 times faster, because there is almost nothing to pack. Tight 34-bit binary is 12% smaller than groups of 12 and about as fast. So groups of 12 is a real gain over our own groups of 6, not over binary. Tren earns its place where the data is already base 3, like the ternary weights in some models, not as a general way to store numbers. We would rather post this than a number that only looks good.</p>
 
+    <h3 style="margin-top:26px">Stack-12: where base 3 does beat binary</h3>
+    <p class="sub">So we went where it should win. <b>Stack-12</b> packs data in bases 2, 3, 4, 6 and 12, the numbers that all divide 12: one base-12 digit holds exactly one trit plus two bits, so binary and ternary fields stack together with nothing wasted. On a LoRa radio, every byte is airtime, so we packed four real payloads both ways and checked every one back:</p>
+    <table>
+      <tr><th>LoRa payload</th><th>Binary</th><th>Stack-12</th><th>Smaller by</th><th>Airtime at SF12 (binary &rarr; stack-12)</th></tr>
+      <tr><td>600 trits (ternary weights or state)</td><td>150 B</td><td>119 B</td><td><b>20.7%</b></td><td>5.58 s &rarr; 4.60 s</td></tr>
+      <tr><td>32 droid status records (bases 2, 3, 4, 6, 12)</td><td>72 B</td><td>64 B</td><td><b>11.1%</b></td><td>3.12 s &rarr; 2.79 s</td></tr>
+      <tr><td>64 PMOC addresses (12 trits each)</td><td>160 B</td><td>153 B</td><td>4.4%</td><td>5.91 s &rarr; 5.74 s</td></tr>
+      <tr><td>40 tren events (32-bit id + one trit)</td><td>170 B</td><td>168 B</td><td>1.2%</td><td>same</td></tr>
+    </table>
+    <p class="sub" style="margin-top:14px">The more of a message is really base 3, the bigger the win; on mostly-binary data it is close to nothing. On the RTX 5080 the same packing stores trits in 1.59 bits instead of 2, but plain 2-bit binary unpacks about ten times faster, so for AI weights the unpacking has to be built into the math kernel before the smaller size turns into speed. That kernel is next. Airtime is from Semtech&rsquo;s LoRa formula; we had no LoRa radio connected for an over-the-air test yet.</p>
+
     <h3 style="margin-top:26px">Pooling, the same rule everywhere</h3>
     <p class="sub">Each machine pulls the next job when it is free, and a slow machine stands down when the fast one would empty the queue first. The Pitcher pool check (Qwen3-4B, eight jobs) and our own Lemonade Stand MCP, which hands work to every machine from one place, agree:</p>
     <table>
