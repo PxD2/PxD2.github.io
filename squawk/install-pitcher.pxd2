@@ -9,7 +9,7 @@ say() { if command -v zenity >/dev/null 2>&1; then zenity --info --title="Pitche
 
 if ! command -v python3 >/dev/null 2>&1; then say "Pitcher needs Python 3. Install it with your software center, then run this again."; exit 1; fi
 mkdir -p "$DEST" "$APPS"
-cp -r "$SRC/squawk" "$SRC/LICENSE" "$SRC/README.md" "$DEST/"
+cp -r "$SRC/squawk" "$SRC/tests" "$SRC/LICENSE" "$SRC/README.md" "$DEST/"
 cp "$SRC/squawk/web/pxd2-logo.webp" "$DEST/icon.webp"
 
 cat > "$DEST/start-squawk.sh" <<EOS
@@ -32,6 +32,18 @@ Type=Application
 Name=Join Lemonade Stand
 Comment=Let this machine's Lemonade help a Pitcher hub on your network
 Exec=$DEST/join-stand.sh
+Icon=$DEST/icon.webp
+Terminal=true
+Categories=Utility;Network;
+EOS
+
+# Suga stand check: tests this machine's stand and makes a report to send back to PXD2
+cat > "$APPS/test-my-stand.desktop" <<EOS
+[Desktop Entry]
+Type=Application
+Name=Test My Stand
+Comment=Suga stand check: test this Lemonade Stand and make a report for PXD2
+Exec=sh -c 'cd "$DEST" && python3 -m squawk.suga; printf "\\nPress Return to close."; read _'
 Icon=$DEST/icon.webp
 Terminal=true
 Categories=Utility;Network;
