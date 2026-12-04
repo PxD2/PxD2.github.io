@@ -423,6 +423,15 @@ Answer out loud, or a whitelisted job on a Pi 5 / PC</div>
     <img src="/lemonade/media/lambs-lemonade-card.jpg" alt="PXD2 Studios - Lamb's Lemonade: 1.22x faster than binary on the GPU, 25% less air time on trits, +35% pooled stand" style="width:100%;max-width:900px;border-radius:14px;margin:4px 0 18px;display:block" loading="lazy">
     <p class="sub">PXD2 found its home with AMD, so we moved our own studio over. ASTRO COMS, the system that runs our business, now sends every local AI request to Lemonade first and only falls back to Ollama if Lemonade is down. On top of the Lemonade Stand, Pitcher and Suga we added two things of our own: <b>Lamb</b>, which fixes model files that won&rsquo;t load, and <b>groups of 12</b>, a tighter way to pack our tren (base-3) data on the GPU. Together we call it <b>Lamb&rsquo;s Lemonade</b>. Lamb and the tren code stay private to PXD2; the results are below, and the kit you can download is all open.</p>
 
+    <h3>What our Lemonade runs today</h3>
+    <p class="sub">The models installed in PXD2&rsquo;s own Lemonade as of December 4, 2026, read straight from Lemonade&rsquo;s model list. These are what PXD2 Studio and ASTRO COMS call first.</p>
+    <table style="margin:10px 0 18px">
+      <tr><th>Model</th><th>Job</th><th>Engine</th><th>Size</th></tr>
+      <tr><td>Qwen3-8B (Q4_1)</td><td>Chat, reasoning, tool calling &mdash; the default for voice questions</td><td>llama.cpp</td><td>4.9 GB</td></tr>
+      <tr><td>Qwen3-4B-Instruct-2507 (Q4_K_M)</td><td>Chat, tool calling &mdash; the fast tier</td><td>llama.cpp</td><td>2.3 GB</td></tr>
+      <tr><td>Whisper-Base</td><td>Speech to text, real-time transcription</td><td>whisper.cpp</td><td>0.14 GB</td></tr>
+      <tr><td>Kokoro v1</td><td>Text to speech &mdash; every voice in our videos</td><td>Kokoro</td><td>&mdash;</td></tr>
+    </table>
     <h3>Lamb: models that wouldn&rsquo;t load, now load</h3>
     <p class="sub">Some new model files are laid out a little differently from what llama.cpp, the engine inside Lemonade, expects, so they stop at load time with an error. Lamb compares the file against a known-good layout, lists every name, shape and setting that differs, and writes a fixed copy. It only rewrites the file&rsquo;s index, so a 16 GB model is fixed in seconds and the weights are never touched.</p>
     <table>
