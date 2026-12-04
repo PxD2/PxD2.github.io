@@ -406,9 +406,25 @@ Answer out loud, or a whitelisted job on a Pi 5 / PC</div>
       <tr><th>Hardware</th><th>Qwen3-4B (Q4_K_M)</th><th>Qwen3-8B (Q4_1)</th></tr>
       <tr><td>AMD Ryzen 9850X3D, CPU only, 8 threads</td><td>about 20 tokens/s (20.0, 19.5)</td><td>about 10.5 tokens/s (10.6, 10.5)</td></tr>
       <tr><td>NVIDIA RTX 5080 (same machine)</td><td>about 229 tokens/s (227.7, 228.9, 229.1)</td><td>about 148 tokens/s (143.7, 150.3, 151.2)</td></tr>
-      <tr><td>base2: NVIDIA RTX 5060 Ti, Intel 270K (measured Dec 3)</td><td>about 91 tokens/s (92.5, 84.6, 97.0)</td><td>about 77 tokens/s (76.1, 76.8, 76.7)</td></tr>
+      <tr><td>base2: NVIDIA RTX 5060 Ti (measured Dec 3)</td><td>about 91 tokens/s (92.5, 84.6, 97.0)</td><td>about 77 tokens/s (76.1, 76.8, 76.7)</td></tr>
+      <tr><td>base2: Intel 270K, CPU only, 8 threads</td><td>about 22 tokens/s (22.2, 22.5)</td><td>about 10 tokens/s (9.9, 9.9)</td></tr>
+      <tr><td>base2: Intel 270K, CPU only, 24 threads</td><td>about 18 tokens/s (18.7, 17.0)</td><td>about 10 tokens/s (10.2, 10.2)</td></tr>
     </table>
     <p class="sub" style="margin-top:14px">What that means for a voice assistant: a typical spoken answer is about 40 tokens, so the Ryzen alone answers in roughly 2 seconds on the 4B model and 4 seconds on the 8B, with no GPU at all. base2 was measured through its own Lemonade server over the network, the way the stand uses it. With both machines in one stand, a voted answer (one try on each GPU, both agreeing) came back in about 4 to 5 seconds.</p>
+    <h3 style="margin-top:26px">Pooled: what two machines add</h3>
+    <p class="sub">Six jobs of 160 tokens sent at once, Qwen3-8B on the GPUs.</p>
+    <table>
+      <tr><th>Setup</th><th>All six done in</th><th>Tokens per second</th></tr>
+      <tr><td>base1 alone</td><td>6.6 s</td><td>145</td></tr>
+      <tr><td>base2 alone</td><td>12.8 s</td><td>75</td></tr>
+      <tr><td>Pooled, split evenly (3 + 3)</td><td>6.3 s</td><td>152</td></tr>
+      <tr><td>Pooled, split by speed (4 on base1, 2 on base2)</td><td>4.4 s</td><td>219</td></tr>
+    </table>
+    <p class="sub" style="margin-top:14px">Pooling gave about 1.5 times the faster machine alone, but only when the faster machine took more of the work. An even split gained almost nothing. That is why Pitcher routes by speed and free memory, not round robin.</p>
+    <h3 style="margin-top:26px">A result that did not help: adding the CPUs as a second layer</h3>
+    <p class="sub">We tried running a small model on each machine&rsquo;s CPU alongside the large model on its GPU, 24 jobs fired at once across both machines. GPUs only (16 on base1, 8 on base2) finished in 17.3 s, 222 tokens per second. With four of the jobs moved to the CPUs it took 19.8 s, 194 tokens per second: the CPU jobs finished last, and each GPU ran 6 to 9 percent slower while its CPU was loaded. For one batch of equal jobs the CPU layer cost more than it added. We expect it to earn its place when a GPU is busy with a render, on machines with no GPU, and for short jobs; those are not measured yet.</p>
+    <h3 style="margin-top:26px">Clean install, checked</h3>
+    <p class="sub">On December 3 we downloaded the public zip onto base2 into an empty folder, unzipped it, started a hub with a brand-new settings file and asked it a question. It answered correctly from three agreeing tries in 4.5 seconds. The same run found a fault: on Windows without the Opus audio library, three handheld tests raised errors when they should have been skipped. That is fixed in the download (103 tests: all pass with the library, nine skip without it).</p>
     <p class="sub">Where the route stands today: the handheld talks to Pitcher&rsquo;s hub on base1, which runs Lemonade. Putting the Pi 5&rsquo;s hub in front, with base1 and base2 behind it, is the next step.</p>
   </section>
 

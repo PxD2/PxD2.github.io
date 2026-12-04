@@ -98,6 +98,10 @@ class HeadTests(unittest.TestCase):
         self.assertEqual(calls, ["pi/pi_status"])                      # cached
 
 
+from squawk import opus as _opus
+
+
+@unittest.skipUnless(_opus.available(), "libopus not installed")
 class WorkingCueTests(unittest.TestCase):
     def test_face_spins_and_says_working_then_answer_follows_in_one_turn(self):
         from squawk import xiaozhi as X

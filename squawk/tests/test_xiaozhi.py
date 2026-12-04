@@ -187,6 +187,7 @@ class LoudTests(unittest.TestCase):
         self.assertEqual(loud(full), full)                      # already loud: untouched
 
 
+@unittest.skipUnless(opus.available(), "libopus not installed")
 class RadioStyleTests(unittest.TestCase):
     def test_name_then_over_then_answer_ending_over_then_close(self):
         from squawk.xiaozhi import Session
