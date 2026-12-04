@@ -257,8 +257,37 @@ def check_speed(ctx):
     return rows
 
 
-def check_pool(ctx):
+def _pull_run(nodes, speeds, jobs, prompt, max_tokens):
+    """Every machine pulls the next job when it is free. A machine stands down when the others would empty the
+    queue before it could finish one more job (the PXD2 Pi-queue rule), so a slow machine never holds up the end."""
+    import threading
     from .bench import run_one
+    left, lock, done, counts, downs = [jobs], threading.Lock(), [], {n.name: 0 for n in nodes}, {n.name: 0 for n in nodes}
+
+    def worker(n):
+        mine = max_tokens / max(speeds[n.name], 1e-6)
+        while True:
+            with lock:
+                if left[0] <= 0:
+                    return
+                others = sum(v for k, v in speeds.items() if k != n.name)
+                if others and mine > left[0] * max_tokens / others:
+                    downs[n.name] += 1
+                    return
+                left[0] -= 1
+            r = run_one(n, _pick(n), prompt, max_tokens)
+            with lock:
+                done.append(r["completion_tokens"]); counts[n.name] += 1
+
+    t = time.perf_counter()
+    th = [threading.Thread(target=worker, args=(n,)) for n in nodes]
+    [x.start() for x in th]; [x.join() for x in th]
+    dt = time.perf_counter() - t
+    return {"seconds": round(dt, 2), "tokens_per_s": round(sum(done) / dt, 1), "jobs_done": len(done),
+            "jobs_per_machine": counts, "stood_down": [k for k, v in downs.items() if v]}
+
+
+def check_pool(ctx):
     fleet = ctx.get("fleet")
     alive = [n for n in (fleet.nodes if fleet else []) if n.alive and _pick(n)]
     if not alive:
@@ -266,15 +295,22 @@ def check_pool(ctx):
     if len(alive) < 2:
         raise Skip("only one machine answers, so there is no pool to test (join a second one with "
                    "Join Lemonade Stand)")
+    measured = {r["machine"]: max(r["tokens_per_s"]) for r in ctx.get("speed") or [] if "tokens_per_s" in r}
+    speeds = {n.name: measured.get(n.name, 1.0) for n in alive}
     prompt = "Explain in about 80 words how solar panels, a battery bank and an inverter work together."
-    jobs = [n for n in alive for _ in range(2)]
-    t = time.perf_counter()
-    with cf.ThreadPoolExecutor(len(jobs)) as ex:
-        res = list(ex.map(lambda n: run_one(n, _pick(n), prompt, 160), jobs))
-    dt = time.perf_counter() - t
-    tok = sum(r["completion_tokens"] for r in res)
-    return {"machines": len(alive), "jobs": len(jobs), "seconds": round(dt, 2),
-            "pooled_tokens_per_s": round(tok / dt, 1)}
+    jobs, tok = 8, 160
+    fastest = max(alive, key=lambda n: speeds[n.name])
+    solo = _pull_run([fastest], {fastest.name: speeds[fastest.name]}, jobs, prompt, tok)
+    pool = _pull_run(alive, speeds, jobs, prompt, tok)
+    if pool["jobs_done"] < jobs or solo["jobs_done"] < jobs:
+        raise AssertionError(f"only {pool['jobs_done']} of {jobs} pooled jobs came back")
+    gain = round(100 * (pool["tokens_per_s"] / solo["tokens_per_s"] - 1), 1)
+    return {"machines": len(alive), "jobs": jobs, "fastest_alone_tokens_per_s": solo["tokens_per_s"],
+            "pooled_tokens_per_s": pool["tokens_per_s"], "gain_pct": gain, "seconds": pool["seconds"],
+            "jobs_per_machine": pool["jobs_per_machine"], "stood_down": pool["stood_down"],
+            "note": ("pooling helps on this stand" if gain > 3 else
+                     "pooling does not help on this stand: the fastest machine alone is as quick, so send it "
+                     "the work and keep the others for when it is busy")}
 
 
 def check_suga(ctx):
@@ -363,7 +399,8 @@ def markdown(rep: dict) -> str:
         elif c["name"] == "speed" and d:
             note = "; ".join(f"{r['machine']}: {r['model']} " + (f"{max(r['tokens_per_s'])} tok/s" if 'tokens_per_s' in r else 'error') for r in d)
         elif c["name"] == "pool" and d:
-            note = f"{d['machines']} machines, {d['pooled_tokens_per_s']} tok/s together"
+            note = (f"{d['machines']} machines: {d['pooled_tokens_per_s']} tok/s together vs "
+                    f"{d['fastest_alone_tokens_per_s']} fastest alone ({d['gain_pct']:+}%)")
         elif c["name"] == "suga_vote" and d:
             note = f"{d['right']} right, {d['flagged_right'] + d['flagged_wrong']} flagged, {d['sure_wrong']} wrong-and-sure of {d['questions']}"
         lines.append(f"| {c['name']} | {c['status'].upper()} | {note.replace('|', '/')} |")

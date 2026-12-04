@@ -113,7 +113,7 @@ footer .wrap{display:flex;flex-wrap:wrap;gap:16px;align-items:center}footer img{
     </div>
     </div>
     <div class="btns">
-      <a class="btn" href="/squawk/pitcher-0.2.1.zip">Download Pitcher 0.2.1</a>
+      <a class="btn" href="/squawk/pitcher-0.2.2.zip">Download Pitcher 0.2.2</a>
       <a class="btn ghost" href="https://github.com/PxD2/PxD2.github.io/tree/main/squawk">Read the source</a>
       <a class="btn ghost" href="#demo">Watch the demo</a>
       <a class="btn ghost" href="#try">Set it up in 5 minutes</a>
@@ -141,7 +141,7 @@ footer .wrap{display:flex;flex-wrap:wrap;gap:16px;align-items:center}footer img{
     </div>
     <div class="stats">
       <div class="stat"><b>0.2&ndash;0.5 s</b><span>warm spoken answer, desktop GPU</span></div>
-      <div class="stat"><b>109</b><span>automated tests, all passing</span></div>
+      <div class="stat"><b>110</b><span>automated tests, all passing</span></div>
       <div class="stat"><b>4</b><span>machines in one Lemonade Stand: 2 desktops, a Pi 5, a handheld</span></div>
       <div class="stat"><b>$0</b><span>per question &mdash; models, voice and routing all local</span></div>
       <div class="stat"><b>100%</b><span>off-grid: built and run on solar in Concho, Arizona</span></div>
@@ -150,7 +150,7 @@ footer .wrap{display:flex;flex-wrap:wrap;gap:16px;align-items:center}footer img{
       <div class="eyebrow">For reviewers · 60 seconds</div>
       <table style="margin:6px 0 0">
         <tr><th>Criterion</th><th>Where to look</th></tr>
-        <tr><td>Community impact</td><td>Double-click setup on Windows and macOS, a one-click Linux/Pi installer, no packages. <a href="#stand">Join Lemonade Stand</a> pools any Lemonade box with a code, not IP addresses. Pitcher speaks the open xiaozhi-esp32 protocol, so those handhelds can use Lemonade as their brain. MIT, 109 tests.</td></tr>
+        <tr><td>Community impact</td><td>Double-click setup on Windows and macOS, a one-click Linux/Pi installer, no packages. <a href="#stand">Join Lemonade Stand</a> pools any Lemonade box with a code, not IP addresses. Pitcher speaks the open xiaozhi-esp32 protocol, so those handhelds can use Lemonade as their brain. MIT, 110 tests.</td></tr>
         <tr><td>Technical depth</td><td>GPU-aware routing (nvidia-smi and amd-smi), parallel voting with a straggler cutoff, signed and time-stamped LAN beacons, a sandboxed look-up reader that can verify every answer, memory for checked facts, and a <a href="#truth">truth bench</a> that measures how often a local model is wrong <i>and sure</i>.</td></tr>
         <tr><td>Creativity</td><td>Your local AI says when it isn&rsquo;t sure, out loud, and can check a source before answering. Many machines vote on one answer, and you push a button to talk to all of them.</td></tr>
       </table>
@@ -250,7 +250,7 @@ Answer out loud, or a whitelisted job on a Pi 5 / PC</div>
     <p class="sub">We publish what we measured and how, and we mark what's still pending. Base station: AMD Ryzen 7 9850X3D, 32 GB, RTX 5080 16 GB, Windows 11, Lemonade v2026.48.3 on the CUDA backend. It runs on our off-grid solar battery bank. First run: Nov 30, 2026.</p>
     <table>
       <tr><th>Check</th><th>Result</th></tr>
-      <tr><td>Automated tests (hub, jobs, handheld protocol, bench, Stand, GPU telemetry, look-up guards, truth-bench scoring, workshop, work orders, self-router, schedules, sit rep)</td><td><span class="status ok">109 / 109 pass</span></td></tr>
+      <tr><td>Automated tests (hub, jobs, handheld protocol, bench, Stand, GPU telemetry, look-up guards, truth-bench scoring, workshop, work orders, self-router, schedules, sit rep)</td><td><span class="status ok">110 / 110 pass</span></td></tr>
       <tr><td>Lemonade v2026.48.3 on Windows 11</td><td><span class="status ok">installed</span> llama.cpp on the <b>CUDA</b> backend, RTX 5080 (sm_120) detected and used</td></tr>
       <tr><td>Chat speed, Qwen3-4B-Instruct-2507 (Q4_K_M), RTX 5080</td><td><span class="status ok">122–169 tokens/s</span> generation, as reported by Lemonade across 6 requests</td></tr>
       <tr><td>Lemonade voice loop, warm: Whisper-Base → Qwen3-4B → kokoro-v1</td><td><span class="status ok">0.58–0.87 s</span> from spoken question to spoken answer (speech-to-text 28–50 ms, answer 72–93 ms, voice 0.45–0.75 s), 3 runs</td></tr>
@@ -288,9 +288,9 @@ Answer out loud, or a whitelisted job on a Pi 5 / PC</div>
       <tr><td>The vote</td><td>The same question is asked more than once across the pooled machines; an answer is only said plainly when the tries agree</td></tr>
       <tr><td>The flag</td><td>If the tries disagree, the answer starts with &ldquo;I&rsquo;m not completely sure&rdquo; instead of sounding certain</td></tr>
       <tr><td>The source</td><td>&ldquo;Look it up&rdquo; reads a source in a sandboxed reader and answers from it, naming the source</td></tr>
-      <tr><td>The score</td><td>The truth bench above counts every wrong-and-sure answer, and 109 tests run before a release goes out</td></tr>
+      <tr><td>The score</td><td>The truth bench above counts every wrong-and-sure answer, and 110 tests run before a release goes out</td></tr>
     </table>
-    <p class="sub" style="margin-top:14px"><b>New in 0.2.1: Test My Stand.</b> Suga now checks your whole stand, not just one answer. Double-click <b>Test My Stand</b> and it runs seven checks (system, install, the 109 tests, Lemonade, speed, pool, and an eight-question Suga vote), then writes one report. Every check ends pass, skip with the reason, or fail with what to do, and one failing check never stops the rest. The report holds no IP addresses, computer names, user names or file paths, and it is sealed with a SHA-256 so a report that is cut off or changed on the way is caught when it arrives. A page opens with the summary filled in: drop the file in and press Submit, or post it in the PXD2 Discord. On base1, from a clean unzip of the public file: 6 pass, 1 skip (no second machine on), 0 fail, 109 tests passed, Qwen3-4B at about 225 tokens/s, 8 of 8 vote questions right with no wrong-and-sure answers.</p>
+    <p class="sub" style="margin-top:14px"><b>New in 0.2.1: Test My Stand.</b> Suga now checks your whole stand, not just one answer. Double-click <b>Test My Stand</b> and it runs seven checks (system, install, the 110 tests, Lemonade, speed, pool, and an eight-question Suga vote), then writes one report. Every check ends pass, skip with the reason, or fail with what to do, and one failing check never stops the rest. The report holds no IP addresses, computer names, user names or file paths, and it is sealed with a SHA-256 so a report that is cut off or changed on the way is caught when it arrives. A page opens with the summary filled in: drop the file in and press Submit, or post it in the PXD2 Discord. On base1, from a clean unzip of the public file: 6 pass, 1 skip (no second machine on), 0 fail, 109 tests passed, Qwen3-4B at about 225 tokens/s, 8 of 8 vote questions right with no wrong-and-sure answers.</p>
     <p class="sub">Where Suga goes next: the same proving step for work, not only answers, so code, plans and pages from the offline workshop are run in a sandbox and checked before they are handed back.</p>
   </section>
 
@@ -320,7 +320,7 @@ Answer out loud, or a whitelisted job on a Pi 5 / PC</div>
     <h2>Where it stands, and where it goes with AMD</h2>
     <table>
       <tr><th>Item</th><th>Status</th></tr>
-      <tr><td>Pitcher 0.2: voice loop, Stand pooling, voting, look it up and verify, checked-fact memory, GPU routing, truth bench</td><td><span class="status ok">released</span> MIT, 109 tests, two real-run videos on this page</td></tr>
+      <tr><td>Pitcher 0.2: voice loop, Stand pooling, voting, look it up and verify, checked-fact memory, GPU routing, truth bench</td><td><span class="status ok">released</span> MIT, 110 tests, two real-run videos on this page</td></tr>
       <tr><td>Workshop: the handheld hands real work (code, plans, pages) to the offline models, GPU-only, and saves it to your notes; it routes itself (answer, job, workshop, schedule, look-up) in one model call; sit rep page; spoken schedules; working spinner on the handheld</td><td><span class="status ok">released</span> answers in 0.2-0.5 s warm on a desktop GPU</td></tr>
       <tr><td>Two-GPU studio stand (base1 + base2)</td><td><span class="status ok">ran live</span> base2 joined by code, both GPUs voted</td></tr>
       <tr><td>base1 speed, same prompt on both chips: Ryzen 9850X3D CPU only, and RTX 5080</td><td><span class="status ok">measured Dec 1</span> numbers in <a href="#measure">How it measures up</a></td></tr>
@@ -332,6 +332,7 @@ Answer out loud, or a whitelisted job on a Pi 5 / PC</div>
       <tr><td>AMD Developer Cloud MI300X: speed and truth, one command</td><td><span class="status wip">next</span> <code>amd-run.sh</code> is ready</td></tr>
       <tr><td>Strix Halo: large tier on the GPU, Whisper and the small tier on the NPU, in the same stand</td><td><span class="status wip">planned</span> the laptop we&rsquo;re entering for</td></tr>
       <tr><td>AiPi Lite handheld: one-click and in-browser flasher</td><td><span class="status ok">done</span> <a href="/squawk/flash/">/squawk/flash/</a>, owner sets their own Wi-Fi</td></tr>
+      <tr><td>Test My Stand on every machine we own, from a clean unzip of the public file</td><td><span class="status ok">done Dec 4</span> base1 + base2 together 7/7, base2 alone 6 pass 1 skip, Raspberry Pi 5 bare and with base2</td></tr>
       <tr><td>Test My Stand: one-click Suga check of any stand, with a sealed report people can send back</td><td><span class="status ok">released Dec 4</span> Pitcher 0.2.1, tested from a clean unzip on base1</td></tr>
       <tr><td>Pitcher listed as a Lemonade app</td><td><span class="status wip">next</span></td></tr>
     </table>
@@ -401,7 +402,7 @@ Answer out loud, or a whitelisted job on a Pi 5 / PC</div>
       <tr><td>Honest about what it knows</td><td>Rarely measured</td><td>Truth bench (wrong-and-sure score), look-it-up-and-verify, and a help system that only claims what the box can really do</td></tr>
       <tr><td>Speed, measured</td><td>Tokens per second</td><td>Warm spoken answers 0.2&ndash;0.5 s; Pi health check 0.6 s; sit-rep page 3 ms cached; handheld firmware rebuilt in 2.2 min</td></tr>
       <tr><td>Gets better on its own</td><td>&mdash;</td><td>A local model on the GPU proposes firmware fixes while the CPU compiles the last one; only fixes that build are kept, a person approves</td></tr>
-      <tr><td>Anyone can set it up</td><td>Terminal steps</td><td>Double-click on Windows and macOS, one-click on Linux and Pi, in-browser handheld flasher, MIT license, 109 tests</td></tr>
+      <tr><td>Anyone can set it up</td><td>Terminal steps</td><td>Double-click on Windows and macOS, one-click on Linux and Pi, in-browser handheld flasher, MIT license, 110 tests</td></tr>
     </table>
     <h3 style="margin-top:26px">Measured on our own machines, December 1 and 3, 2026</h3>
     <p class="sub">Same prompt, 160-token answers, llama.cpp as shipped by Lemonade, repeated runs. The Ryzen row is CPU only, with the graphics card left out of the run. The PXD2 pool has no AMD GPU yet: its GPUs are NVIDIA, and its AMD silicon is the Ryzen.</p>
@@ -459,6 +460,23 @@ Answer out loud, or a whitelisted job on a Pi 5 / PC</div>
     <p class="sub" style="margin-top:14px">A model that fits on one card is fastest on that card: every token has to cross the network between machines, which halves speed. Splitting earns its place only when a model is too big for any one card, and then most of the weight belongs on the fastest one. Ollama-format model files for the larger models we tried did not load in llama.cpp; a test above 16 GB with a standard GGUF download is next.</p>
     <h3 style="margin-top:26px">Clean install, checked</h3>
     <p class="sub">On December 3 we downloaded the public zip onto base2 into an empty folder, unzipped it, started a hub with a brand-new settings file and asked it a question. It answered correctly from three agreeing tries in 4.5 seconds. The same run found a fault: on Windows without the Opus audio library, three handheld tests raised errors when they should have been skipped. That is fixed in the download (103 tests: all pass with the library, nine skip without it).</p>
+    <h3 style="margin-top:26px">Test My Stand on every machine we have</h3>
+    <p class="sub">December 4. The public zip, unzipped into an empty folder on each machine and run exactly as a tester would. Every report checked as valid.</p>
+    <table>
+      <tr><th>Machine</th><th>Result</th><th>What it showed</th></tr>
+      <tr><td>base1 + base2 as one stand (RTX 5080 + RTX 5060 Ti over Wi-Fi)</td><td>7 pass, 0 skip, 0 fail</td><td>about 233 and 101 tokens/s each; vote 8/8 right across both machines</td></tr>
+      <tr><td>base2 alone (Intel Core Ultra 7 270K, RTX 5060 Ti)</td><td>6 pass, 1 skip</td><td>about 98 tokens/s; skip is the pool (one machine)</td></tr>
+      <tr><td>Raspberry Pi 5, no Lemonade on it</td><td>3 pass, 3 skip, 1 fail</td><td>all tests pass, handheld audio included; the fail says to start Lemonade, as it should</td></tr>
+      <tr><td>Raspberry Pi 5 using base2&rsquo;s Lemonade over the network</td><td>5 pass, 1 skip</td><td>about 93 tokens/s; vote 8/8 right. This is R6: the Pi in front, a desk doing the thinking</td></tr>
+    </table>
+    <p class="sub" style="margin-top:14px"><b>What the first run caught, and the fix in 0.2.2.</b> In 0.2.1 the pool check split the jobs evenly, and the two machines together came out slower than the 5080 alone (165 against 233 tokens/s): every round waited on the slower card. That is the same lesson as our Pi queue runs, so 0.2.2 uses the same rule. Each machine pulls the next job when it is free, and a slow machine stands down when the fast one would empty the queue first. The check now times the fastest machine alone on the same eight jobs, then the whole stand, and says plainly whether pooling helps.</p>
+    <table>
+      <tr><th>Pool check, base1 + base2, same eight jobs</th><th>Fastest alone</th><th>Whole stand</th><th>Gain</th><th>Jobs (5080 / 5060 Ti)</th></tr>
+      <tr><td>0.2.1, even split</td><td>about 233</td><td>165</td><td>&minus;29%</td><td>4 / 4</td></tr>
+      <tr><td>0.2.2, run 1</td><td>216</td><td>291</td><td>+34.7%</td><td>6 / 2</td></tr>
+      <tr><td>0.2.2, run 2</td><td>219</td><td>293</td><td>+33.7%</td><td>6 / 2</td></tr>
+      <tr><td>0.2.2, run 3</td><td>217</td><td>299</td><td>+37.8%</td><td>6 / 2</td></tr>
+    </table>
     <p class="sub">macOS, December 4: we have no Mac, so every change to Pitcher now runs on GitHub&rsquo;s own Mac test machines, one Apple silicon (M1) and one Intel. Each unzips the public 0.2.1 file into an empty folder, runs Test My Stand from its .command file, checks the sealed report, and starts the hub. Both passed: 109 tests run, 9 skipped (handheld audio needs the Opus library), report valid, hub page served. Lemonade itself was not running on those machines, so Pitcher&rsquo;s speed and Suga vote are not yet measured on a Mac. If you have one, Test My Stand is the report we need.</p>
     <p class="sub">Where the route stands today: the handheld talks to Pitcher&rsquo;s hub on base1, which runs Lemonade. Putting the Pi 5&rsquo;s hub in front, with base1 and base2 behind it, is the next step.</p>
   </section>
@@ -489,7 +507,7 @@ Answer out loud, or a whitelisted job on a Pi 5 / PC</div>
     <h2>Set it up in 5 minutes</h2>
     <ol class="try">
       <li>Install <a href="https://lemonade-server.ai/">Lemonade</a> and load a chat model. Add Whisper and Kokoro for voice.</li>
-      <li>Download <a href="/squawk/pitcher-0.2.1.zip">pitcher-0.2.1.zip</a> and unzip it. You need Python 3.10+ and nothing else.</li>
+      <li>Download <a href="/squawk/pitcher-0.2.2.zip">pitcher-0.2.2.zip</a> and unzip it. You need Python 3.10+ and nothing else.</li>
       <li>New here? Follow <a href="https://github.com/PxD2/PxD2.github.io/blob/main/squawk/SET%20UP%20YOUR%20OWN%20STAND.md">Set up your own stand</a>: one page, any mix of machines, and where to tell us what broke.</li>
       <li>Double-click <b>Start Pitcher.bat</b> (Windows) or <b>Start Pitcher.command</b> (macOS). On Linux or a Pi, run <b>install-pitcher.pxd2</b> once.</li>
       <li>Your browser opens Pitcher. Hold the button, or the space bar, and talk.</li>

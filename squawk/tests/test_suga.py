@@ -38,6 +38,19 @@ class SugaTests(unittest.TestCase):
         for k in ("system", "install", "lemonade", "speed", "pool", "suga_vote"):
             self.assertEqual(st[k], "pass", (k, rep["checks"]))
         self.assertNotIn("127.0.0.1", json.dumps(rep)); self.assertNotIn(str(self.b.url), json.dumps(rep))
+        pool = next(c for c in rep["checks"] if c["name"] == "pool")["data"]
+        self.assertEqual(sum(pool["jobs_per_machine"].values()), pool["jobs"])
+        for k in ("fastest_alone_tokens_per_s", "pooled_tokens_per_s", "gain_pct", "note"):
+            self.assertIn(k, pool)
+
+    def test_slow_machine_stands_down(self):
+        from squawk.nodes import Node
+        fast = Node(name="fast", url=self.a.url); slow = Node(name="slow", url=self.b.url)
+        for n in (fast, slow):
+            n.refresh() if hasattr(n, "refresh") else None
+        r = S._pull_run([fast, slow], {"fast": 1000.0, "slow": 1.0}, 4, "Say OK.", 16)
+        self.assertEqual(r["jobs_done"], 4)
+        self.assertEqual(r["jobs_per_machine"]["slow"], 0); self.assertIn("slow", r["stood_down"])
 
     def test_no_lemonade_still_finishes_with_reasons(self):
         rep = self.run_quiet([{"name": "x", "url": "http://127.0.0.1:9/api/v1"}])

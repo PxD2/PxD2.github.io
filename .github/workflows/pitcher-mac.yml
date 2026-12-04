@@ -15,7 +15,7 @@ jobs:
       - uses: actions/setup-python@v5
         with: { python-version: "3.12" }
       - name: Unzip the public release into an empty folder
-        run: mkdir /tmp/clean && cd /tmp/clean && unzip -q "$GITHUB_WORKSPACE/squawk/pitcher-0.2.1.zip" && ls pitcher-0.2.1
+        run: mkdir /tmp/clean && cd /tmp/clean && unzip -q "$GITHUB_WORKSPACE/squawk/pitcher-0.2.2.zip" && ls pitcher-0.2.1
       - name: Test My Stand.command is runnable
         run: cd /tmp/clean/pitcher-0.2.1 && test -x "Test My Stand.command" && sh -n "Test My Stand.command" && sh -n "Start Pitcher.command" && sh -n "Join Lemonade Stand.command"
       - name: All tests

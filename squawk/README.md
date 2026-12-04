@@ -26,7 +26,7 @@ network with no internet, and keeps working when one machine goes down.
 
 Needs Python 3.10+ and nothing else. No packages to install.
 
-Download [pitcher-0.2.1.zip](https://pxd2.github.io/squawk/pitcher-0.2.1.zip) and unzip it.
+Download [pitcher-0.2.2.zip](https://pxd2.github.io/squawk/pitcher-0.2.2.zip) and unzip it.
 
 **One click:** Windows, double-click `Start Pitcher.bat`. macOS, `Start Pitcher.command`. Linux and Raspberry Pi,
 double-click `install-pitcher.pxd2` once (it adds Pitcher to your app menu and desktop; add `--autostart` to start it
