@@ -334,6 +334,13 @@ Answer out loud, or a whitelisted job on a Pi 5 / PC</div>
       <tr><td>AiPi Lite handheld: one-click and in-browser flasher</td><td><span class="status ok">done</span> <a href="/squawk/flash/">/squawk/flash/</a>, owner sets their own Wi-Fi</td></tr>
       <tr><td>Test My Stand on every machine we own, from a clean unzip of the public file</td><td><span class="status ok">done Dec 4</span> base1 + base2 together 7/7, base2 alone 6 pass 1 skip, Raspberry Pi 5 bare and with base2</td></tr>
       <tr><td>Test My Stand: one-click Suga check of any stand, with a sealed report people can send back</td><td><span class="status ok">released Dec 4</span> Pitcher 0.2.1, tested from a clean unzip on base1</td></tr>
+      <tr><td>PXD2 on Lemonade first, Ollama as backup (ASTRO COMS)</td><td><span class="status ok">done Dec 4</span> <a href="#lamb">Lamb&rsquo;s Lemonade</a></td></tr>
+      <tr><td>Lamb: Qwen3.6 27B and gpt-oss 20B load in llama.cpp</td><td><span class="status ok">done Dec 4</span> 4/4 right on both</td></tr>
+      <tr><td>Super Stack-12 GPU kernel vs binary, RTX 5080</td><td><span class="status ok">measured Dec 4</span> 1.18&times; (tren 5/byte 1.22&times;), every answer exact</td></tr>
+      <tr><td>DigiLoRa: LoRa-style broadcast over Bluetooth, base1 to R6</td><td><span class="status ok">ran Dec 4</span> 8 of 8 messages exact, &minus;25% air time on trits</td></tr>
+      <tr><td>R6-LIT as the spoken front end and scheduler for every PXD2 system</td><td><span class="status ok">set Dec 4</span> voice off until switched on in ASTRO COMS</td></tr>
+      <tr><td>Real LoRa radio test (needs a second board)</td><td><span class="status wip">next</span></td></tr>
+      <tr><td>The ternary kernel inside a real 1.58-bit model in Lemonade</td><td><span class="status wip">next</span></td></tr>
       <tr><td>Pitcher listed as a Lemonade app</td><td><span class="status wip">next</span></td></tr>
     </table>
     <p class="sub" style="margin-top:14px"><b>Where we want to go with AMD.</b> Today the only AMD silicon in the pool is the Ryzen 9850X3D, and it already carries a spoken answer in about two seconds with no GPU. We want the next machines in the stand to be AMD AI hardware: a Strix Halo, so the GPU and NPU share one chip that can run from solar, then Radeon GPUs and AMD Developer Cloud behind it, so the same Lemonade Stand can be measured on Ryzen, Ryzen AI, Radeon and Instinct side by side. Each one gets the same tests as base1 and base2 above, published with the method.</p>
@@ -346,11 +353,11 @@ Answer out loud, or a whitelisted job on a Pi 5 / PC</div>
     <div class="story">
       <div>
         <p class="sub"><b>R6-LIT</b> is the droid the whole system serves. His <b>brain is a Raspberry Pi 5</b>: always on, sipping solar power, running his own Pitcher hub, his jobs and his small models, and watching over the house (machine health, network, solar and battery readings). <b>The AiPi Lite handheld is how we talk to him</b>: his voice, his ears and his face, with a screen that shows his answers as a paragraph and spins while he works.</p>
-        <p class="sub">You never talk to &ldquo;the Pi&rdquo; or &ldquo;the handheld.&rdquo; You say <b>&ldquo;R6, &hellip; over&rdquo;</b> and R6 answers, ending with &ldquo;Over.&rdquo; Behind him, the desktop GPUs in the Lemonade Stand do the heavy thinking through Lemonade, so a $40 handheld and a Pi 5 act like one droid with a big brain behind it.</p>
+        <p class="sub"><b>R6-LIT is the spoken front end and scheduler for every PXD2 system:</b> one voice to start jobs, ask for status and hand work to the Lemonade Stand, to Lamb and to our tren runs. His voice stays off until it is switched on in ASTRO COMS, so nothing listens when nobody asked. You never talk to &ldquo;the Pi&rdquo; or &ldquo;the handheld.&rdquo; You say <b>&ldquo;R6, &hellip; over&rdquo;</b> and R6 answers, ending with &ldquo;Over.&rdquo; Behind him, the desktop GPUs in the Lemonade Stand do the heavy thinking through Lemonade, so a $40 handheld and a Pi 5 act like one droid with a big brain behind it.</p>
       </div>
       <table>
         <tr><th>Part</th><th>Role</th></tr>
-        <tr><td>Pi 5</td><td>The brain: hub, jobs, house watch, TinyLlama routing</td></tr>
+        <tr><td>Pi 5</td><td>The brain and scheduler: hub, every job queue, house watch, TinyLlama routing</td></tr>
         <tr><td>AiPi Lite</td><td>The voice and face: mic, speaker, screen</td></tr>
         <tr><td>The Lemonade Stand</td><td>The heavy thinking: desktop GPUs on Lemonade, cloud next</td></tr>
         <tr><td>Link</td><td>USB and Wi-Fi today; Bluetooth to the Pi in test</td></tr>
@@ -423,16 +430,32 @@ Answer out loud, or a whitelisted job on a Pi 5 / PC</div>
     </table>
     <p class="sub" style="margin-top:14px">Plain binary is about 16 times faster, because there is almost nothing to pack. Tight 34-bit binary is 12% smaller than groups of 12 and about as fast. So groups of 12 is a real gain over our own groups of 6, not over binary. Tren earns its place where the data is already base 3, like the ternary weights in some models, not as a general way to store numbers. We would rather post this than a number that only looks good.</p>
 
-    <h3 style="margin-top:26px">Stack-12: where base 3 does beat binary</h3>
-    <p class="sub">So we went where it should win. <b>Stack-12</b> packs data in bases 2, 3, 4, 6 and 12, the numbers that all divide 12: one base-12 digit holds exactly one trit plus two bits, so binary and ternary fields stack together with nothing wasted. On a LoRa radio, every byte is airtime, so we packed four real payloads both ways and checked every one back:</p>
+    <h3 style="margin-top:26px">Super Stack-12: where base 3 does beat binary</h3>
+    <p class="sub">So we went where it should win. <b>Super Stack-12</b>, PXD2&rsquo;s own packing method (proprietary; results published, code private), packs data in bases 2, 3, 4, 6 and 12, the numbers that all divide 12: one base-12 digit holds exactly one trit plus two bits, so binary and ternary fields stack together with nothing wasted. On a LoRa radio, every byte is airtime, so we packed four real payloads both ways and checked every one back:</p>
     <table>
-      <tr><th>LoRa payload</th><th>Binary</th><th>Stack-12</th><th>Smaller by</th><th>Airtime at SF12 (binary &rarr; stack-12)</th></tr>
+      <tr><th>LoRa payload</th><th>Binary</th><th>Super Stack-12</th><th>Smaller by</th><th>Airtime at SF12 (binary &rarr; stack-12)</th></tr>
       <tr><td>600 trits (ternary weights or state)</td><td>150 B</td><td>119 B</td><td><b>20.7%</b></td><td>5.58 s &rarr; 4.60 s</td></tr>
       <tr><td>32 droid status records (bases 2, 3, 4, 6, 12)</td><td>72 B</td><td>64 B</td><td><b>11.1%</b></td><td>3.12 s &rarr; 2.79 s</td></tr>
       <tr><td>64 PMOC addresses (12 trits each)</td><td>160 B</td><td>153 B</td><td>4.4%</td><td>5.91 s &rarr; 5.74 s</td></tr>
       <tr><td>40 tren events (32-bit id + one trit)</td><td>170 B</td><td>168 B</td><td>1.2%</td><td>same</td></tr>
     </table>
-    <p class="sub" style="margin-top:14px">The more of a message is really base 3, the bigger the win; on mostly-binary data it is close to nothing. Airtime is from Semtech&rsquo;s LoRa formula; we have no second LoRa radio yet for an over-the-air test.</p>
+    <p class="sub" style="margin-top:14px">The more of a message is really base 3, the bigger the win; on mostly-binary data it is close to nothing. Airtime above is from Semtech&rsquo;s LoRa formula.</p>
+
+    <h3 style="margin-top:26px">DigiLoRa: the same test over the air, on Bluetooth</h3>
+    <p class="sub">We have one LoRa board, not two, so we built <b>DigiLoRa</b>: LoRa-style messaging over the Bluetooth already in our machines. Like LoRa it is a broadcast with no pairing and no connection; each message goes out in small fragments, each fragment holds the air for a fixed slot (0.3 s, 20 bytes), and a repeat fills any fragment that was missed. Base1 broadcast every payload both ways and R6&rsquo;s Pi 5 listened. (We tried the other direction first: Windows only reported about one packet in three seconds, so the Pi became the listener.)</p>
+    <table>
+      <tr><th>Run</th><th>Fragments sent</th><th>Heard by R6</th><th>Messages delivered exactly</th></tr>
+      <tr><td>2 rounds</td><td>112</td><td>98 (87.5%)</td><td>8 of 8</td></tr>
+      <tr><td>3 rounds</td><td>168</td><td>144 (85.7%)</td><td>8 of 8</td></tr>
+    </table>
+    <table style="margin-top:12px">
+      <tr><th>Payload</th><th>Binary over the air</th><th>Super Stack-12 over the air</th></tr>
+      <tr><td>600 trits</td><td>8 fragments, 2.3&ndash;2.4 s</td><td><b>6 fragments, 1.7&ndash;1.8 s (&minus;25%)</b></td></tr>
+      <tr><td>32 droid status records</td><td>4 fragments, 1.2 s</td><td>4 fragments, 1.1&ndash;1.3 s</td></tr>
+      <tr><td>64 PMOC addresses</td><td>8 fragments, 2.2&ndash;2.4 s</td><td>8 fragments, 2.3&ndash;2.4 s</td></tr>
+      <tr><td>40 tren events</td><td>9 fragments, 2.7 s</td><td>9 fragments, 2.7 s</td></tr>
+    </table>
+    <p class="sub" style="margin-top:14px">Every message arrived bit for bit, in both formats. Small fragments round the savings: at 20 bytes per fragment only the trit payload drops whole fragments, so it saves a quarter of the air time; the droid status message is 11% smaller but still needs four. On real LoRa, with packets up to 255 bytes, the formula numbers above apply. Next: two LoRa boards for the real radio, and R6-LIT sending his status this way.</p>
 
     <h3 style="margin-top:26px">On the GPU: fewer bytes, faster answers</h3>
     <p class="sub">Smaller only pays if unpacking costs less than the bytes it saves. We built the kernel that multiplies a ternary model layer (1.02 billion weights, each &minus;1, 0 or +1) by its input, reading the packed weights straight from VRAM, and tuned it in five rounds on the RTX 5080. Every format got the same tuning, and every answer was checked exactly. The last round uses 8-bit inputs, as 1.58-bit models do, and one GPU instruction (dp4a) for four weights at a time, so memory, not math, sets the speed:</p>
@@ -440,9 +463,9 @@ Answer out loud, or a whitelisted job on a Pi 5 / PC</div>
       <tr><th>Format</th><th>Bits per weight</th><th>Weights read</th><th>Time per layer</th><th>vs binary</th></tr>
       <tr><td>Binary 2-bit</td><td>2.00</td><td>256 MB</td><td>0.301 ms (at its memory limit)</td><td>&mdash;</td></tr>
       <tr><td>Tren 5 per byte</td><td>1.60</td><td>204 MB</td><td><b>0.246 ms</b></td><td><b>1.22&times; faster</b></td></tr>
-      <tr><td>Stack-12 39 / 62 bits</td><td>1.59</td><td>203 MB</td><td><b>0.254 ms</b></td><td><b>1.18&times; faster</b></td></tr>
+      <tr><td>Super Stack-12, 39 per 62 bits</td><td>1.59</td><td>203 MB</td><td><b>0.254 ms</b></td><td><b>1.18&times; faster</b></td></tr>
     </table>
-    <p class="sub" style="margin-top:14px">Two runs, same numbers within 1%. Tren 5 per byte runs at its own memory limit, so the 20% fewer bytes became 18% less time. The earlier rounds are the honest part: decoding weights with ordinary float math made both formats limited by arithmetic, and binary still won or tied. The lookup-table idea is also used in Microsoft&rsquo;s T-MAC and the 5-per-byte layout in llama.cpp&rsquo;s TQ1_0; what we add is stack-12 for the wire and these measured, exact kernels on a consumer card. Next: the same kernel inside a real 1.58-bit model in Lemonade.</p>
+    <p class="sub" style="margin-top:14px">Two runs, same numbers within 1%. Tren 5 per byte runs at its own memory limit, so the 20% fewer bytes became 18% less time. The earlier rounds are the honest part: decoding weights with ordinary float math made both formats limited by arithmetic, and binary still won or tied. The lookup-table idea is also used in Microsoft&rsquo;s T-MAC and the 5-per-byte layout in llama.cpp&rsquo;s TQ1_0; what we add is Super Stack-12 for the wire and these measured, exact kernels on a consumer card. Next: the same kernel inside a real 1.58-bit model in Lemonade.</p>
 
     <h3 style="margin-top:26px">Pooling, the same rule everywhere</h3>
     <p class="sub">Each machine pulls the next job when it is free, and a slow machine stands down when the fast one would empty the queue first. The Pitcher pool check (Qwen3-4B, eight jobs) and our own Lemonade Stand MCP, which hands work to every machine from one place, agree:</p>
