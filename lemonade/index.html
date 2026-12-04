@@ -59,7 +59,7 @@ tr:last-child td{border-bottom:0}
 .ok{background:rgba(255,43,32,.12);color:var(--hi);border:1px solid rgba(255,43,32,.35)}
 .wip{background:var(--panel2);color:var(--mute);border:1px solid var(--line)}
 code{font:14px 'JetBrains Mono',ui-monospace,monospace;background:var(--panel2);border:1px solid var(--line);border-radius:6px;padding:1px 6px}
-ol.try{padding-left:22px}ol.try li{margin-bottom:10px;color:var(--soft)}
+ol.try,ul.try{padding-left:22px}ol.try li,ul.try li{margin-bottom:10px;color:var(--soft)}
 .ask{background:linear-gradient(135deg,rgba(225,6,0,.16),rgba(255,43,32,.04));border:1px solid rgba(255,43,32,.4);border-radius:16px;padding:28px}
 .ask h2{margin-top:0}
 footer{border-top:1px solid var(--line);padding:30px 0 70px;color:var(--mute);font-size:13px}
@@ -93,7 +93,7 @@ footer .wrap{display:flex;flex-wrap:wrap;gap:16px;align-items:center}footer img{
 <body>
 <header class="top"><div class="wrap">
   <a href="https://pxd2.com/" aria-label="PXD2 home"><img src="/assets/pxd2-logo.webp" alt="PXD2 Studios"></a>
-  <nav><a href="/squawk/">Pitcher</a><a href="#r6">R6-LIT</a><a href="#fleet">How it fits</a><a href="#run">Real run</a><a href="#truth">Truth bench</a><a href="#next">Status</a><a href="#try">Try it</a><a href="/certs/">Certs</a><a href="https://github.com/PxD2">GitHub</a></nav><a class="rocmbadge" href="https://www.credly.com/badges/9ea9f057-b9c0-46b5-904d-3d4e2e06fd0a" title="AMD ROCm Certified Associate - verify on Credly"><img src="/certs/img/amd-rocm-certified-associate.png" alt="AMD ROCm Certified Associate badge"></a>
+  <nav><a href="/squawk/">Pitcher</a><a href="#lamb">Lamb&rsquo;s Lemonade</a><a href="#r6">R6-LIT</a><a href="#fleet">How it fits</a><a href="#run">Real run</a><a href="#truth">Truth bench</a><a href="#next">Status</a><a href="#try">Try it</a><a href="/certs/">Certs</a><a href="https://github.com/PxD2">GitHub</a></nav><a class="rocmbadge" href="https://www.credly.com/badges/9ea9f057-b9c0-46b5-904d-3d4e2e06fd0a" title="AMD ROCm Certified Associate - verify on Credly"><img src="/certs/img/amd-rocm-certified-associate.png" alt="AMD ROCm Certified Associate badge"></a>
 </div></header>
 
 <main class="wrap">
@@ -390,6 +390,37 @@ Answer out loud, or a whitelisted job on a Pi 5 / PC</div>
     <p class="sub" style="margin-top:14px">AMD, Intel, Arm and ESP32 chips, two GPU makers, Windows and Linux, all in one Lemonade Stand through Lemonade's OpenAI-compatible API, with no code changes between them.</p>
   </section>
 
+  <section id="lamb">
+    <div class="eyebrow">Lamb&rsquo;s Lemonade &middot; December 4, 2026</div>
+    <h2>PXD2 runs on Lemonade now, with Ollama as the backup</h2>
+    <p class="sub">PXD2 found its home with AMD, so we moved our own studio over. ASTRO COMS, the system that runs our business, now sends every local AI request to Lemonade first and only falls back to Ollama if Lemonade is down. On top of the Lemonade Stand, Pitcher and Suga we added two things of our own: <b>Lamb</b>, which fixes model files that won&rsquo;t load, and <b>groups of 12</b>, a tighter way to pack our tren (base-3) data on the GPU. Together we call it <b>Lamb&rsquo;s Lemonade</b>. Lamb and the tren code stay private to PXD2; the results are below, and the kit you can download is all open.</p>
+
+    <h3>Lamb: models that wouldn&rsquo;t load, now load</h3>
+    <p class="sub">Some new model files are laid out a little differently from what llama.cpp, the engine inside Lemonade, expects, so they stop at load time with an error. Lamb compares the file against a known-good layout, lists every name, shape and setting that differs, and writes a fixed copy. It only rewrites the file&rsquo;s index, so a 16 GB model is fixed in seconds and the weights are never touched.</p>
+    <table>
+      <tr><th>Model</th><th>Before Lamb</th><th>After Lamb</th><th>Check questions</th><th>Speed</th></tr>
+      <tr><td>Qwen3.6 27B (Q4_K_M)</td><td><span class="status wip">would not load</span></td><td><span class="status ok">loads</span></td><td>4 / 4 right</td><td>about 10&ndash;11 tokens/s</td></tr>
+      <tr><td>gpt-oss 20B (MXFP4)</td><td><span class="status wip">would not load</span></td><td><span class="status ok">loads in 6.5 s</span></td><td>4 / 4 right</td><td>about 178 tokens/s</td></tr>
+    </table>
+
+    <h3 style="margin-top:26px">Groups of 12: 30% more on the same two cards</h3>
+    <p class="sub">Some of the numbers inside large models line up with base-3 digits, and our tren system already works in base 3. Packing them in groups of 12 digits (531,441 values, about 19 bits) instead of groups of 6 makes each event 18.8% smaller on the wire, 4.69 bytes against 5.77, and every one still comes back exactly. We ran it clean: voice off, no models loaded, nothing else open, six runs of 96 billion events each, zero failures.</p>
+    <table>
+      <tr><th>Packing</th><th>Both GPUs together</th><th>RTX 5080</th><th>RTX 5060 Ti</th></tr>
+      <tr><td>Groups of 12</td><td><b>1,339&ndash;1,373 M events/s</b></td><td>931&ndash;942</td><td>436</td></tr>
+      <tr><td>Groups of 6</td><td>1,048&ndash;1,052 M events/s</td><td>724</td><td>336</td></tr>
+    </table>
+    <p class="sub" style="margin-top:14px">That is +30% on each card. The split between the two machines held at 68 / 32 in every run, which is what their speeds predict. Our first, isolated test of groups of 12 promised far more; the real pipeline came out slower until we rewrote the packer, so these are the numbers from the full run, not the small test.</p>
+
+    <h3 style="margin-top:26px">Pooling, the same rule everywhere</h3>
+    <p class="sub">Each machine pulls the next job when it is free, and a slow machine stands down when the fast one would empty the queue first. The Pitcher pool check (Qwen3-4B, eight jobs) and our own Lemonade Stand MCP, which hands work to every machine from one place, agree:</p>
+    <table>
+      <tr><th>Run</th><th>Fastest machine alone (tokens/s)</th><th>Whole stand (tokens/s)</th><th>Gain</th></tr>
+      <tr><td>Pitcher 0.2.2, three runs</td><td>216&ndash;219</td><td>291&ndash;299</td><td>+33.7% to +37.8%</td></tr>
+      <tr><td>Lemonade Stand MCP</td><td>195</td><td>265</td><td>+35.9%</td></tr>
+    </table>
+  </section>
+
   <section id="measure">
     <div class="eyebrow">How it measures up</div>
     <h2>What most Lemonade projects are, and what this one is</h2>
@@ -514,6 +545,13 @@ Answer out loud, or a whitelisted job on a Pi 5 / PC</div>
       <li>Double-click <b>Test My Stand</b>. In a minute or two it checks everything and opens a page to send us the sealed report. Every report helps.</li>
       <li>Optional: flash an AiPi Lite with xiaozhi-esp32 firmware and point it at Pitcher. See the <a href="/squawk/">guide</a>.</li>
     </ol>
+    <h3 style="margin-top:22px">What&rsquo;s in the kit</h3>
+    <ul class="try" style="padding-left:22px">
+      <li><b>The Lemonade Stand</b>: <b>Join Lemonade Stand</b> pools every Lemonade machine you own with a short code. No IP addresses, no port forwarding.</li>
+      <li><b>Pitcher</b>: the task scheduler and push-to-talk hub. Browser, ESP32 handheld or Bluetooth button.</li>
+      <li><b>Suga</b>: votes each answer across your machines and flags the ones that are wrong and sure. <b>Test My Stand</b> runs seven checks and writes a sealed report.</li>
+      <li>Launchers for Windows (.bat), macOS (.command) and Linux / Raspberry Pi (install-pitcher.pxd2), 110 tests, MIT license. No PXD2 accounts, servers or addresses inside: it only talks to your own machines.</li>
+    </ul>
   </section>
 
   <section>
