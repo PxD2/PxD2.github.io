@@ -173,7 +173,7 @@ footer .wrap{display:flex;flex-wrap:wrap;gap:16px;align-items:center}footer img{
       <div class="card"><span class="tag">3 &middot; One stronger machine</span><h3>Idle PCs, pooled</h3><p>The Lemonade Stand&rsquo;s pull rule made two mismatched home PCs <b>35% faster</b> than the best one alone, where an even split made them 29% slower. <b>For:</b> more AI from hardware you already have, with no cloud bill.</p></div>
       <div class="card"><span class="tag">4 &middot; Day-one models</span><h3>Lamb loads what wouldn&rsquo;t</h3><p>Lamb made <b>Qwen3.6 27B</b> and <b>gpt-oss 20B</b> run in llama.cpp, the engine inside Lemonade, by rewriting only the file&rsquo;s index, in seconds. <b>For:</b> new models usable on AMD&rsquo;s Lemonade the day they ship.</p></div>
       <div class="card"><span class="tag">5 &middot; One system</span><h3>A studio you can copy</h3><p><b>R6-LIT</b> is the spoken front end and scheduler for every PXD2 system, on Lemonade first with Ollama as backup. Pitcher and Suga are the free kit, with a one-click test that proves your own stand works. <b>For:</b> a full off-grid AI studio, built by one person in Concho, Arizona.</p></div>
-      <div class="card"><span class="tag">Why it holds up</span><h3>Measured, exact, posted</h3><p>We publish where binary still wins too, on plain numbers. That is why the wins are worth believing. Super Stack-12 and Lamb are PXD2&rsquo;s own; the results are public. <b>Next:</b> the same kernel built into the Lemonade app and tested on AMD ROCm.</p></div>
+      <div class="card"><span class="tag">Why it holds up</span><h3>Measured, exact, posted</h3><p>We publish where binary still wins too, on plain numbers. That is why the wins are worth believing. Super Stack-12 and Lamb are PXD2&rsquo;s own; the results are public. The same kernel also powers three-level RAG search: ternary memory keeps full-precision accuracy at <b>1/20 the size</b> and <b>9&times; the speed</b> of half precision. <b>Next:</b> the kernel in the Lemonade app and on AMD ROCm.</p></div>
     </div>
   </section>
 
@@ -361,6 +361,7 @@ Answer out loud, or a whitelisted job on a Pi 5 / PC</div>
       <tr><td>Real LoRa radio test (needs a second board)</td><td><span class="status wip">next</span></td></tr>
       <tr><td>Whole BitNet b1.58 2B model through our ternary kernels, RTX 5080</td><td><span class="status ok">measured Dec 4</span> tren 5/byte 1.14&times; binary per token, all 210 layers exact</td></tr>
       <tr><td>Our kernel inside llama.cpp (Lemonade&rsquo;s engine): BitNet b1.58 2B on the GPU</td><td><span class="status ok">measured Dec 5</span> chat 30 &rarr; 311 tokens/s, llama.cpp tests 61/61, answers correct</td></tr>
+      <tr><td>Three-level RAG (note &gt; section &gt; paragraph) on our vault with ternary embeddings</td><td><span class="status ok">measured Dec 5</span> full-precision accuracy at 1/20 memory, 9.1&times; fp16 search</td></tr>
       <tr><td>The kernel inside the Lemonade app, and on AMD ROCm</td><td><span class="status wip">next</span></td></tr>
       <tr><td>Pitcher listed as a Lemonade app</td><td><span class="status wip">next</span></td></tr>
     </table>
@@ -518,6 +519,18 @@ Answer out loud, or a whitelisted job on a Pi 5 / PC</div>
       <tr><td>Reading a prompt, TQ2_0</td><td>328</td><td><b>17,068&ndash;17,421</b></td><td><b>52&times;</b></td></tr>
     </table>
     <p class="sub" style="margin-top:14px">And the base-3 layout wins end to end: TQ1_0 chats <b>4.5% faster</b> than the 2-bit format from a file that is 8% smaller (1,054 MB against 1,147 MB). Our first TQ1_0 kernel was slower (245 tokens/s) because GPU threads took different branches for the format&rsquo;s three parts; making every thread do the same steps took it to 311. Two runs, same numbers within 1%. Measured with our own llama.cpp build on NVIDIA CUDA; the same code is written to build for AMD ROCm, and putting it into the Lemonade app itself is next. The kernel stays PXD2&rsquo;s; the results are public.</p>
+
+    <h3 style="margin-top:26px">Search too: three-level RAG with ternary memory</h3>
+    <p class="sub">The same kernel also searches. We built a three-level retrieval index over our own notes vault, entirely offline on Lemonade: <b>note</b> (grandparent) &gt; <b>heading section</b> (parent) &gt; <b>paragraph</b> (child): 11,202 notes, 52,537 paragraphs, embedded with Qwen3-Embedding on Lemonade. The local model wrote 300 questions from random paragraphs, and we checked whether search finds the right paragraph, section and note in its top 10. The notes themselves never left the machine; only the totals are here.</p>
+    <table>
+      <tr><th>Each paragraph stored as</th><th>Bytes</th><th>Right paragraph</th><th>Right section</th><th>Right note</th><th>Search, 1M paragraphs</th></tr>
+      <tr><td>Full precision</td><td>4,096</td><td>58.7%</td><td>65.3%</td><td>71.0%</td><td>&mdash;</td></tr>
+      <tr><td>Half precision (fp16)</td><td>2,048</td><td>59.0%</td><td>66.0%</td><td>71.3%</td><td>2.24 ms</td></tr>
+      <tr><td>int8</td><td>1,028</td><td>58.7%</td><td>65.7%</td><td>71.3%</td><td>1.13 ms</td></tr>
+      <tr><td><b>Ternary (PXD2, 5 per byte)</b></td><td><b>209</b></td><td><b>58.3%</b></td><td><b>66.0%</b></td><td><b>70.7%</b></td><td><b>0.25 ms (9.1&times; fp16)</b></td></tr>
+      <tr><td>Binary (1 bit)</td><td>132</td><td>56.7%</td><td>64.3%</td><td>68.7%</td><td>0.15 ms</td></tr>
+    </table>
+    <p class="sub" style="margin-top:14px">Ternary keeps full-precision accuracy, within half a point, in <b>one twentieth of the memory</b>, and searches a million paragraphs <b>9&times; faster</b> than half precision. Re-ranking its top 100 at full precision gives the same top 10 as full precision 99.3% of the time. Binary is smaller and faster but gives up about 2 points at every level. Walking up the family tree helps: the right note is in the top 10 for 71% of questions against 59% for the exact paragraph. Each chunk&rsquo;s address is packed with Super Stack-12 (note, section, paragraph), so its parent and grandparent are found by plain division, with no lookup table.</p>
 
     <h3 style="margin-top:26px">Pooling, the same rule everywhere</h3>
     <p class="sub">Each machine pulls the next job when it is free, and a slow machine stands down when the fast one would empty the queue first. The Pitcher pool check (Qwen3-4B, eight jobs) and our own Lemonade Stand MCP, which hands work to every machine from one place, agree:</p>
