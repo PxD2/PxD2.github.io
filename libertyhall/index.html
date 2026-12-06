@@ -46,6 +46,16 @@ code,pre,kbd,samp{font-family:'JetBrains Mono',ui-monospace,Consolas,monospace}
 .pxd2-topbar a.home:hover{color:#ff2b20}
 </style>
 <style>
+.shelf{display:grid;gap:22px;margin:26px 0}@media(min-width:760px){.shelf{grid-template-columns:1fr 1fr}}
+.bk{display:flex;gap:18px;text-decoration:none;color:var(--ink);background:var(--panel);border:1px solid var(--line);padding:16px;transition:border-color .15s,transform .15s}
+.bk:hover{border-color:var(--c);transform:translateY(-2px)}
+.spine{flex:0 0 132px;height:188px;background:linear-gradient(160deg,#18181b,#050505);border-left:6px solid var(--c);padding:14px 12px;display:flex;flex-direction:column;gap:8px;box-shadow:4px 6px 14px rgba(0,0,0,.6)}
+.spine .k{font:600 9px/1.2 Inter,sans-serif;letter-spacing:.18em;text-transform:uppercase;color:var(--c)}
+.spine .t{font:700 17px/1.1 'Space Grotesk',sans-serif;color:#fff}.spine .a{font:11px/1.2 Inter,sans-serif;color:#9a9ca3;margin-top:auto}.spine img{width:56px;opacity:.85}
+.info p{margin:0 0 8px;font-size:14.5px;color:#cfd0d4}.info .m{font:12px/1 'JetBrains Mono',monospace;color:var(--dim)}.info .dl{font:600 13px/1 Inter,sans-serif;color:#fff}.info .dl a{color:var(--gold)}
+.dlall{display:inline-flex;align-items:center;gap:10px;background:var(--cyan);color:#fff;text-decoration:none;font:600 15px/1 Inter,sans-serif;padding:14px 20px;border-radius:8px;margin:6px 0 10px}
+.dlall:hover{background:#ff2b20}
+
 .grade{display:inline-block;font:600 11px/1 'JetBrains Mono',monospace;letter-spacing:.12em;color:#000;background:#d7d7d8;padding:4px 7px;margin-right:6px}
 .st{font:600 11px/1 'JetBrains Mono',monospace;letter-spacing:.12em;text-transform:uppercase;padding:3px 6px;border:1px solid var(--line);color:var(--dim)}
 .st.live{color:#5fd38a;border-color:#2c5e3e}.st.prog{color:#e9c46a;border-color:#6b5a26}.st.plan{color:#9a9ca3}
@@ -62,7 +72,7 @@ code,pre,kbd,samp{font-family:'JetBrains Mono',ui-monospace,Consolas,monospace}
 <p class="names">The Peters, Davidson &amp; Kennedy Civics Online Center</p>
 <p class="lede">Free civics for every age, in one place. Named for Liberty Hall in Mecklenburg — the academy the Charlotte founders opened when the Crown would not charter their school — and for the Peters, Davidson and Kennedy families who carry that line forward. Every course here is free. Every outside source is cited, not copied.</p>
 
-<h2 id="k5">1 · Kindergarten to 5th grade</h2>
+<p style="display:flex;flex-wrap:wrap;gap:8px;margin:18px 0 8px"><a href="#k5" style="font:600 12px/1 Inter,sans-serif;letter-spacing:.08em;border:1px solid var(--line);padding:9px 12px;color:var(--ink);text-decoration:none">K–5</a><a href="#612" style="font:600 12px/1 Inter,sans-serif;letter-spacing:.08em;border:1px solid var(--line);padding:9px 12px;color:var(--ink);text-decoration:none">6–12</a><a href="#college" style="font:600 12px/1 Inter,sans-serif;letter-spacing:.08em;border:1px solid var(--line);padding:9px 12px;color:var(--ink);text-decoration:none">College & adult</a><a href="#press" style="font:600 12px/1 Inter,sans-serif;letter-spacing:.08em;border:1px solid var(--line);padding:9px 12px;color:var(--ink);text-decoration:none">Library ✦ new books</a><a href="#doors" style="font:600 12px/1 Inter,sans-serif;letter-spacing:.08em;border:1px solid var(--line);padding:9px 12px;color:var(--ink);text-decoration:none">Cited doors</a><a href="#standing" style="font:600 12px/1 Inter,sans-serif;letter-spacing:.08em;border:1px solid var(--line);padding:9px 12px;color:var(--ink);text-decoration:none">Standing</a></p><h2 id="k5">1 · Kindergarten to 5th grade</h2>
 <div class="net">
 <a class="node" href="/hornet/"><span class="k">Cartoon</span> <span class="st live">open</span><h3>Hornet Bell</h3><p>Militia cartoon from Mecklenburg: Wilson, Davidson, Graham, Polk, Brevard, Osborne. Then Washington, Madison, Jackson, Polk and Lincoln.</p></a>
 <a class="node" href="/davidson/"><span class="k">Kids series</span> <span class="st live">open</span><h3>Davidson — the war as they lived it</h3><p>Five seasons, twenty-five events on the Catawba, told through one family.</p></a>
@@ -87,7 +97,10 @@ code,pre,kbd,samp{font-family:'JetBrains Mono',ui-monospace,Consolas,monospace}
 </div>
 
 <h2 id="press">4 · Liberty Hall Press — original works</h2>
-<p class="lede">Works written here, on what the standard syllabus leaves out.</p>
+<p class="lede">New books — read online, print, or edit.</p><a class="dlall" href="/libertyhall/books/Liberty-Hall-Library.zip">↓ Download the whole library · PDF + Word</a> &nbsp;<a href="/libertyhall/books/" style="font:600 14px Inter,sans-serif">Open the library →</a><div class="shelf"><a class="bk" href="/libertyhall/books/the-derived-and-the-inferior-short-book.html" style="--c:#e10600"><div class="spine"><span class="k">Book</span><span class="t">The Derived and the Inferior</span><span class="a">Chad Aaron Peters</span><img src="/assets/pxd2-logo.webp" alt=""></div><div class="info"><p>The short form of the 250th-year work, written for every officer sworn to the Constitution: where the right came from, what the states did, and what each official owes.</p><p class="m">3,296 words · 14 min · December 2026</p><p class="dl"><span>Read</span> · <object><a href="/libertyhall/books/the-derived-and-the-inferior-short-book.pdf">PDF</a> · <a href="/libertyhall/books/the-derived-and-the-inferior-short-book.docx">Word</a></object></p></div></a>
+<a class="bk" href="/libertyhall/books/the-security-of-the-people.html" style="--c:#c9a227"><div class="spine"><span class="k">Public brief</span><span class="t">The Security of the People</span><span class="a">Chad Aaron Peters</span><img src="/assets/pxd2-logo.webp" alt=""></div><div class="info"><p>A public brief to the people and the federal officials charged with guaranteeing their rights: Hillsborough, the anti-circumvention principle, and five states.</p><p class="m">20,380 words · 89 min · November 2026</p><p class="dl"><span>Read</span> · <object><a href="/libertyhall/books/the-security-of-the-people.pdf">PDF</a> · <a href="/libertyhall/books/the-security-of-the-people.docx">Word</a></object></p></div></a>
+<a class="bk" href="/libertyhall/books/the-equal-dignity-of-christian-citizens.html" style="--c:#2f6fb0"><div class="spine"><span class="k">Model brief</span><span class="t">The Equal Dignity of Christian Citizens</span><span class="a">Chad Aaron Peters</span><img src="/assets/pxd2-logo.webp" alt=""></div><div class="info"><p>A model brief for counsel, amici and citizens: unequal enforcement against believers, faith turned into a permit, and the immunities read against the 1871 Act.</p><p class="m">5,446 words · 24 min · October 2026</p><p class="dl"><span>Read</span> · <object><a href="/libertyhall/books/the-equal-dignity-of-christian-citizens.pdf">PDF</a> · <a href="/libertyhall/books/the-equal-dignity-of-christian-citizens.docx">Word</a></object></p></div></a>
+<a class="bk" href="/libertyhall/books/the-1788-compact.html" style="--c:#3e6b4f"><div class="spine"><span class="k">White paper</span><span class="t">The 1788 Compact</span><span class="a">Chad Aaron Peters</span><img src="/assets/pxd2-logo.webp" alt=""></div><div class="info"><p>North Carolina and Rhode Island withheld consent until rights were enumerated. The terms of that union are the baseline every later law answers to.</p><p class="m">2,096 words · 9 min · November 2026</p><p class="dl"><span>Read</span> · <object><a href="/libertyhall/books/the-1788-compact.pdf">PDF</a> · <a href="/libertyhall/books/the-1788-compact.docx">Word</a></object></p></div></a></div><p class="lede">Earlier works and briefs:</p>
 <div class="net">
 <a class="node" href="/college/compact-withheld.html"><span class="k">Work I</span> <span class="st live">open</span><h3>The Compact Withheld</h3><p>North Carolina refused to ratify until a Bill of Rights moved.</p></a>
 <a class="node" href="/civics/founding.html"><span class="k">Work III</span> <span class="st live">open</span><h3>Two complete accounts</h3><p>Federalist and Anti-Federalist; Lincoln with Congress out.</p></a>
@@ -96,8 +109,8 @@ code,pre,kbd,samp{font-family:'JetBrains Mono',ui-monospace,Consolas,monospace}
 <a class="node" href="/college/octavo.html"><span class="k">Work VIII</span> <span class="st live">open</span><h3>Octavo</h3><p>The printed book.</p></a>
 <a class="node" href="/coalitions/master-amicus-brief.html"><span class="k">Brief</span> <span class="st live">open</span><h3>Master amicus brief</h3><p>The arms brief offered to coalitions.</p></a>
 <div class="node"><span class="k">Books</span> <span class="st prog">in progress</span><h3>The Reform, Books 1–3</h3><p>How the state exempted itself from the supreme law, from Knox and Rutherford to McDonald.</p></div>
-<div class="node"><span class="k">Book</span> <span class="st prog">in progress</span><h3>The Security of the People</h3><p>The Mecklenburg families, Craighead and Sugar Creek, Jackson at the Waxhaws.</p></div>
-<div class="node"><span class="k">250th</span> <span class="st prog">in progress</span><h3>The Derived and the Inferior</h3><p>A long work for America’s 250th year on the founding families, faith and the law built on them.</p></div>
+
+<div class="node"><span class="k">250th</span> <span class="st prog">in progress</span><h3>The Derived and the Inferior — full manuscript</h3><p>The long work for America’s 250th year, 1100s to 2026, in chapter-by-chapter review. The Short Book is out now.</p></div>
 <div class="node" id="library"><span class="k">Series</span> <span class="st plan">planned</span><h3>The People’s Rights &amp; Public Power</h3><p>A 14-book civics library, kindergarten to college, with teacher editions and workbooks. Free to schools.</p></div>
 </div>
 
