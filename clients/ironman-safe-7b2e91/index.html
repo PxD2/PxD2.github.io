@@ -390,7 +390,8 @@ function done(){step=null;const r="IM-"+new Date().toISOString().slice(2,10).rep
  say(`<div class="pxo">${txt.replace(/</g,"&lt;")}</div>`);
  say(`Last step — send it to PXD2. Chad replies with your freight-to-door total and lead time.<br><br><a href="sms:${PHONE}?&body=${encodeURIComponent(txt)}"><b>📱 Text it</b></a> &nbsp; <a href="mailto:${MAIL}?subject=${encodeURIComponent("Order request "+r+" — "+order.item)}&body=${encodeURIComponent(txt)}"><b>✉️ Email it</b></a> &nbsp; <a href="tel:${PHONE}"><b>📞 Call</b></a>`);
  ask([["Start over",start]])}
-const A=[[/price|cost|how much|\$/,prices],
+const A=[[/^\s*(hello|hi|hey|howdy|good (morning|afternoon|evening)|yo|sup)( there| guys| y'?all)?[\s!.,?]*$/,()=>{say("Hello and thanks for contacting PXD2 Safes! How can I help assist you today?");home()}],
+ [/price|cost|how much|\$/,prices],
  [/wall|concrete|block|wood|drywall|stud/,()=>say("A vault door needs at least 8\" of poured concrete or reinforced cinder block. The frame anchors in with concrete bolts — the door is only as strong as the wall. Wood-frame rooms need a block or concrete surround first.")],
  [/install|contractor|put in/,()=>say("Most owners use a concrete or general contractor with Ironman's installation guide. A clamshell frame goes into a cut opening; a pour-in frame is set before the concrete is poured.")],
  [/how long|lead|when|ship time|wait/,()=>say(`Every door and safe is built to order — plan on several weeks. Call or text <a href="tel:${PHONE}">${PH}</a> for today's lead time.`)],
