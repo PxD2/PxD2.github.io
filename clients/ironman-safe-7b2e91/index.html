@@ -279,16 +279,14 @@ footer h3{font-size:16px;color:var(--text)}
   <select name="color" aria-label="Colour"><option>Black</option><option>White</option><option>Silver</option><option>Copper</option><option>Other / ask</option></select>
   <input name="zip" placeholder="Delivery ZIP code" aria-label="Delivery ZIP code">
   <textarea class="full" name="notes" rows="4" placeholder="Anything else — room use, stairs, contractor, handle style…" aria-label="Notes"></textarea>
-  <button class="btn full" type="submit">Send my quote request</button>
+  <div class="full" id="qest" style="font-weight:600"></div><button class="btn" type="submit">Email my request</button><button class="btn" type="button" id="qtext" style="background:#222;color:#fff">Text it to PXD2</button>
  </form>
 </div></section>
 
 <section id="dealers" class="why"><div class="wrap">
- <div class="sec-head"><h2>Where to buy</h2><p>Ironman builds the doors and safes. PXD2 takes the orders.</p></div>
+ <div class="sec-head"><h2>Order direct</h2><p>We sell only the finest vaults and safes, and those are IRONMAN. Every order goes straight through PXD2.</p></div>
  <div class="feat">
   <div style="grid-column:1/-1"><h3>Order through PXD2 — Ironman's distributor</h3><p>Every order, quote and question goes to PXD2. We handle pricing, options, freight and delivery so the shop can keep building.<br><a href="tel:+19284576404">(928) 457-6404</a> · <a href="mailto:chad@pxd2.com">chad@pxd2.com</a></p></div>
-  <div><h3>Safe and Vault Store</h3><p>Online dealer<br><a href="https://www.safeandvaultstore.com/collections/ironman">safeandvaultstore.com</a></p></div>
-  <div><h3>GunSafes.com</h3><p>Online dealer<br><a href="https://www.gunsafes.com/">gunsafes.com</a></p></div>
  </div>
 </div></section>
 
@@ -341,7 +339,14 @@ function plan(){const w=+$("#rw").value,h=+$("#rh").value,wall=$("#wall").value,
  $("#pres").innerHTML=m;
  $("#qsw").value=sw=="in"?"In-swing":"Out-swing";$("#qfr").value=wall=="new"?"Pour-in frame (new concrete)":"Clamshell frame (existing wall)";$("#qwall").value={conc:'8"+ poured concrete',block:'8"+ reinforced cinder block',new:"New build"}[wall]||"Not sure";$("#qop").value=w+'" W × '+h+'" H';if(fit.length)qm.value="Vault door "+fit[0].s}
 ["rw","rh","wall","sw"].forEach(i=>$("#"+i).oninput=plan);plan();qm.value="Vault door 8036";
-$("#qf").onsubmit=e=>{e.preventDefault();const f=new FormData(e.target),body=[...f].map(([k,v])=>k+": "+v).join("\n");location.href="mailto:chad@pxd2.com?subject="+encodeURIComponent("Quote request — "+f.get("model"))+"&body="+encodeURIComponent(body)};
+function priceOf(m,sw){const v=V.find(x=>m=="Vault door "+x.s);if(v)return sw=="In-swing"?v.pi:v.po;const s=S.find(x=>m=="Model "+x.s);return s?s.p:null}
+function qref(){return "IM-"+new Date().toISOString().slice(2,10).replace(/-/g,"")+"-"+Math.random().toString(36).slice(2,6).toUpperCase()}
+function qbody(){const f=new FormData($("#qf")),p=priceOf(f.get("model"),f.get("swing")),r=qref();return {r,f,txt:"Order request "+r+"\n"+[...f].filter(([k,v])=>v).map(([k,v])=>k+": "+v).join("\n")+"\nFactory price: "+fm(p)+" (freight and tax quoted separately)"}}
+function qshow(){const f=new FormData($("#qf")),p=priceOf(f.get("model"),f.get("swing"));$("#qest").textContent=p?"Factory price: "+fm(p)+" + freight to your ZIP":"Price: we'll call you with it"}
+$("#qf").addEventListener("input",qshow);$("#qf").addEventListener("change",qshow);setTimeout(qshow,0);
+$("#qf").onsubmit=e=>{e.preventDefault();const b=qbody();location.href="mailto:chad@pxd2.com?subject="+encodeURIComponent("Quote request "+b.r+" — "+b.f.get("model"))+"&body="+encodeURIComponent(b.txt)};
+$("#qtext").onclick=()=>{if(!$("#qf").reportValidity())return;const b=qbody();location.href="sms:+19284576404?&body="+encodeURIComponent(b.txt)};
 </script>
 <script>if(/(^|\.)pxd2\.com$/.test(location.hostname)){const b=document.getElementById("proposal");if(b)b.remove()}</script>
+<script src="assistant.js"></script>
 </body></html>
