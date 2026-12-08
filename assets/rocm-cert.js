@@ -13,7 +13,7 @@
 
   var ICON =
     '<img src="/assets/amd-rocm-badge-96.webp" width="22" height="22" alt="" aria-hidden="true" style="flex:none;display:block;border-radius:3px">';
-  var TEXT = '<span class="t">AMD ROCm™ <b style="color:#e10600;font-weight:700">Certified Associate</b></span>';
+  var TEXT = '<span class="t">AMD ROCm™ <b style="color:#e10600;font-weight:700">Certified Associate</b>' + (phone ? '' : '<span style="opacity:.75"> · 34 AI Academy courses · Champion</span>') + '</span>';
   var BASE =
     "display:inline-flex;align-items:center;gap:7px;padding:4px 11px 4px 5px;border:1px solid #e10600;" +
     "background:rgba(10,11,14,.9);color:#e9eaee;text-decoration:none;font:600 11px/1 Inter,system-ui,sans-serif;" +
@@ -24,7 +24,7 @@
     var a = document.createElement("a");
     a.id = "pxd2-rocm";
     a.href = "/certs/";
-    a.title = "PXD2 has passed the AMD ROCm Certified Associate certification. See all certifications.";
+    a.title = "AMD ROCm Certified Associate · 34 AMD AI Academy courses · Champion, top 0.1% of the AMD AI Developer Program. See all certifications.";
     a.setAttribute("aria-label", "AMD ROCm Certified Associate");
     a.innerHTML = ICON + TEXT;
 
