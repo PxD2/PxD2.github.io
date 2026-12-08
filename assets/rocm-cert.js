@@ -23,7 +23,7 @@
     if (document.getElementById("pxd2-rocm")) return;
     var a = document.createElement("a");
     a.id = "pxd2-rocm";
-    a.href = "/certs/";
+    a.href = (location.hostname === "pxd2.github.io" ? "" : "https://pxd2.github.io") + "/certs/";
     a.title = "AMD ROCm Certified Associate · 34 AMD AI Academy courses · Champion, top 0.1% of the AMD AI Developer Program. See all certifications.";
     a.setAttribute("aria-label", "AMD ROCm Certified Associate");
     a.innerHTML = ICON + TEXT;
