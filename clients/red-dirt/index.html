@@ -9,7 +9,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;800&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
-:root{--oxide:#9E3B1B;--oxide-d:#6E2812;--sand:#E9D3B0;--sand-l:#F6EAD6;--steel:#3E4A52;--steel-d:#172E33;--sky:#8EC3E6;--white:#FFFFFF;--ink:#1D2226;--soft:#5E676D;--roof:#3E4A52}
+:root{--oxide:#9E3B1B;--oxide-d:#6E2812;--sand:#E9D3B0;--sand-l:#F6EAD6;--steel:#3E4A52;--steel-d:#262E33;--sky:#8EC3E6;--white:#FFFFFF;--ink:#1D2226;--soft:#5E676D;--roof:#3E4A52}
 *{box-sizing:border-box;margin:0;padding:0}
 html{scroll-behavior:smooth}@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
 body{background:var(--sand-l);color:var(--ink);font:17px/1.6 Barlow,system-ui,sans-serif;overflow-x:hidden}
@@ -128,17 +128,17 @@ footer{background:var(--steel-d);color:#9AA6AD;text-align:center;font-size:14px;
     <title id="hTitle">House with a metal roof in the selected color</title>
     <path d="M0 300 C120 270 220 290 320 280 C430 268 520 250 620 262 L620 420 L0 420Z" fill="#C8875A"/>
     <path d="M0 330 C150 310 300 335 620 305 L620 420 L0 420Z" fill="#9E3B1B" opacity=".55"/>
-    <rect x="110" y="190" width="380" height="140" fill="#F6EAD6" stroke="#172E33" stroke-width="4"/>
-    <rect x="455" y="96" width="30" height="70" fill="#7A4A2A" stroke="#172E33" stroke-width="4"/>
-    <path class="roof" d="M80 200 L300 70 L520 200 Z" stroke="#172E33" stroke-width="5" stroke-linejoin="round"/>
+    <rect x="110" y="190" width="380" height="140" fill="#F6EAD6" stroke="#262E33" stroke-width="4"/>
+    <rect x="455" y="96" width="30" height="70" fill="#7A4A2A" stroke="#262E33" stroke-width="4"/>
+    <path class="roof" d="M80 200 L300 70 L520 200 Z" stroke="#262E33" stroke-width="5" stroke-linejoin="round"/>
     <g class="seam" stroke-width="3">
       <path d="M135 168 L300 70"/><path d="M190 135 L300 70"/><path d="M245 103 L300 70"/><path d="M355 103 L300 70"/><path d="M410 135 L300 70"/><path d="M465 168 L300 70"/>
     </g>
-    <rect x="160" y="228" width="70" height="56" fill="#8EC3E6" stroke="#172E33" stroke-width="4"/><path d="M195 228v56M160 256h70" stroke="#172E33" stroke-width="3"/>
-    <rect x="370" y="228" width="70" height="56" fill="#8EC3E6" stroke="#172E33" stroke-width="4"/><path d="M405 228v56M370 256h70" stroke="#172E33" stroke-width="3"/>
-    <rect x="270" y="240" width="60" height="90" fill="#9E3B1B" stroke="#172E33" stroke-width="4"/><circle cx="318" cy="288" r="4" fill="#E9D3B0"/>
-    <rect x="90" y="330" width="420" height="16" fill="#7A4A2A" stroke="#172E33" stroke-width="3"/>
-    <g stroke="#172E33" stroke-width="3"><path d="M100 346v28M180 346v28M260 346v28M340 346v28M420 346v28M500 346v28"/></g>
+    <rect x="160" y="228" width="70" height="56" fill="#8EC3E6" stroke="#262E33" stroke-width="4"/><path d="M195 228v56M160 256h70" stroke="#262E33" stroke-width="3"/>
+    <rect x="370" y="228" width="70" height="56" fill="#8EC3E6" stroke="#262E33" stroke-width="4"/><path d="M405 228v56M370 256h70" stroke="#262E33" stroke-width="3"/>
+    <rect x="270" y="240" width="60" height="90" fill="#9E3B1B" stroke="#262E33" stroke-width="4"/><circle cx="318" cy="288" r="4" fill="#E9D3B0"/>
+    <rect x="90" y="330" width="420" height="16" fill="#7A4A2A" stroke="#262E33" stroke-width="3"/>
+    <g stroke="#262E33" stroke-width="3"><path d="M100 346v28M180 346v28M260 346v28M340 346v28M420 346v28M500 346v28"/></g>
     <path d="M60 300 q10 -40 22 0 M540 296 q12 -46 26 0" fill="#3B6B47"/>
   </svg>
 </div></section>
@@ -217,7 +217,7 @@ function upd(){
 document.getElementById("qf").addEventListener("input",upd);document.getElementById("qf").addEventListener("change",upd);upd();
 const n=new Date(),d=n.getDay(),h=n.getHours()+n.getMinutes()/60,isOpen=d>=1&&d<=5&&h>=8&&h<17;
 document.getElementById("open").textContent=isOpen?"Open now":"Closed now. Leave a request and we'll call you back.";
-new QRCode(document.getElementById("qr"),{text:location.href.split("#")[0],width:260,height:260,colorDark:"#172E33",colorLight:"#ffffff"});
+new QRCode(document.getElementById("qr"),{text:location.href.split("#")[0],width:260,height:260,colorDark:"#262E33",colorLight:"#ffffff"});
 </script>
 <style>.skip-pxa{position:absolute;left:-999px;top:8px;z-index:99;background:#111;color:#fff;padding:10px 16px;border-radius:10px}.skip-pxa:focus{left:8px}html.rm *,html.rm *::before,html.rm *::after{animation:none!important;transition:none!important}html.hc,html.hc body{background:#000!important;color:#fff!important}html.hc *:not(#pxa):not(#pxa *):not(#pxa-fab){background-color:transparent!important;color:#fff!important;border-color:#fff!important}html.hc a{color:#FFD400!important;text-decoration:underline!important}html.hc img{filter:contrast(1.1)}html.dys body{letter-spacing:.04em;word-spacing:.14em;line-height:1.9}</style>
 <!-- pxd2-access -->
