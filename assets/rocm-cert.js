@@ -12,7 +12,7 @@
   if (mpos && phone) pos = mpos;
 
   var ICON =
-    '<img src="/assets/amd-rocm-badge-96.webp" width="22" height="22" alt="" aria-hidden="true" style="flex:none;display:block;border-radius:3px">';
+    '<img src="' + (location.hostname === "pxd2.github.io" ? "" : "https://pxd2.github.io") + '/assets/amd-rocm-badge-96.webp" width="22" height="22" alt="" aria-hidden="true" style="flex:none;display:block;border-radius:3px">';
   var TEXT = '<span class="t">AMD ROCm™ <b style="color:#e10600;font-weight:700">Certified Associate</b>' + (phone ? '' : '<span style="opacity:.75"> · 34 AI Academy courses · Champion</span>') + '</span>';
   var BASE =
     "display:inline-flex;align-items:center;gap:7px;padding:4px 11px 4px 5px;border:1px solid #e10600;" +
