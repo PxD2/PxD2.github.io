@@ -56,7 +56,6 @@ Read online, print the PDF, or edit the Word file. **[Download the whole library
 
 ## 🤖 AI on AMD
 
-- **[The Lemonade Stand](https://pxd2.github.io/lemonade/)** — pool your own machines on AMD Lemonade; **[Pitcher](https://pxd2.github.io/pitcher/)** schedules the work
 - **[Certifications](https://pxd2.github.io/certs/)** — AMD ROCm Certified Associate and the AMD AI Academy courses
 
 <img src="assets/rocm-cert.svg" alt="AMD ROCm Certified Associate — PXD2" width="260" />
@@ -76,7 +75,7 @@ libertyhall/   Liberty Hall civics center + Press library (books, PDFs, Word, bu
 civics/ college/ edu/ stem/ hornet/ davidson/ alexandria/   the halls Liberty Hall links
 clients/  <business>/   the .pxd business sites
 games/ pxd2fleet/ pxd2studio/   games and studio
-lemonade/ pitcher/   AI on AMD
+certs/   AI on AMD
 cad/ cad2/ meshworks/   tools
 assets/   logos, badges, shared art
 ```
